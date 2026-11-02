@@ -542,6 +542,13 @@ function move_search_events(&$data,$act)
 		if($data['wp'] >= $sk_var) $data['wp'] -= $sk_var;
 	}
 
+	# Club 37 (GZITZHEZ) 移动探索事件判定
+	if(!empty($data['clbpara']['c37_skills']))
+	{
+		include_once GAME_ROOT.'./include/game/club37.func.php';
+		c37_apply_explore_events($data, $act);
+	}
+
 	return;
 }
 

@@ -687,7 +687,16 @@ if($hp > 0){
 			$log .= "不存在该指令！<br>";
 			$mode = 'command';
 		} elseif ($mode == 'revskpts') {
-			$sk = substr($command,9);
+			if(strpos($command, 'recmpsk_') === 0) {
+				$rsk = substr($command, 8);
+				include_once GAME_ROOT.'./include/game/club37.func.php';
+				c37_recompile_slot($rsk, $pdata);
+			} elseif(strpos($command, 'drawsk_') === 0) {
+				$rsk = substr($command, 7);
+				include_once GAME_ROOT.'./include/game/club37.func.php';
+				c37_draw_slot($rsk, $pdata);
+			} else {
+				$sk = substr($command,9);
 			if(isset($cskills[$sk])) {
 				if(strpos($command,'upgskill_')!==false) {
 					if(isset($cskills[$sk]['num_input'])){
@@ -713,6 +722,7 @@ if($hp > 0){
 							skill_merc_move($sk,${$sk.'mkey'},${$sk.${$sk.'mkey'}.'moveto'});
 						} 
 					} 
+				}
 				}
 			}
 			$mode = 'command';

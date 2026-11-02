@@ -19,6 +19,12 @@
 		}
 		extract($data,EXTR_REFS);
 
+		# 事件：Club 37 面板技能编译
+		if($event == 'c37_panel' || strpos($sk, 'c37_sk_') === 0)
+		{
+			include_once GAME_ROOT.'./include/game/club37.func.php';
+			return c37_apply_panel_skill($sk, $data) ? 1 : 0;
+		}
 		# 事件：激活技能
 		if($event == 'active_news')
 		{

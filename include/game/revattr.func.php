@@ -164,6 +164,14 @@ namespace revattr
 				if($bsk_cost) $pa['rage'] -= $bsk_cost;
 				# 成功释放主动技，应用标记
 				$pa['bskill_'.$bsk] = 1;
+				if(strpos($bsk, 'c37_sk_') === 0)
+				{
+					$pa['c37_active_'.$bsk] = 1;
+					if(!empty($cskills[$bsk]['vars']['spcost']))
+					{
+						$pa['sp'] = max(0, $pa['sp'] - $cskills[$bsk]['vars']['spcost']);
+					}
+				}
 				$pa['bskilllog'] = "<span class=\"lime\">{$pa['nm']}对{$pd['nm']}发动了技能「{$bsk_name}」！</span><br>";
 				# 限次技每次使用时次数+1
 				if(get_skilltags($bsk,'limit'))
@@ -254,6 +262,17 @@ namespace revattr
 						if($dice < $sk_var)
 						{
 							$pa['skill_c12_swell'] = $pa['hp'] <= $pa['mhp']*0.3 ? 2 : 1;
+						}
+					}
+					# Club 37 异常被动判定
+					elseif(strpos($sk, 'c37_sk_') === 0)
+					{
+						include_once GAME_ROOT . './include/game/club37.func.php';
+						if (c37_check_skill_trigger($sk, $pa, $pd, $active, 'HOOK_ATK_HIT'))
+						{
+							$pa['c37_active_'.$sk] = 1;
+							$pa['skill_'.$sk] = 1;
+							$pa['skilllog'] .= "<span class='yellow'>{$pa['nm']}激活了异常技能「{$cskills[$sk]['name']}」！</span><br>";
 						}
 					}
 					# 其他非特判技能，默认给一个触发标记
@@ -539,6 +558,13 @@ namespace revattr
 			$atk_t = $pa['weps']==$nosta ? $atk_t : min($atk_t,$pa['weps']);
 		}
 		
+		# Club 37 额外连击打击判定
+		if(!empty($pa['clbpara']['skill']))
+		{
+			include_once GAME_ROOT . './include/game/club37.func.php';
+			c37_apply_extra_hits($pa, $pd, $active, $atk_t);
+		}
+
 		//计算实际命中次数
 		$pa['hitrate_times'] = $pa['inf_times'] = $pa['wep_imp_times'] = 0;
 		for($i = 1; $i <= $atk_t; $i ++) 
@@ -981,6 +1007,13 @@ namespace revattr
 			$log.="<span class='yellow'>{$pa['nm']}对着敌人打出了一屏幕的拳头，附加了{$sk_dmg}点伤害！</span><br>";
 			$damage += $sk_dmg;
 		}
+		# Club 37 真实定值伤害判定
+		if(!empty($pa['clbpara']['skill']))
+		{
+			include_once GAME_ROOT . './include/game/club37.func.php';
+			$damage += c37_calc_fixed_dmg($pa, $pd, $active);
+		}
+
 		$pa['original_dmg'] += $damage;
 		return $damage;
 	}
@@ -1129,6 +1162,15 @@ namespace revattr
 			$dmg_p[]= $p; 
 			$log.="<span class='yellow'>{$pa['nm']}耻于使用武器战斗！造成的物理伤害降低了{$sk_p}%！</span><br>";
 		}
+
+		# Club 37 物理伤害倍率判定
+		if(!empty($pa['clbpara']['skill']))
+		{
+			include_once GAME_ROOT . './include/game/club37.func.php';
+			$c37_dmg_p = c37_calc_damage_p($pa, $pd, $active);
+			if($c37_dmg_p != 1.0) $dmg_p[] = $c37_dmg_p;
+		}
+
 		return $dmg_p;
 	}
 
@@ -1253,6 +1295,13 @@ namespace revattr
 			}
 		}
 
+		# Club 37 贯通破防判定
+		if(!empty($pa['clbpara']['skill']))
+		{
+			include_once GAME_ROOT . './include/game/club37.func.php';
+			c37_apply_pierce_events($pa, $pd, $active);
+		}
+
 		return;
 	}
 
@@ -1329,6 +1378,24 @@ namespace revattr
 				$log .= "<span class=\"yellow\">{$pd['nm']}的装备使{$pa['nm']}的攻击伤害减半了！</span><br>";
 			}
 			$dmg_p[]= $p; 
+		}
+
+		# Club 37 受击防御判定
+		if(!empty($pd['clbpara']['skill']))
+		{
+			include_once GAME_ROOT . './include/game/club37.func.php';
+			foreach($pd['clbpara']['skill'] as $dsk)
+			{
+				if(strpos($dsk, 'c37_sk_') === 0 && !check_skill_unlock($dsk, $pd))
+				{
+					if(c37_check_skill_trigger($dsk, $pd, $pa, !$active, 'HOOK_DMG_RECV'))
+					{
+						$pd['c37_active_'.$dsk] = 1;
+					}
+				}
+			}
+			$c37_def_p = c37_calc_damage_def_p($pa, $pd, $active);
+			if($c37_def_p != 1.0) $dmg_p[] = $c37_def_p;
 		}
 
 		return $dmg_p;
@@ -1428,6 +1495,13 @@ namespace revattr
 
 		# 「磁暴」效果判定：
 		if(isset($pa['bskill_c7_electric']) && (empty($ex_keys) || !in_array('e',$ex_keys))) $ex_keys[] = 'e';
+
+		# Club 37 属性追加判定
+		if(!empty($pa['clbpara']['skill']))
+		{
+			include_once GAME_ROOT . './include/game/club37.func.php';
+			c37_apply_ex_att($pa, $pd, $active, $ex_keys);
+		}
 
 		# 「渗透」效果判定：
 		if(isset($pa['skill_c8_infilt']))
@@ -2195,6 +2269,13 @@ namespace revattr
 
 		# 检查成就502
 		if ($pa['wep_name'] == '翼人的羽毛') $pa['clbpara']['achvars']['ach502'] = $pa['final_damage'];
+
+		# Club 37 战斗收尾结算（吸血/烧体/异常/掠夺/放逐/反噬）
+		if(!empty($pa['clbpara']['skill']))
+		{
+			include_once GAME_ROOT . './include/game/club37.func.php';
+			c37_apply_attack_finish($pa, $pd, $active);
+		}
 
 		return;
 	}

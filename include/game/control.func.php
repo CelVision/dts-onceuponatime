@@ -38,7 +38,20 @@
 		}
 
 
-		if($in_control == $gamevars['rand_controls'][0][0])
+		if(trim($in_control) == '404')
+		{
+			global $pdata, $itm0, $itmk0, $itme0, $itms0, $itmsk0;
+			$log .= "<span class=\"yellow\">【404 NOT FOUND】</span> 控制台发生指针溢出，提取到了异常数据卡片！<br>";
+			$itm0 = $pdata['itm0'] = 'DåtªПÎхé”r';
+			$itmk0 = $pdata['itmk0'] = 'ZB';
+			$itme0 = $pdata['itme0'] = 37;
+			$itms0 = $pdata['itms0'] = 1;
+			$itmsk0 = $pdata['itmsk0'] = 'Z';
+			include_once GAME_ROOT . './include/game/itemmain.func.php';
+			itemget($pdata);
+			return;
+		}
+		elseif($in_control == $gamevars['rand_controls'][0][0])
 		{
 		    $log .= "身份确认为软件工程师，指令输入成功<br>
 			        <i>听好了，如果你是第一天来这里上班，请谨记以下三条！<br>

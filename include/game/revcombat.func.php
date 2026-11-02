@@ -26,6 +26,14 @@ namespace revcombat
 		# 格式化双方clbpara：最后保存角色数据的时候会自动转写clbpara，所以想改什么直接改就行了
 		$pa['clbpara'] = get_clbpara($pa['clbpara']); $pd['clbpara'] = get_clbpara($pd['clbpara']);
 
+		# 动态注入Club 37技能
+		if (!empty($pa['clbpara']['c37_skills']) || !empty($pd['clbpara']['c37_skills']))
+		{
+			include_once GAME_ROOT . './include/game/club37.func.php';
+			if (!empty($pa['clbpara']['c37_skills'])) c37_inject_skills($pa);
+			if (!empty($pd['clbpara']['c37_skills'])) c37_inject_skills($pd);
+		}
+
 		# 是否显示战斗界面
 		if($log_print)
 		{

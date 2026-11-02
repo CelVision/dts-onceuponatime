@@ -1623,6 +1623,7 @@ function reload_set_items(&$pa)
 		if(!empty($pa[$eqp.'s']) && isset($set_items[$eqp][$pa[$eqp]]))
 		{
 			$sid = $set_items[$eqp][$pa[$eqp]];
+			if(!isset($pa['clbpara']['setitems'][$sid])) $pa['clbpara']['setitems'][$sid] = 0;
 			$pa['clbpara']['setitems'][$sid] += 1;
 		}
 		# 身上存在诅咒装备时，触发霉运效果

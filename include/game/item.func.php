@@ -2550,8 +2550,18 @@ function itemuse($itmn,&$data=NULL) {
 			$itm = $itmk = $itmsk = '';
 			$itme = $itms = 0;
 			death ( 's_escape', '', 0, $itm );
-		} elseif ($itmk =='ZB'){ //社团卡
-			if($club)
+		} elseif ($itmk =='ZB' || $itm == 'DåtªПÎхé”r'){ //社团卡
+			if ($itme == 37 || $itm == 'DåtªПÎхé”r') {
+				$log .= "你注视着手中扭曲震颤的卡片<span class=\"yellow\">$itm</span>……<br>";
+				$log .= "<span class=\"gold\">【GZITZHEZ】§ 0x00_FATAL_BRANCH: 指针溢出，核心矩阵已被覆写！</span><br>";
+				if (!empty($GLOBALS['db']) && !empty($name)) {
+					$db->query("INSERT INTO {$tablepre}chat (type,`time`,send,recv,msg) VALUES ('0','$now','$name','','「Ψпψтμψхλδ! 0xFE_DåtªПÎхé”r」')");
+				}
+				changeclub(37, $data);
+				$club = 37;
+				$itm = $itmk = $itmsk = '';
+				$itme = $itms = 0;
+			} elseif($club)
 			{
 				//global $db,$tablepre;
 				$log .="你已经是有身份的人了！不能再使用称号卡。<br>";
@@ -2619,7 +2629,7 @@ function itemuse($itmn,&$data=NULL) {
 				//And we inflict some pretty damage as entry fee.
 				$hp = $hp / 3;
 				$sp = 1;
-            } elseif ($itme == 22) { //偶像大师特殊处理
+            } elseif ($itme == 33) { //偶像大师特殊处理
                 $log .= "再等等吧……<br>";
             } else { //直接将社团卡的效果写入玩家club
                 changeclub($itme, $data);

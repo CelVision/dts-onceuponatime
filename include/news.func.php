@@ -417,6 +417,14 @@ function  nparse_news($start = 0, $range = 0  ){//$type = '') {
 			$newsinfo .= "<li>{$hour}时{$min}分{$sec}秒，<span class=\"mtgred\">{$a}点燃火花将{$b}传送到了{$c}！</span><br>\n";
 		} elseif($news == 'sparklerevival') {
 			$newsinfo .= "<li>{$hour}时{$min}分{$sec}秒，<span class=\"mtggreen\">{$a}在危急时刻点燃火花传送到了{$c}！</span><br>\n";
+		} elseif($news == 'c37_levelup') {
+			$newsinfo .= "<li>{$hour}时{$min}分{$sec}秒，<span class=\"yellow\">{$a}</span>的核心数据发生了畸变跃迁，构筑了全新技能<span class=\"lime\">「{$b}」</span>！<br>\n";
+		} elseif($news == 'c37_deathward') {
+			$newsinfo .= "<li>{$hour}时{$min}分{$sec}秒，<span class=\"yellow\">{$a}</span>遭遇致命伤害，但「{$b}」使其时空指针发生回滚，奇迹般逃过一劫！<br>\n";
+		} elseif($news == 'c37_recompile') {
+			$newsinfo .= "<li>{$hour}时{$min}分{$sec}秒，<span class=\"yellow\">{$a}</span>重新编译了受损数据，获得了新技能<span class=\"lime\">「{$b}」</span>！<br>\n";
+		} elseif($news == 'c37_draw') {
+			$newsinfo .= "<li>{$hour}时{$min}分{$sec}秒，<span class=\"yellow\">{$a}</span>消耗技能点编译了全新数据，获得了新技能<span class=\"lime\">「{$b}」</span>！<br>\n";
 		} else {
 			$newsinfo .= "<li>$time,$news,$a,$b,$c,$d<br>\n";
 		}

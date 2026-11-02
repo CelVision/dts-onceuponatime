@@ -4,7 +4,7 @@ if(!defined('IN_GAME')) {
 	exit('Access Denied');
 }
 
-function init_playerdata($data=NULL)
+function init_playerdata(&$data=NULL)
 {
 	global $baseexp,$weather,$fog,$log,$upexp,$lvlupexp,$iconImg,$iconImgB,$club;
 	global $pls,$weather;
@@ -33,6 +33,22 @@ function init_playerdata($data=NULL)
 	}
 
 	$clbpara = get_clbpara($clbpara);
+	if(isset($data)) $data['clbpara'] = $clbpara;
+
+	# Club 37 (GZITZHEZ) 技能动态加载
+	if($club == 37 || !empty($clbpara['c37_skills']))
+	{
+		include_once GAME_ROOT.'./include/game/club37.func.php';
+		if($club == 37 && empty($clbpara['c37_skills']))
+		{
+			c37_init_player($data);
+			player_save($data);
+		}
+		else
+		{
+			c37_inject_skills($data);
+		}
+	}
 }
 
 function init_profile($data=NULL)
@@ -97,6 +113,7 @@ function init_profile($data=NULL)
 	$newspimg = '<img src="img/yellow2.gif" style="position:absolute; clip:rect('.$newsppre.'px,55px,160px,0px);">';
 
 	$clbpara = get_clbpara($clbpara);
+	if(isset($data)) $data['clbpara'] = $clbpara;
 
 	if(!check_skill_unlock('buff_shield',$pdata))
 	{
@@ -134,6 +151,7 @@ function init_bgm($force_update=0)
 	global $pdata;
 	extract($pdata,EXTR_REFS);
 	$clbpara = get_clbpara($clbpara);
+	if(isset($data)) $data['clbpara'] = $clbpara;
 
 	# 初始化
 	$event_flag = 0;

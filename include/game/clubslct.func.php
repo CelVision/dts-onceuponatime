@@ -131,6 +131,7 @@ function updateskill(&$data=NULL)
 		global $pdata;
 		$data = &$pdata;
 	}
+	if(!empty($data['clbpara']) && !is_array($data['clbpara'])) $data['clbpara'] = get_clbpara($data['clbpara']);
 	extract($data,EXTR_REFS);
 
 	if ($club==1 || $club==13) {$wp+=50;}
@@ -153,6 +154,10 @@ function updateskill(&$data=NULL)
 			getclubskill($sk,$clbpara);
 		}
 	}
+	if ($club == 37) {
+		include_once GAME_ROOT.'./include/game/club37.func.php';
+		c37_init_player($data);
+	}
 	return;
 }
 
@@ -160,18 +165,25 @@ function lostclub(&$data=NULL)
 {
 	global $club ,$clbpara, $club_skillslist;
 	if(!$club) return 0;
+	if ($club == 37 || (!empty($data['club']) && $data['club'] == 37)) {
+		include_once GAME_ROOT.'./include/game/club37.func.php';
+		$target_data = isset($data) ? $data : $pdata;
+		c37_clear_skills($target_data);
+	}
 	# 丢失原社团时 注销社团技能
 	//include_once GAME_ROOT.'./include/game/revclubskills.func.php';
 	if(!isset($data))
 	{
-		$cks = $club_skillslist[$club];
-		foreach($cks as $sk) lostclubskill($sk,$clbpara);
+		if(!empty($club_skillslist[$club])) {
+			foreach($club_skillslist[$club] as $sk) lostclubskill($sk,$clbpara);
+		}
 		$club = 0;
 	}
 	else 
 	{
-		$cks = $club_skillslist[$data['club']];
-		foreach($cks as $sk) lostclubskill($sk,$data['clbpara']);
+		if(!empty($club_skillslist[$data['club']])) {
+			foreach($club_skillslist[$data['club']] as $sk) lostclubskill($sk,$data['clbpara']);
+		}
 		$data['club'] = 0;
 	}
 }

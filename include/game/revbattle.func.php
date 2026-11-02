@@ -199,6 +199,14 @@ namespace revbattle
 		//格式化双方clbpara
 		$edata['clbpara'] = get_clbpara($edata['clbpara']);
 
+		# 动态注入Club 37技能
+		if (!empty($pdata['clbpara']['c37_skills']) || !empty($edata['clbpara']['c37_skills']))
+		{
+			include_once GAME_ROOT . './include/game/club37.func.php';
+			if (!empty($pdata['clbpara']['c37_skills'])) c37_inject_skills($pdata);
+			if (!empty($edata['clbpara']['c37_skills'])) c37_inject_skills($edata);
+		}
+
 		//检查是否为追击状态
 		$ismeet = strpos($pdata['action'],'chase')!==false || strpos($pdata['action'],'dfight')!==false ? 1 : 0;
 		//初始化战场标题

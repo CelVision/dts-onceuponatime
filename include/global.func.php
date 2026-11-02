@@ -608,8 +608,11 @@ function player_format_with_db_structure($data){
     $db_player_structure = update_db_player_structure();
     foreach ($db_player_structure as $key)
     {
-        if(isset($data[$key]) && is_array($data[$key])) $data[$key]=json_encode($data[$key],JSON_UNESCAPED_UNICODE);
-		$ndata[$key]=isset($data[$key]) ? $data[$key] : '';
+        if(isset($data[$key])) {
+            $ndata[$key] = is_array($data[$key]) ? addslashes(json_encode($data[$key], JSON_UNESCAPED_UNICODE)) : $data[$key];
+        } else {
+            $ndata[$key] = '';
+        }
     }
 	include_once GAME_ROOT.'./include/game/itemmain.func.php';
 	reload_equip_items($ndata);
@@ -955,7 +958,7 @@ function get_itmsk_array($sk_value)
 	{
 		$sub = mb_substr($sk_value,$i,1,'utf-8'); 
 		$i++;
-		if(!empty($sub) && array_key_exists($sub,$itemspkinfo)) array_push($ret,$sub);
+		if(!empty($sub) && !empty($itemspkinfo) && array_key_exists($sub,$itemspkinfo)) array_push($ret,$sub);
 	}
 	return $ret;		
 }
@@ -967,7 +970,7 @@ function get_itmsk_strlen($sk_value,$max_length=30)
 	$ret = ''; $sk_count = 0;
 	foreach($sk_value as $sk)
 	{
-		if(array_key_exists($sk,$itemspkinfo))
+		if(!empty($itemspkinfo) && array_key_exists($sk,$itemspkinfo))
 		{
 			$ret.=$sk;
 			$sk_count+=strlen($sk);
@@ -980,9 +983,10 @@ function get_itmsk_strlen($sk_value,$max_length=30)
 //将clbpara转为数组
 function get_clbpara($para)
 {
-	if(empty($para)) $para = Array();
-	if(!is_array($para)) return json_decode($para,true);
-	else return $para;
+	if(empty($para)) return Array();
+	if(is_array($para)) return $para;
+	$res = json_decode($para,true);
+	return is_array($res) ? $res : Array();
 }
 //获取clbpara中指定键
 function get_single_clbpara($para,$key)

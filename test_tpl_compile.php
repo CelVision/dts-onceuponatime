@@ -15,7 +15,8 @@ foreach($templates as $tpl) {
 	$objfile = $base . "1_{$tpl}.tpl.php";
 	parse_template($tpl, 1, $tpldir);
 	if(file_exists($objfile)) {
-		$out = shell_exec('php -l ' . escapeshellarg($objfile) . ' 2>&1');
+		$phpbin = defined('PHP_BINARY') && PHP_BINARY ? PHP_BINARY : 'php';
+		$out = shell_exec(escapeshellarg($phpbin) . ' -l ' . escapeshellarg($objfile) . ' 2>&1');
 		echo "$tpl: " . trim($out) . "\n";
 	} else {
 		echo "$tpl: 编译文件未生成！\n";

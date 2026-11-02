@@ -253,6 +253,14 @@
 			return $revival_flag;
 		}
 
+		# Club 37 (GZITZHEZ) 数据重构复活判定
+		if(!$revival_flag && !empty($pd['clbpara']['skill']))
+		{
+			include_once GAME_ROOT . './include/game/club37.func.php';
+			$c37_revive = c37_check_revival($pa, $pd, $active);
+			if($c37_revive) return $c37_revive;
+		}
+
 		return $revival_flag;
 	}
 
@@ -300,6 +308,12 @@
 		get_killer_rp($pa,$pd,$active);
 		# 执行死亡事件（灵魂绑定等）
 		check_death_events($pa,$pd,$active);
+		# Club 37 (GZITZHEZ) 致命击杀事件（战利品与资源掠夺）
+		if(!empty($pa['clbpara']['c37_skills']))
+		{
+			include_once GAME_ROOT.'./include/game/club37.func.php';
+			c37_apply_kill_events($pa, $pd, $active);
+		}
 		# 检查成就 大补丁：击杀者是玩家时才会检查成就
 		if(!$pa['type'])
 		{
@@ -638,6 +652,13 @@
 			{
 				if($pa['nm'] == '你') $log.= $lvlup_log;
 				else $pa['lvlup_log'] = $lvlup_log;
+			}
+
+			# Club 37 (GZITZHEZ) 阶段强化与异常技能重组
+			if($pa['club'] == 37)
+			{
+				include_once GAME_ROOT . './include/game/club37.func.php';
+				c37_check_levelup_milestone($pa);
 			}
 		} elseif ($pa['lvl'] >= 255) {
 			$pa['lvl'] = 255;

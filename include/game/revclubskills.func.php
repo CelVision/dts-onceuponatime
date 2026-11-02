@@ -9,6 +9,7 @@
 	function getclubskill($sk,&$para)
 	{
 		global $now,$cskills;
+		if(!is_array($para)) $para = get_clbpara($para);
 		if(isset($cskills[$sk]) && (empty($para['skill']) || !in_array($sk,$para['skill'])))
 		{
 			$para['skill'][] = $sk;
@@ -38,6 +39,7 @@
 	function lostclubskill($sk,&$para)
 	{
 		global $cskills;
+		if(!is_array($para)) $para = get_clbpara($para);
 		if(!empty($para['skill']) && in_array($sk,$para['skill']))
 		{
 			# 检查技能丢失时是否要执行事件
@@ -319,6 +321,9 @@
 						$skey_value = parse_skillrules($skey);
 						#第三层：置换对应内容
 						$lock = str_replace("[:{$skey}:]",$skey_value,$lock);
+					}
+					if(strpos($lock, '[:') !== false) {
+						$lock = preg_replace_callback('/\\[:([a-zA-Z0-9_|]+):\\]/', function($m) { return parse_skillrules($m[1]); }, $lock);
 					}
 					if(!eval("return ($lock);")) return $key;
 				}
