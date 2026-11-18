@@ -13,15 +13,15 @@ namespace revbattle
 	# 处理从界面传回的战斗相关指令，包含以下两种情况：
 	# 1.主动遇敌先制发现敌人；
 	# 2.与敌人战斗结束、显示战斗报告后，点击确认按钮时身上存在额外action，跳转回此函数判断接下来该显示哪一页面；
-	function revbattle_prepare($command,$message=NULL,$data=NULL)
+	function revbattle_prepare($command,$message=NULL,&$data=NULL)
 	{
 		global $log,$mode,$mapinfo,$db,$tablepre,$action_list;
+		$raw = &engine_unwrap_actor_ref($data);
 		if(!isset($data))
 		{
-			global $pdata;
-			$data = &$pdata;
+			$data = &$raw;
 		}
-		extract($data,EXTR_REFS);
+		extract($raw,EXTR_REFS);
 		# 检查是否存在战斗动作
 		if(empty($action) || empty($bid) || !in_array($action,$action_list))
 		{
@@ -64,7 +64,7 @@ namespace revbattle
 		if ($command == 'changewep') 
 		{
 			include_once GAME_ROOT . './include/game/itemmain.func.php';
-			change_subwep();
+			change_subwep(2,$data);
 			findenemy_rev($edata);
 			return;
 		}

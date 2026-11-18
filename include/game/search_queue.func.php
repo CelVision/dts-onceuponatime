@@ -18,22 +18,29 @@ include_once GAME_ROOT.'./include/game/search.func.php';
 # ============================================================
 
 /**
+ * 统一解包角色实体参数，兼容数组引用、NULL(全局$pdata)与 ActorState 实例
+ *
+ * @param array|\NMForce\PHPDTS\Engine\State\ActorState|null &$data
+ * @return array
+ */
+function &sq_unwrap_actor_ref(&$data=NULL)
+{
+	return engine_unwrap_actor_ref($data);
+}
+
+/**
  * 生成玩家个人物品队列（环形）
  * 每次进入地图时调用，从 mapitem 表读取当前地图全部 iid，shuffle 生成随机排列
  * 不从 mapitem 表删除物品，只记录 iid 顺序
  *
- * @param array &$data 玩家数据
+ * @param array|\NMForce\PHPDTS\Engine\State\ActorState &$data 玩家数据
  */
 function gen_item_queue(&$data=NULL)
 {
 	global $db,$tablepre,$log;
 
-	if(!isset($data))
-	{
-		global $pdata;
-		$data = &$pdata;
-	}
-	extract($data,EXTR_REFS);
+	$raw = &sq_unwrap_actor_ref($data);
+	extract($raw,EXTR_REFS);
 
 	# 读取当前地图全部物品 iid
 	$result = $db->query("SELECT iid FROM {$tablepre}mapitem WHERE pls = '$pls'");
@@ -47,7 +54,7 @@ function gen_item_queue(&$data=NULL)
 	shuffle($iids);
 
 	# 存入 clbpara
-	$data['clbpara']['itmq'] = array(
+	$raw['clbpara']['itmq'] = array(
 		'pls'    => (int)$pls,
 		'order'  => $iids,
 		'cursor' => 0,
@@ -59,20 +66,16 @@ function gen_item_queue(&$data=NULL)
 /**
  * 检查并刷新队列（如果地图不匹配或队列为空）
  *
- * @param array &$data 玩家数据
+ * @param array|\NMForce\PHPDTS\Engine\State\ActorState &$data 玩家数据
  */
 function check_item_queue(&$data=NULL)
 {
-	if(!isset($data))
-	{
-		global $pdata;
-		$data = &$pdata;
-	}
-	extract($data,EXTR_REFS);
+	$raw = &sq_unwrap_actor_ref($data);
+	extract($raw,EXTR_REFS);
 
-	if(empty($data['clbpara']['itmq']) || $data['clbpara']['itmq']['pls'] != (int)$pls)
+	if(empty($raw['clbpara']['itmq']) || $raw['clbpara']['itmq']['pls'] != (int)$pls)
 	{
-		gen_item_queue($data);
+		gen_item_queue($raw);
 	}
 }
 
@@ -81,19 +84,15 @@ function check_item_queue(&$data=NULL)
  * 与旧版 search() 流程一致：扣SP → 预事件 → 探索事件 → discover
  * 区别：discover 中调用 focus_item_queue 替代 focus_item
  *
- * @param array &$data 玩家数据
+ * @param array|\NMForce\PHPDTS\Engine\State\ActorState &$data 玩家数据
  */
 function search_forward(&$data=NULL)
 {
 	global $log,$weather,$arealist,$areanum,$hack,$mapinfo,$hplsinfo,$gamestate;
 	global $actlog;
 
-	if(!isset($data))
-	{
-		global $pdata;
-		$data = &$pdata;
-	}
-	extract($data,EXTR_REFS);
+	$raw = &sq_unwrap_actor_ref($data);
+	extract($raw,EXTR_REFS);
 
 	if(!isset($mapinfo['plsinfo'][$pls]) && isset($hplsinfo[$pgroup]))
 	{
@@ -101,7 +100,7 @@ function search_forward(&$data=NULL)
 	}
 	else
 	{
-		if(array_search($pls,$arealist) <= $areanum && !$hack)
+		if(engine_room()->isAreaRestricted((int)$pls))
 		{
 			$log .= $mapinfo['plsinfo'][$pls].'是禁区，还是赶快逃跑吧！<br>';
 			return;
@@ -110,21 +109,26 @@ function search_forward(&$data=NULL)
 	}
 
 	# 计算并扣除探索所需SP/HP
-	$flag = calc_move_search_sp_cost($data,'search');
+	$flag = calc_move_search_sp_cost($raw,'search');
 	if(!$flag) return;
 
 	# 预探索阶段事件结算
-	$moved = pre_move_search_events($data,'search');
+	$moved = pre_move_search_events($raw,'search');
 	if($hp <= 0) return;
 
 	$log .= "{$actlog}，你向前搜索着周围的一切。。。<br>";
 
 	# 探索事件结算
-	move_search_events($data,'search');
+	move_search_events($raw,'search');
 	if($hp <= 0) return;
 
-	$enemyrate = \revbattle\calc_meetman_rate($data);
-	discover_queue($enemyrate,$data,'forward');
+	engine_emit('actor.searched', 'actor', array(
+		'direction' => 'forward',
+		'pls' => (int)$pls,
+	), isset($pid) ? (int)$pid : null);
+
+	$enemyrate = \revbattle\calc_meetman_rate($raw);
+	discover_queue($enemyrate,$raw,'forward');
 	return;
 }
 
@@ -133,19 +137,15 @@ function search_forward(&$data=NULL)
  * 流程与 search_forward 完全一致，仅方向不同
  * 替代旧版探索记忆功能
  *
- * @param array &$data 玩家数据
+ * @param array|\NMForce\PHPDTS\Engine\State\ActorState &$data 玩家数据
  */
 function search_backward(&$data=NULL)
 {
 	global $log,$weather,$arealist,$areanum,$hack,$mapinfo,$hplsinfo,$gamestate;
 	global $actlog;
 
-	if(!isset($data))
-	{
-		global $pdata;
-		$data = &$pdata;
-	}
-	extract($data,EXTR_REFS);
+	$raw = &sq_unwrap_actor_ref($data);
+	extract($raw,EXTR_REFS);
 
 	if(!isset($mapinfo['plsinfo'][$pls]) && isset($hplsinfo[$pgroup]))
 	{
@@ -153,7 +153,7 @@ function search_backward(&$data=NULL)
 	}
 	else
 	{
-		if(array_search($pls,$arealist) <= $areanum && !$hack)
+		if(engine_room()->isAreaRestricted((int)$pls))
 		{
 			$log .= $mapinfo['plsinfo'][$pls].'是禁区，还是赶快逃跑吧！<br>';
 			return;
@@ -162,21 +162,26 @@ function search_backward(&$data=NULL)
 	}
 
 	# 计算并扣除探索所需SP/HP
-	$flag = calc_move_search_sp_cost($data,'search');
+	$flag = calc_move_search_sp_cost($raw,'search');
 	if(!$flag) return;
 
 	# 预探索阶段事件结算
-	$moved = pre_move_search_events($data,'search');
+	$moved = pre_move_search_events($raw,'search');
 	if($hp <= 0) return;
 
 	$log .= "{$actlog}，你向后搜索着周围的一切。。。<br>";
 
 	# 探索事件结算
-	move_search_events($data,'search');
+	move_search_events($raw,'search');
 	if($hp <= 0) return;
 
-	$enemyrate = \revbattle\calc_meetman_rate($data);
-	discover_queue($enemyrate,$data,'backward');
+	engine_emit('actor.searched', 'actor', array(
+		'direction' => 'backward',
+		'pls' => (int)$pls,
+	), isset($pid) ? (int)$pid : null);
+
+	$enemyrate = \revbattle\calc_meetman_rate($raw);
+	discover_queue($enemyrate,$raw,'backward');
 	return;
 }
 
@@ -186,7 +191,7 @@ function search_backward(&$data=NULL)
  * 遇敌、事件、陷阱逻辑完全不变
  *
  * @param int $schmode 敌人发现率
- * @param array &$data 玩家数据
+ * @param array|\NMForce\PHPDTS\Engine\State\ActorState &$data 玩家数据
  * @param string $direction 'forward' 或 'backward'
  */
 function discover_queue($schmode = 0,&$data=NULL,$direction = 'forward')
@@ -196,12 +201,8 @@ function discover_queue($schmode = 0,&$data=NULL,$direction = 'forward')
 	global $event_obbs,$item_obbs,$enemy_obbs,$trap_min_obbs,$trap_max_obbs,$corpse_obbs,$corpseprotect;
 	global $mapinfo;
 
-	if(!isset($data))
-	{
-		global $pdata;
-		$data = &$pdata;
-	}
-	extract($data,EXTR_REFS);
+	$raw = &sq_unwrap_actor_ref($data);
+	extract($raw,EXTR_REFS);
 
 	# 判定BGM变化
 	if(array_key_exists($pls,$pls_bgm))
@@ -226,7 +227,7 @@ function discover_queue($schmode = 0,&$data=NULL,$direction = 'forward')
 
 	# 地图事件
 	$event_dice = rand(0,99);
-	if($data['pass'] == 'bot') $event_obbs = -1;
+	if($raw['pass'] == 'bot') $event_obbs = -1;
 	$always_event = ($art!="Untainted Glory") && isset($mapinfo['events'][$pls]) && !empty($mapinfo['events'][$pls]) && ($gamestate != 50) && in_array('valhalla_gate', $mapinfo['events'][$pls]);
 	if(($event_dice < $event_obbs) || $always_event){
 		include_once GAME_ROOT.'./include/game/event.func.php';
@@ -248,7 +249,7 @@ function discover_queue($schmode = 0,&$data=NULL,$direction = 'forward')
 		{
 			$fstrp = $db->fetch_array($trapresult);
 			$xtrpflag = $fstrp['itmk'] == 'TOc' ? true : false;
-			$real_trap_obbs = $xtrpflag ? 100 : calc_real_trap_obbs($data,$trpnum);
+			$real_trap_obbs = $xtrpflag ? 100 : calc_real_trap_obbs($raw,$trpnum);
 			if($trap_dice < $real_trap_obbs)
 			{
 				if(!$xtrpflag)
@@ -264,7 +265,7 @@ function discover_queue($schmode = 0,&$data=NULL,$direction = 'forward')
 				$itmsk0=$fstrp['itmsk'];
 				$tid = $fstrp['tid'];
 				$db->query("DELETE FROM {$tablepre}maptrap WHERE tid='$tid'");
-				itemfind($data);
+				itemfind($raw);
 				return;
 			}
 		}
@@ -320,7 +321,7 @@ function discover_queue($schmode = 0,&$data=NULL,$direction = 'forward')
 					//计算尸体发现率
 					$corpse_dice = rand(0,99);
 					//击杀女主后，对女主尸体发现率大幅提升
-					if($edata['type'] == 14 && isset($data['clbpara']['achvars']['kill_n14'])) $corpse_dice = 100;
+					if($edata['type'] == 14 && isset($raw['clbpara']['achvars']['kill_n14'])) $corpse_dice = 100;
 					if($corpse_dice > $corpse_obbs)
 					{
 						$meetman_flag = 1;
@@ -336,10 +337,10 @@ function discover_queue($schmode = 0,&$data=NULL,$direction = 'forward')
 					if(!empty($edata['clbpara']['mate']) && in_array($pid,$edata['clbpara']['mate'])) continue;
 
 					# 「量心」技能效果判定（不会遭遇HP为1的敌人）：
-					if(!check_skill_unlock('c19_dispel',$data) && !empty(get_skillpara('c19_dispel','active',$clbpara)) && $edata['hp'] == 1) continue;
+					if(!check_skill_unlock('c19_dispel',$raw) && !empty(get_skillpara('c19_dispel','active',$clbpara)) && $edata['hp'] == 1) continue;
 
 					# 计算活人发现率
-					$hide_r = \revbattle\calc_hide_rate($data,$edata);
+					$hide_r = \revbattle\calc_hide_rate($raw,$edata);
 					$enemy_dice = diceroll(99);
 					# 把find_r杀了，现在技能都是用躲避率去判断的了，躲避率为负就等于发现率增幅了
 					$meetman_flag = $enemy_dice < ($enemy_obbs - $hide_r) ? 1 : -1;
@@ -368,32 +369,32 @@ function discover_queue($schmode = 0,&$data=NULL,$direction = 'forward')
 				else
 				{
 					battle_flag:
-					$active_r = \revbattle\calc_active_rate($data,$edata);
+					$active_r = \revbattle\calc_active_rate($raw,$edata);
 					$bid = $edata['pid'];
 					$active_dice = diceroll(99);
 					if($active_dice < $active_r)
 					{
 						$action = 'enemy'; $bid = $edata['pid'];
-						if($data['pass'] != 'bot')
+						if($raw['pass'] != 'bot')
 						{
 							\revbattle\findenemy_rev($edata);
 						}
 						else
 						{
 							echo "进入战斗！<br>";
-							\revcombat\rev_combat_prepare($data,$edata,1,'',0);
+							\revcombat\rev_combat_prepare($raw,$edata,1,'',0);
 						}
 						return;
 					}
 					else
 					{
-						if($data['pass'] != 'bot')
+						if($raw['pass'] != 'bot')
 						{
-							\revcombat\rev_combat_prepare($edata,$data,0);
+							\revcombat\rev_combat_prepare($edata,$raw,0);
 						}
 						else
 						{
-							\revcombat\rev_combat_prepare($edata,$data,0,'',0);
+							\revcombat\rev_combat_prepare($edata,$raw,0,'',0);
 						}
 						return;
 					}
@@ -425,7 +426,7 @@ function discover_queue($schmode = 0,&$data=NULL,$direction = 'forward')
 		$item_dice = rand(0,99);
 		if($item_dice < $find_obbs)
 		{
-			$flag = focus_item_queue($data,$direction);
+			$flag = focus_item_queue($raw,$direction);
 			if(!$flag)
 			{
 				$log .= '<span class="yellow">周围找不到任何物品。</span><br>';
@@ -457,18 +458,14 @@ function focus_item_queue(&$data=NULL,$direction = 'forward')
 {
 	global $db,$tablepre,$log;
 
-	if(!isset($data))
-	{
-		global $pdata;
-		$data = &$pdata;
-	}
-	extract($data,EXTR_REFS);
+	$raw = &sq_unwrap_actor_ref($data);
+	extract($raw,EXTR_REFS);
 
 	# 确保队列存在且匹配当前地图
-	check_item_queue($data);
+	check_item_queue($raw);
 
-	$order = &$data['clbpara']['itmq']['order'];
-	$cursor = &$data['clbpara']['itmq']['cursor'];
+	$order = &$raw['clbpara']['itmq']['order'];
+	$cursor = &$raw['clbpara']['itmq']['cursor'];
 	$queue_len = count($order);
 
 	if($queue_len <= 0)
@@ -529,7 +526,7 @@ function focus_item_queue(&$data=NULL,$direction = 'forward')
 
 	# 更新 cursor 和最后搜索方向
 	$cursor = $found_pos;
-	$data['clbpara']['itmq']['last_dir'] = $direction;
+	$raw['clbpara']['itmq']['last_dir'] = $direction;
 
 	# 取物品数据
 	$itm0=$mi['itm'];
@@ -543,9 +540,9 @@ function focus_item_queue(&$data=NULL,$direction = 'forward')
 
 	if($itms0)
 	{
-		if($data['pass'] == 'bot')
+		if($raw['pass'] == 'bot')
 		{
-			itemget($data);
+			itemget($raw);
 		}
 		else
 		{
@@ -567,58 +564,29 @@ function focus_item_queue(&$data=NULL,$direction = 'forward')
  * 2. discover 调用 discover_queue
  *
  * @param int $moveto 目标地图
- * @param array &$data 玩家数据
+ * @param array|\NMForce\PHPDTS\Engine\State\ActorState &$data 玩家数据
  */
 function move_queue($moveto = 99,&$data=NULL)
 {
 	global $log,$weather,$mapinfo,$hplsinfo,$arealist,$areanum,$hack,$gamestate,$gamecfg;
 	global $actlog;
 
-	if(!isset($data))
-	{
-		global $pdata;
-		$data = &$pdata;
-	}
-	extract($data,EXTR_REFS);
+	$raw = &sq_unwrap_actor_ref($data);
+	extract($raw,EXTR_REFS);
 
-	$plsnum = sizeof($mapinfo['plsinfo']);
-
-	if($pls == $moveto)
+	if(!check_can_move($pls, $pgroup, $moveto, '相同地点，不需要移动。<br>'))
 	{
-		$log .= '相同地点，不需要移动。<br>';
 		return;
 	}
-
-	if(!isset($mapinfo['plsinfo'][$pls]) && isset($hplsinfo[$pgroup]))
-	{
-		if(!array_key_exists($moveto,$hplsinfo[$pgroup]))
-		{
-			$log .= "地图上没有{$hplsinfo[$pgroup][$moveto]}啊？<br>";
-			return;
-		}
-		$hpls_flag = true;
-	}
-	else
-	{
-		if((!array_key_exists($moveto,$mapinfo['plsinfo']))||($moveto == 'main')||($moveto < 0 )||($moveto >= $plsnum))
-		{
-			$log .= '请选择正确的移动地点。<br>';
-			return;
-		}
-		elseif(array_search($moveto,$arealist) <= $areanum && !$hack)
-		{
-			$log .= $mapinfo['plsinfo'][$moveto].'是禁区，还是离远点吧！<br>';
-			return;
-		}
-		$hpls_flag = false;
-	}
+	$hpls_flag = (!isset($mapinfo['plsinfo'][$pls]) && isset($hplsinfo[$pgroup]));
 
 	# 计算并扣除移动所需SP/HP
-	$flag = calc_move_search_sp_cost($data,'move');
+	$oldPls = (int)$pls;
+	$flag = calc_move_search_sp_cost($raw,'move');
 	if(!$flag) return;
 
 	# 预移动、探索阶段事件结算
-	$moved = pre_move_search_events($data,'move');
+	$moved = pre_move_search_events($raw,'move');
 	if($hp <= 0) return;
 
 	if(!$moved)
@@ -628,18 +596,28 @@ function move_queue($moveto = 99,&$data=NULL)
 		$moveto_info = $hpls_flag ? $hplsinfo[$pgroup][$pls] : $mapinfo['plsinfo'][$pls];
 		$log .= "{$actlog}，移动到了<span class=\"yellow\">{$moveto_info}</span>。<br>";
 	}
+	else
+	{
+		$moveto_info = $hpls_flag ? $hplsinfo[$pgroup][$pls] : (isset($mapinfo['plsinfo'][$pls]) ? $mapinfo['plsinfo'][$pls] : '');
+	}
+
+	engine_emit('actor.moved', 'actor', array(
+		'from' => $oldPls,
+		'to' => (int)$pls,
+		'plsName' => $moveto_info,
+	), isset($pid) ? (int)$pid : null);
 
 	$log .= $mapinfo['areainfo'][$pls].'<br>';
 
 	# 移动后重新生成物品队列（替代旧版 lost_searchmemory('all')）
-	gen_item_queue($data);
+	gen_item_queue($raw);
 
 	# 移动到指定地点，结算移动探索事件
-	move_search_events($data,'move');
+	move_search_events($raw,'move');
 	if($hp <= 0) return;
 
-	$enemyrate = \revbattle\calc_meetman_rate($data);
-	discover_queue($enemyrate,$data,'forward');
+	$enemyrate = \revbattle\calc_meetman_rate($raw);
+	discover_queue($enemyrate,$raw,'forward');
 	return;
 }
 
@@ -655,19 +633,15 @@ function move_queue($moveto = 99,&$data=NULL)
  */
 function insert_item_queue($drop_iid,&$data=NULL)
 {
-	if(!isset($data))
-	{
-		global $pdata;
-		$data = &$pdata;
-	}
-	extract($data,EXTR_REFS);
+	$raw = &sq_unwrap_actor_ref($data);
+	extract($raw,EXTR_REFS);
 
 	# 确保队列存在且匹配当前地图
-	check_item_queue($data);
+	check_item_queue($raw);
 
-	$order = &$data['clbpara']['itmq']['order'];
-	$cursor = $data['clbpara']['itmq']['cursor'];
-	$last_dir = isset($data['clbpara']['itmq']['last_dir']) ? $data['clbpara']['itmq']['last_dir'] : 'forward';
+	$order = &$raw['clbpara']['itmq']['order'];
+	$cursor = $raw['clbpara']['itmq']['cursor'];
+	$last_dir = isset($raw['clbpara']['itmq']['last_dir']) ? $raw['clbpara']['itmq']['last_dir'] : 'forward';
 	$queue_len = count($order);
 
 	# 根据最后搜索方向插入到反方向一步的位置
@@ -689,27 +663,23 @@ function insert_item_queue($drop_iid,&$data=NULL)
 /**
  * 获取队列信息（供模板显示用，替代旧版 smeo 探索记忆栏）
  *
- * @param array &$data 玩家数据
+ * @param array|\NMForce\PHPDTS\Engine\State\ActorState &$data 玩家数据
  * @return array 前方和后方物品信息
  */
 function get_queue_info(&$data=NULL)
 {
 	global $db,$tablepre;
 
-	if(!isset($data))
-	{
-		global $pdata;
-		$data = &$pdata;
-	}
-	extract($data,EXTR_REFS);
+	$raw = &sq_unwrap_actor_ref($data);
+	extract($raw,EXTR_REFS);
 
-	if(empty($data['clbpara']['itmq']) || $data['clbpara']['itmq']['pls'] != (int)$pls)
+	if(empty($raw['clbpara']['itmq']) || $raw['clbpara']['itmq']['pls'] != (int)$pls)
 	{
 		return array('forward' => null, 'backward' => null);
 	}
 
-	$order = $data['clbpara']['itmq']['order'];
-	$cursor = $data['clbpara']['itmq']['cursor'];
+	$order = $raw['clbpara']['itmq']['order'];
+	$cursor = $raw['clbpara']['itmq']['cursor'];
 	$queue_len = count($order);
 
 	$result = array('forward' => null, 'backward' => null);

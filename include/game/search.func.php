@@ -11,37 +11,16 @@ include_once GAME_ROOT.'./include/game/revbattle.func.php';
 include_once GAME_ROOT.'./include/game/revbattle.calc.php';
 include_once GAME_ROOT.'./include/game/revcombat.func.php';
 
-function check_can_move($pls,$pgroup,$moveto)
+function check_can_move($pls,$pgroup,$moveto,$repeatMsg='不能重复移动。<br>')
 {
-	global $log,$mapinfo,$hplsinfo,$arealist,$areanum,$hack,$exp;
+	global $log;
 
-	if($pls == $moveto)
+	$err = '';
+	$ok = engine_room()->canMoveTo((int)$pls, (int)$pgroup, $moveto, $err, $repeatMsg);
+	if(!$ok)
 	{
-		$log .= "不能重复移动。<br>";
+		$log .= $err;
 		return 0;
-	}
-	if(!isset($mapinfo['plsinfo'][$pls]) && isset($hplsinfo[$pgroup]))
-	{
-		//玩家位于隐藏地点组内，不能通过常规移动方式回到标准地点，也不能移动到其他隐藏地点组
-		if(!array_key_exists($moveto,$hplsinfo[$pgroup]))
-		{
-			$log .= "地图上没有{$hplsinfo[$pgroup][$moveto]}啊？<br>";
-			return 0;
-		}
-	}
-	else
-	{
-		//玩家位于标准地点组内（快速模式图id非连续，合法性以plsinfo键集为准）
-		if((!array_key_exists($moveto,$mapinfo['plsinfo']))||($moveto == 'main')||($moveto < 0 ))
-		{
-			$log .= '请选择正确的移动地点。<br>';
-			return 0;
-		} 
-		elseif(array_search($moveto,$arealist) <= $areanum && !$hack)
-		{
-			$log .= $mapinfo['plsinfo'][$moveto].'是禁区，还是离远点吧！<br>';
-			return 0;
-		}
 	}
 	return 1;
 }

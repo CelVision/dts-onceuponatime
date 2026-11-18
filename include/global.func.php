@@ -4,6 +4,8 @@ if(!defined('IN_GAME')) {
 	exit('Access Denied');
 }
 
+require_once GAME_ROOT.'./include/engine.inc.php';
+
 //----------------------------------------
 //              底层机制函数
 //----------------------------------------
@@ -137,12 +139,7 @@ function config($file = '', $cfg = 1, $force = false) {
 	// 房间私有resource副本（gameresource_room_{roomId}.php）：房间成员的gameresource调用优先命中自己的副本
 	// （各房间配置互不影响；$room_resource_id由common.inc按"用户所在房间+副本存在"探测设置）
 	// 显式传字符串cfg（如 'room_123'）或force=true不受此替换影响——管理端resourcemng指定编辑目标用
-	if(!$force && $file == 'gameresource' && !is_string($cfg) && !empty($GLOBALS['room_resource_id'])) {
-		$roomfile = GAME_ROOT."./gamedata/cache/{$file}_room_{$GLOBALS['room_resource_id']}.php";
-		if(file_exists($roomfile)) return $roomfile;
-	}
-	$cfgfile = file_exists(GAME_ROOT."./gamedata/cache/{$file}_{$cfg}.php") ? GAME_ROOT."./gamedata/cache/{$file}_{$cfg}.php" : GAME_ROOT."./gamedata/cache/{$file}_1.php";
-	return $cfgfile;
+	return engine_room()->getConfigRepo()->resolvePath((string)$file, $cfg, (bool)$force);
 }
 
 function tempfile($file = '') {
@@ -259,166 +256,31 @@ function logsave($pid,$time,$log = '',$type = 's'){
 }
 
 function load_gameinfo() {
-	global $now,$db,$gtablepre,$tablepre;
-	global $groomid,$gamenum,$gamestate,$lastupdate,$starttime,$winmode,$winner,$arealist,$areanum,$areatime,$areawarn,$validnum,$alivenum,$deathnum,$afktime,$optime,$weather,$hack,$combonum,$gamevars,$mapinfo;
-	global $hdamage,$hplayer,$noisetime,$noisepls,$noiseid,$noiseid2,$noisemode;
-	$result = $db->query("SELECT * FROM {$gtablepre}game WHERE groomid = {$groomid}");
-	$gameinfo = $db->fetch_array($result);
-	if(!empty($gameinfo)) extract($gameinfo);
-	$arealist = explode(',',$gameinfo['arealist']);
-	
-	$gamevars = json_decode($gamevars,true);
-	$mapinfo = json_decode($mapinfo,true);
-	$noisevars = json_decode($noisevars,true);
-	if(!empty($noisevars)) extract($noisevars);
-	if(isset($gamevars['sanmaact']) && isset($gamevars['sanmadead'])) unset($gamevars['sanmaact']);
-	
-	// Migration: populate $mapinfo['events'] if missing (game started before events refactor)
-	if(!empty($mapinfo) && !isset($mapinfo['events']) && isset($mapinfo['plsinfo'])){
-		global $gamecfg;
-		$cfgfile = config('gameresource', $gamecfg);
-		include $cfgfile;
-		$mapinfo['events'] = Array();
-		$mapinfo['bg'] = Array();
-		foreach($mapinfo['plsinfo'] as $id => $plsname){
-			$mapinfo['events'][$id] = Array();
-			$mapinfo['bg'][$id] = $id;
-			if(isset($maps[$id])){
-				foreach($maps[$id] as $branch){
-					if(isset($branch['plsinfo']) && $branch['plsinfo'] === $plsname && isset($branch['events'])){
-						$mapinfo['events'][$id] = $branch['events'];
-						if(isset($branch['bg'])) $mapinfo['bg'][$id] = $branch['bg'];
-						break;
-					}
-				}
-			}
-		}
-		// Save updated mapinfo to database
-		$gameinfo_update = Array();
-		$gameinfo_update['mapinfo'] = addslashes(json_encode($mapinfo,JSON_UNESCAPED_UNICODE));
-		$db->array_update("{$gtablepre}game",$gameinfo_update,"groomid = {$groomid}");
-	}
-
-	// Migration: populate $mapinfo['flags'] if missing (game started before map flags refactor)
-	if(!empty($mapinfo) && !isset($mapinfo['flags']) && isset($mapinfo['plsinfo']) && migrate_mapinfo_flags($mapinfo)){
-		$gameinfo_update = Array();
-		$gameinfo_update['mapinfo'] = addslashes(json_encode($mapinfo,JSON_UNESCAPED_UNICODE));
-		$db->array_update("{$gtablepre}game",$gameinfo_update,"groomid = {$groomid}");
-	}
-
-	// 从mapinfo['flags']派生全局排除表（地图特性配置化：危险图/随机池排除/传送排除）
-	derive_map_flaglists();
-
-	return Array($gamestate,$gamevars);
+	return engine_room()->loadFromDb();
 }
 
 function derive_map_flaglists() {
-	global $mapinfo,$deepzones,$noranddrop_pls,$norandnpc_pls,$noesc_pls;
-	$deepzones = $noranddrop_pls = $norandnpc_pls = $noesc_pls = Array();
-	if(empty($mapinfo['flags']) || !is_array($mapinfo['flags'])) return;
-	foreach($mapinfo['flags'] as $fid => $ffl){
-		if(!is_array($ffl)) continue;
-		if(in_array('deepzone',$ffl)) $deepzones[] = $fid;
-		if(in_array('norandom_drop',$ffl)) $noranddrop_pls[] = $fid;
-		if(in_array('norandom_npc',$ffl)) $norandnpc_pls[] = $fid;
-		if(in_array('noesc_tp',$ffl)) $noesc_pls[] = $fid;
-	}
+	engine_room()->deriveFlagLists();
 	return;
 }
 
 // 旧局（flags重构前开局）补默认flags：精确复刻重构前的写死行为
 // 0=危险+全图池双排除，32/33=危险，34=危险+双排除+躲禁区传送排除；其余图无特性
 function migrate_mapinfo_flags(&$mapinfo) {
-	if(!isset($mapinfo['plsinfo'])) return false;
-	$mapinfo['flags'] = Array();
-	foreach($mapinfo['plsinfo'] as $id => $plsname){
-		if($id == 0) $mapinfo['flags'][$id] = Array('deepzone','norandom_drop','norandom_npc');
-		elseif($id == 32 || $id == 33) $mapinfo['flags'][$id] = Array('deepzone');
-		elseif($id == 34) $mapinfo['flags'][$id] = Array('deepzone','norandom_drop','norandom_npc','noesc_tp');
-		else $mapinfo['flags'][$id] = Array();
-	}
-	return true;
+	if(!is_array($mapinfo)) return false;
+	return engine_room()->migrateMapInfoFlags($mapinfo);
 }
 
 function save_gameinfo() 
 {
-	global $now,$db,$gtablepre,$tablepre;
-	global $groomid,$gamenum,$gamestate,$lastupdate,$starttime,$winmode,$winner,$arealist,$areanum,$areatime,$areawarn,$validnum,$alivenum,$deathnum,$afktime,$optime,$weather,$hack,$combonum,$gamevars,$mapinfo;
-	if(!isset($gamenum)||!isset($gamestate)){return;}
-	
-	if($gamestate > 10)
-	{
-		$result = $db->query("SELECT pid FROM {$tablepre}players WHERE type=0");
-		$validnum = $db->num_rows($result);
-		$result = $db->query("SELECT pid FROM {$tablepre}players WHERE hp>0 AND type=0");
-		$alivenum = $db->num_rows($result);
-		$result = $db->query("SELECT pid FROM {$tablepre}players WHERE hp<=0 OR state>=10");
-		$deathnum = $db->num_rows($result);
-	}
-	else 
-	{
-		$validnum = $alivenum = $deathnum = 0;
-	}
-	
-	if(empty($afktime)){$afktime = $now;}
-	if(empty($optime)){$optime = $now;}
-	$gameinfo = Array();
-	$gameinfo['gamenum'] = $gamenum;
-	$gameinfo['gamestate'] = $gamestate;
-	//$gameinfo['lastupdate'] = $now;//注意此处
-	$gameinfo['starttime'] = $starttime;	
-	$gameinfo['winmode'] = $winmode;
-	$gameinfo['winner'] = $winner;
-	$gameinfo['arealist'] = implode(',',$arealist);
-	$gameinfo['areanum'] = $areanum;
-	$gameinfo['areatime'] = $areatime;
-	$gameinfo['areawarn'] = $areawarn;
-	$gameinfo['validnum'] = $validnum;
-	$gameinfo['alivenum'] = $alivenum;
-	$gameinfo['deathnum'] = $deathnum;
-	$gameinfo['afktime'] = $afktime;
-	$gameinfo['optime'] = $optime;
-	$gameinfo['weather'] = $weather;
-	//$gamevars0 = ($gamevars['sanmaact'] ? 1 : 0) + ($gamevars['sanmadead'] ? 2 : 0);
-	$gameinfo['gamevars'] = addslashes(json_encode($gamevars,JSON_UNESCAPED_UNICODE));
-
-	/*$mapinfot =$mapinfo;
-	for($i=0; $i<count($mapinfo['areainfo']);$i++ ){
-		$mapinfot['areainfo'][$i] = str_replace('\"','"',$mapinfot['areainfo'][$i]);
-
-	}*/
-	$gameinfo['mapinfo'] = addslashes(json_encode($mapinfo,JSON_UNESCAPED_UNICODE));
-	$gameinfo['hack'] = $hack;
-	$gameinfo['combonum'] = $combonum;
-    //用来debug
-	//file_put_contents( GAME_ROOT.'./debug.txt',var_export($gameinfo['mapinfo'],1),FILE_APPEND);
-	$db->array_update("{$gtablepre}game",$gameinfo,"groomid = {$groomid}");
+	engine_room()->saveGameInfo();
 	return;
 }
 
 
 
 function save_combatinfo(){
-	global $db,$gtablepre,$groomid,$gamenum,$hdamage,$hplayer,$noisevars,$noisetime,$noisepls,$noiseid,$noiseid2,$noisemode;
-	if(!$hdamage){$hdamage = 0;}
-	if(!$noisetime){$noisetime = 0;}
-	if(!$noisepls){$noisepls = 0;}
-	if(!$noiseid){$noiseid = 0;}
-	if(!$noiseid2){$noiseid2 = 0;}
-	if(!$noisemode){$noisemode = '';}
-	$noisevars = Array();
-	$noisevars['noisetime'] = $noisetime;
-	$noisevars['noisepls'] = $noisepls;
-	$noisevars['noiseid'] = $noiseid;
-	$noisevars['noiseid2'] = $noiseid2;
-	$noisevars['noisemode'] = $noisemode;
-	$noisevars = json_encode($noisevars,JSON_UNESCAPED_UNICODE);
-	$nginfo = array();
-	foreach(array('hdamage','hplayer','noisevars') as $nval){
-		$nginfo[$nval] = $$nval;
-	}
-
-	$db->array_update("{$gtablepre}game",$nginfo,"groomid = {$groomid}");
+	engine_room()->saveCombatInfo();
 	return;
 }
 
@@ -432,7 +294,6 @@ function getchat($last,$team='',$limit=0) {
 
 	//登记非功能性地点信息时合并隐藏地点
 	$tplsinfo = $mapinfo['plsinfo'];
-	file_put_contents( GAME_ROOT.'./debug.txt',PHP_EOL.var_export("tplsinfo:".var_export($tplsinfo,true),1),FILE_APPEND);
 	//file_put_contents( GAME_ROOT.'./debug.txt',PHP_EOL.var_export($mapinfo['plsinfo'],1),FILE_APPEND);
 	foreach($hplsinfo as $hgroup=>$hpls) $tplsinfo = array_merge($tplsinfo, $hpls);
 	

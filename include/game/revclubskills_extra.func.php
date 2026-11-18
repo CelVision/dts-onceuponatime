@@ -12,12 +12,12 @@
 		global $log,$cskills,$now,$club_skillslist,$weather,$gamevars,$wthinfo,$db,$tablepre,$exp;
 		global $elements_info,$blacklotuscost;
 
+		$raw = &engine_unwrap_actor_ref($data);
 		if(!isset($data))
 		{
-			global $pdata;
-			$data = &$pdata;
+			$data = &$raw;
 		}
-		extract($data,EXTR_REFS);
+		extract($raw,EXTR_REFS);
 
 		# 事件：Club 37 面板技能编译
 		if($event == 'c37_panel' || strpos($sk, 'c37_sk_') === 0)
@@ -484,22 +484,27 @@
 	}
 
 	# 「穿杨」与「咆哮」解锁
-	function skill_c4_unlock($csk)
+	function skill_c4_unlock($csk,&$data=NULL)
 	{
-		global $log,$pdata,$cskills;
-		if(($csk != 'c4_roar' && $csk != 'c4_sniper') || !in_array($csk,$pdata['clbpara']['skill']))
+		global $log,$cskills;
+		$raw = &engine_unwrap_actor_ref($data);
+		if(!isset($data))
+		{
+			$data = &$raw;
+		}
+		if(($csk != 'c4_roar' && $csk != 'c4_sniper') || !in_array($csk,$raw['clbpara']['skill']))
 		{
 			$log .= "要解锁的技能{$csk}不存在。<br>";
 			return;
 		}
-		if(!check_skill_unlock('c4_roar',$pdata) || !check_skill_unlock('c4_sniper',$pdata))
+		if(!check_skill_unlock('c4_roar',$raw) || !check_skill_unlock('c4_sniper',$raw))
 		{
 			$log .= "无法重复解锁。<br>";
 			return;
 		}
 		//include_once GAME_ROOT.'./include/game/revclubskills.func.php';
-		set_skillpara($csk,'active',1,$pdata['clbpara']);
-		set_skillpara(get_skillvars($csk,'disableskill'),'disable',1,$pdata['clbpara']);
+		set_skillpara($csk,'active',1,$raw['clbpara']);
+		set_skillpara(get_skillvars($csk,'disableskill'),'disable',1,$raw['clbpara']);
 		$log .= "<span class='yellow'>已解锁技能「{$cskills[$csk]['name']}」！</span><br>";
 		return;
 	}
@@ -507,12 +512,12 @@
 	function skill_merc_paid($sk,$mkey,&$mdata)
 	{
 		global $log,$now;
+		$raw = &engine_unwrap_actor_ref($data);
 		if(!isset($data))
 		{
-			global $pdata;
-			$data = &$pdata;
+			$data = &$raw;
 		}
-		extract($data,EXTR_REFS);
+		extract($raw,EXTR_REFS);
 		# 需支付工资的行动次数
 		$mst = get_skillvars($sk,'mst'); 
 		# 佣兵当前行动次数+1
@@ -549,12 +554,12 @@
 	function skill_merc_move($sk,$mkey,$moveto)
 	{
 		global $log,$mapinfo,$now;
+		$raw = &engine_unwrap_actor_ref($data);
 		if(!isset($data))
 		{
-			global $pdata;
-			$data = &$pdata;
+			$data = &$raw;
 		}
-		extract($data,EXTR_REFS);
+		extract($raw,EXTR_REFS);
 		if(isset($clbpara['skillpara'][$sk]['id'][$mkey]))
 		{
 			# 获取佣兵编号
@@ -597,12 +602,12 @@
 	function skill_merc_fire($sk,$mkey,&$mdata=NULL,$mlog=0)
 	{
 		global $log,$now;
+		$raw = &engine_unwrap_actor_ref($data);
 		if(!isset($data))
 		{
-			global $pdata;
-			$data = &$pdata;
+			$data = &$raw;
 		}
-		extract($data,EXTR_REFS);
+		extract($raw,EXTR_REFS);
 		if(isset($clbpara['skillpara'][$sk]['id'][$mkey]))
 		{
 			# 判断离场事件
@@ -639,12 +644,12 @@
 	function skill_merc_chase($sk,$mkey)
 	{
 		global $log,$now;
+		$raw = &engine_unwrap_actor_ref($data);
 		if(!isset($data))
 		{
-			global $pdata;
-			$data = &$pdata;
+			$data = &$raw;
 		}
-		extract($data,EXTR_REFS);
+		extract($raw,EXTR_REFS);
 		if(isset($clbpara['skillpara'][$sk]['id'][$mkey]))
 		{
 			$mid = get_skillpara($sk,'id',$clbpara)[$mkey];
@@ -675,20 +680,21 @@
 	function skill_check_merc_can_cover($sk,$mkey)
 	{
 		global $log,$mapinfo,$now;
+		$raw = &engine_unwrap_actor_ref($data);
 		if(!isset($data))
 		{
-			global $pdata;
-			$data = &$pdata;
+			$data = &$raw;
 		}
-		extract($data,EXTR_REFS);
+		extract($raw,EXTR_REFS);
 		if(isset($clbpara['skillpara'][$sk]['cancover'][$mkey])) return $clbpara['skillpara'][$sk]['cancover'][$mkey];
 		return 0;
 	}
 
 	# 尸体发火！
-	function skill_tl_cstick_act(&$edata)
+	function skill_tl_cstick_act(&$edata,&$data=NULL)
 	{
-		global $log,$pdata,$cskills;
+		global $log,$cskills,$now;
+		$pdata = &engine_unwrap_actor_ref($data);
 		//include_once GAME_ROOT.'./include/game/revclubskills.func.php';
 		$lock = check_skill_unlock('tl_cstick',$pdata);
 		if(!$lock)
@@ -751,7 +757,7 @@
 			# 做成棍了就没有尸体了
 			destory_corpse($edata);
 			include_once GAME_ROOT.'./include/game/itemmain.func.php';
-			itemget();
+			itemget($pdata);
 		}
 		else 
 		{
@@ -761,9 +767,10 @@
 	}
 	
 	# 妙手给尸体/塞东西
-	function skill_tl_pickpocket_act($itmn)
+	function skill_tl_pickpocket_act($itmn,&$data=NULL)
 	{
-		global $log,$pdata,$cskills,$db,$tablepre;
+		global $log,$cskills,$db,$tablepre;
+		$pdata = &engine_unwrap_actor_ref($data);
 		$lock = check_skill_unlock('tl_pickpocket',$pdata);
 	
 		$id = (end($pdata['clbpara']['smeo']))[0];

@@ -364,6 +364,9 @@ function showData(sdata){
 	if(shwData['bgpls'] != null){
 		document.body.style.backgroundImage = 'url("img/location/' + shwData['bgpls'] + '.jpg")';
 	}
+	if(shwData['stateDelta'] && shwData['stateDelta']['digest'] && $('state_digest')){
+		$('state_digest').value = shwData['stateDelta']['digest'];
+	}
 	if ($('HsUipfcGhU'))	//ˢ��ҳ����
 	{
 		window.location.reload();
@@ -403,16 +406,63 @@ function chat(mode,reftime) {
 
 function showChatdata(jsonchat) {
 	chatdata = jsonchat.parseJSON();
-	if(chatdata['msg']) {
-		$('lastcid').value=chatdata['lastcid'];
-		newchat = '';
-		for(var cid in chatdata['msg']) {
-			if(cid == 'toJSONString') {continue;}
-			newchat += chatdata['msg'][cid];
+	if(chatdata && typeof chatdata === 'object') {
+		if(chatdata['pulse']) {
+			applyPulseData(chatdata['pulse']);
 		}
-		$('chatlist').innerHTML = newchat + $('chatlist').innerHTML;
+		if(chatdata['msg']) {
+			$('lastcid').value=chatdata['lastcid'];
+			newchat = '';
+			for(var cid in chatdata['msg']) {
+				if(cid == 'toJSONString') {continue;}
+				newchat += chatdata['msg'][cid];
+			}
+			$('chatlist').innerHTML = newchat + $('chatlist').innerHTML;
+		} else if(!('pulse' in chatdata) && !('lastcid' in chatdata)) {
+			$('newslist').innerHTML = jsonchat;
+		}
 	}else{
 		$('newslist').innerHTML = jsonchat;
+	}
+}
+
+function applyPulseData(pulse) {
+	if(!pulse || typeof pulse !== 'object') {
+		return;
+	}
+	if(pulse['gamestate'] === 0 && $('gamecmd')) {
+		window.location.href = 'end.php';
+		return;
+	}
+	if(pulse['aliveNum'] != null) {
+		var anumEl = ($('pls') && $('pls').parentNode && $('pls').parentNode.querySelector)
+			? $('pls').parentNode.querySelector('#anum')
+			: $('anum');
+		if(anumEl) {
+			anumEl.innerHTML = pulse['aliveNum'];
+		}
+	}
+	if(pulse['plsName'] && $('pls') && $('pls').innerHTML != pulse['plsName']) {
+		$('pls').innerHTML = pulse['plsName'];
+		if(pulse['bgpls'] != null) {
+			document.body.style.backgroundImage = 'url("img/location/' + pulse['bgpls'] + '.jpg")';
+		}
+	}
+	if(pulse['newLogHtml'] && $('log')) {
+		$('log').innerHTML = $('log').innerHTML + pulse['newLogHtml'];
+	}
+	if(pulse['profileHtml'] && $('main')) {
+		var inBattle = ($('main').querySelector && $('main').querySelector('table.battle'))
+			|| ($('main').innerHTML.indexOf('class="battle"') !== -1);
+		if(!inBattle) {
+			$('main').innerHTML = pulse['profileHtml'];
+		}
+	}
+	if(pulse['deathCmdHtml'] && $('cmd')) {
+		$('cmd').innerHTML = pulse['deathCmdHtml'];
+	}
+	if(pulse['digest'] && $('state_digest')) {
+		$('state_digest').value = pulse['digest'];
 	}
 }
 

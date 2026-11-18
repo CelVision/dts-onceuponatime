@@ -17,12 +17,12 @@ function itemuse($itmn,&$data=NULL) {
 	global $itemspkinfo,$mapinfo;
 	global $pid;
 
+	$raw = &engine_unwrap_actor_ref($data);
 	if(!isset($data))
 	{
-		global $pdata;
-		$data = &$pdata;
+		$data = &$raw;
 	}
-	extract($data,EXTR_REFS);
+	extract($raw,EXTR_REFS);
 
 	if (($itmn < 1 || $itmn > 6) && $itmn != 0 ){
 		$log .= '此道具不存在，请重新选择。';

@@ -36,15 +36,21 @@ gamedata/cache/queue_vnmixitem_1.php
 gamedata/cache/vnmixitem_1.php
 bot/bot_enable.bat
 
-# DTS Cache Files
+# DTS Cache & Runtime Files
 gamedata/bak/
 gamedata/templates/
+gamedata/process*.lock
+gamedata/dberror.log
+gamedata/cache/*.bak
+gamedata/cache/gameresource_room_*.php
 templates/default/lastgb.htm
 templates/default/lastnews.htm
 bot/lock/
 
-# PSD Material
+# PSD & Spreadsheet Material
 *.psd
+*.xlsx
+*.bak
 
 # =========================
 # Operating System Files
@@ -72,16 +78,11 @@ Temporary Items
 .apdisk
 web.config
 
-*.psd
-*.xlsx
-*.bak
-
 # composer
 vendor
 
 # env file
 .env
-
 
 # daemon
 daemon*
@@ -89,14 +90,7 @@ daemon*
 # 录像文件
 records
 
-#
-gamedata/adminlog.php
-templates/default/lastgb.htm
-
-#Prevent conflicts on deployed server
-config.inc.php
-
-#Favicon related files
+# Favicon related files
 about.txt
 android-chrome-192x192.png
 android-chrome-512x512.png
@@ -104,9 +98,9 @@ apple-touch-icon.png
 favicon-16x16.png
 favicon-32x32.png
 site.webmanifest
-gamedata/adminlog.php
-config.inc.php
-templates/default/lastgb.htm
 
+# Local scratch & debug artifacts
 scratch/
 debug.txt
+gamedata/ws_gateway.heartbeat.json
+gamedata/ws_push_queue.jsonl

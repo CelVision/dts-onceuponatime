@@ -103,6 +103,7 @@ if(!empty($groomid))
 }
 
 $tablepre = !empty($groomid) ? $tablepre.'s'.$groomid.'_' : $tablepre;
+$room_ctx = engine_kernel()->bootRoomFromGlobals();
 
 if(CURSCRIPT !== 'chat')
 {

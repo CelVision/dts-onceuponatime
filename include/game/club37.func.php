@@ -60,6 +60,11 @@ function c37_stitch_skill($lvl = 1)
 			$gate['ragecost'] = 0;
 			$gate['spcost'] = rand(25, 60);
 		}
+	} elseif ($hook_id == 'HOOK_PANEL') {
+		// Panel active skill is unified to compile with 1 skillpoint, no extra rage/sp or crisis gate
+		$gate['proc_rate'] = 100;
+		$gate['ragecost'] = 0;
+		$gate['spcost'] = 0;
 	} else {
 		// Passive hooks roll proc probability
 		$gate['proc_rate'] = rand(25, 60);
@@ -147,6 +152,7 @@ function c37_stitch_skill($lvl = 1)
 			'name' => $edef['name'],
 			'tier' => isset($edef['tier']) ? $edef['tier'] : 'standard',
 			'max_charges' => isset($edef['max_charges']) ? $edef['max_charges'] : 0,
+			'proc_rate' => isset($edef['proc_rate']) ? $edef['proc_rate'] : 100,
 		);
 
 		// Special metadata for elements
@@ -446,7 +452,7 @@ function c37_build_skill_desc($hook_info, $gate, $effects)
 	$tokens[] = c37_glitch_text($htext);
 
 	// Gate tokens (glitchified text, flame cipher numbers, unbracketed)
-	if (!empty($gate['proc_rate']) && $hid !== 'HOOK_ATK_CMD') {
+	if (!empty($gate['proc_rate']) && $hid !== 'HOOK_ATK_CMD' && $hid !== 'HOOK_PANEL') {
 		$tokens[] = c37_glitch_text('率') . ":" . c37_num_to_flame($gate['proc_rate']) . "%";
 	}
 	if (!empty($gate['wepk'])) {
@@ -497,6 +503,9 @@ function c37_build_skill_desc($hook_info, $gate, $effects)
 		}
 		if (!empty($eff['max_charges'])) {
 			$tokens[] = c37_glitch_text('局限') . ":" . c37_num_to_flame($eff['max_charges']) . c37_glitch_text('次');
+		}
+		if (!empty($eff['proc_rate']) && $eff['proc_rate'] < 100) {
+			$tokens[] = c37_glitch_text('概') . ":" . c37_num_to_flame($eff['proc_rate']) . "%";
 		}
 	}
 
@@ -1593,9 +1602,240 @@ function c37_apply_panel_skill($sk, &$data)
 	foreach ($meta['effects'] as $eff) {
 		$val = c37_roll_eff_val($eff);
 		$cat = isset($eff['category']) ? $eff['category'] : '';
+		$ekey = isset($eff['key']) ? $eff['key'] : '';
+
+		// Determine success probability
+		$proc_chance = isset($eff['proc_rate']) ? $eff['proc_rate'] : 100;
+		if ($ekey == 'c7_radar_pulse' || $ekey == 'c7_radar') $proc_chance = 75;
+		elseif ($ekey == 'c19_redeem' || $ekey == 'c19_redeem_cln') $proc_chance = 25;
+		elseif ($ekey == 'c19_woesea' || $ekey == 'c19_woesea_wth') $proc_chance = 20;
+		elseif ($ekey == 'c8_assassin' || $ekey == 'c8_assassin_prc' || $ekey == 'c8_assassin_dmg') $proc_chance = 20;
+		elseif ($ekey == 'c2_annihil' || $ekey == 'c2_annihil_crit') $proc_chance = 20;
+		elseif ($ekey == 'c13_duel' || $ekey == 'c13_duel_arena') $proc_chance = 15;
+		elseif ($ekey == 'c19_crystal' || $ekey == 'c19_crystal_shd') $proc_chance = 25;
+		elseif ($ekey == 'c11_ebuy_remote') $proc_chance = 50;
+		elseif ($ekey == 'c11_tutor_exp') $proc_chance = 75;
+		elseif ($ekey == 'c11_merc' || $ekey == 'c11_merc_coop') $proc_chance = 35;
+
+		if ($proc_chance < 100 && rand(1, 100) > $proc_chance) {
+			$eff_name = !empty($eff['name']) ? $eff['name'] : '未知效果';
+			$log .= "<span class=\"yellow\">【GZITZHEZ】「{$eff_name}」代码编译相位未对齐（成功率{$proc_chance}%），未能成功激活！</span><br>";
+			continue;
+		}
+
+		// 1. Radar Pulse (75%)
+		if ($ekey == 'c7_radar_pulse' || $ekey == 'c7_radar' || $cat == 'RADAR_SCAN') {
+			include_once GAME_ROOT . './include/game/item2.func.php';
+			newradar(2);
+			$log .= "<span class=\"lime\">【GZITZHEZ】全域雷达脉冲扫描完成！</span><br>";
+			continue;
+		}
+
+		// 2. RP Redeem (25%)
+		if ($ekey == 'c19_redeem' || $ekey == 'c19_redeem_cln' || $cat == 'RP_CONVERT') {
+			$rp_cur = isset($data['rp']) ? $data['rp'] : 0;
+			if ($rp_cur > 0) {
+				$gain = min(500, max(15, (int)round($rp_cur * 2)));
+				$data['mhp'] += $gain;
+				$data['hp'] += $gain;
+				$data['rp'] = 0;
+				$log .= "<span class=\"lime\">【GZITZHEZ】因果业报彻底洗练重构！清空了{$rp_cur}点RP，转化为{$gain}点永久生命上限！</span><br>";
+			} else {
+				$gain = 30;
+				$data['mhp'] += $gain;
+				$data['hp'] += $gain;
+				$log .= "<span class=\"lime\">【GZITZHEZ】空无业报心相显化！永久增加了{$gain}点生命上限！</span><br>";
+			}
+			continue;
+		}
+
+		// 3. Woe Sea Weather Change (20%)
+		if ($ekey == 'c19_woesea' || $ekey == 'c19_woesea_wth' || $cat == 'WEATHER_CHANGE') {
+			global $weather, $gamevars, $pls, $wthinfo;
+			$weather = 18;
+			$gamevars['wth18stime'] = $now;
+			$gamevars['wth18etime'] = $now + 420;
+			$gamevars['wth18pid'] = $data['pid'];
+			if (!empty($GLOBALS['db'])) {
+				save_gameinfo();
+				addnews($now, 'wthchange', $data['name'], 18, '【GZITZHEZ】错位代码');
+			}
+			$log .= "<span class=\"lime\">【GZITZHEZ】数据流贯通全岛大气！漫天妖精光玉轻抚拂过战场，全岛降下了持续420秒的「光玉雨」！</span><br>";
+			continue;
+		}
+
+		// 4. Assassin Stance (20%)
+		if ($ekey == 'c8_assassin' || $ekey == 'c8_assassin_prc' || $ekey == 'c8_assassin_dmg' || $cat == 'ASSASSIN_STANCE') {
+			getclubskill('buff_assassin', $data['clbpara']);
+			$log .= "<span class=\"lime\">【GZITZHEZ】身形遁入暗影断层！激活「暗杀伏击」状态（下次战斗先制抢攻并100%贯穿破防）！</span><br>";
+			continue;
+		}
+
+		// 5. Annihil Stance (20%)
+		if ($ekey == 'c2_annihil' || $ekey == 'c2_annihil_crit' || $cat == 'ANNIHIL_STANCE') {
+			getclubskill('buff_annihil', $data['clbpara']);
+			set_skillpara('buff_annihil', 'starttimes', $now, $data['clbpara']);
+			$log .= "<span class=\"lime\">【GZITZHEZ】兵刃杀意全面激发！进入持续180秒的「狂澜歼灭」狂暴增幅状态！</span><br>";
+			continue;
+		}
+
+		// 6. Duel Arena (15%)
+		if ($ekey == 'c13_duel' || $ekey == 'c13_duel_arena' || $cat == 'DUEL_ARENA') {
+			getclubskill('buff_duel', $data['clbpara']);
+			set_skillpara('buff_duel', 'starttimes', $now, $data['clbpara']);
+			$log .= "<span class=\"lime\">【GZITZHEZ】角斗力场在当前区域展开！进入持续120秒的「决战」状态（锁定死斗，伤害增幅50%）！</span><br>";
+			continue;
+		}
+
+		// 7. Crystal Shield (25%)
+		if ($ekey == 'c19_crystal' || $ekey == 'c19_crystal_shd' || $cat == 'CRYSTAL_SHIELD') {
+			$slde = 350;
+			getclubskill('buff_shield', $data['clbpara']);
+			$cur_svar = get_skillpara('buff_shield', 'svar', $data['clbpara']);
+			$new_svar = max((int)$cur_svar, $slde);
+			set_skillpara('buff_shield', 'svar', $new_svar, $data['clbpara']);
+			$log .= "<span class=\"lime\">【GZITZHEZ】晶体共鸣涌动！身旁凝聚起吸收{$new_svar}点伤害的晶体护盾！</span><br>";
+			continue;
+		}
+
+		// 8. E-Buy Remote Airdrop (50%)
+		if ($ekey == 'c11_ebuy_remote' || $cat == 'AIRDROP_SUPPLY') {
+			global $gamecfg, $itm0, $itmk0, $itme0, $itms0, $itmsk0;
+			$cfg = !empty($gamecfg) ? $gamecfg : 1;
+			if (function_exists('config')) {
+				include_once config('randomitem', $cfg);
+			} else {
+				include_once GAME_ROOT . './gamedata/cache/randomitem_1.php';
+			}
+			$pool = explode("\r\n", $itmmedium);
+			$r = rand(0, count($pool) - 1);
+			list($in, $ik, $ie, $is, $isk) = explode(',', $pool[$r]);
+			$log .= "<span class=\"lime\">【GZITZHEZ】黑客网络调度截获空投！获得稀有补给物资「{$in}」！</span><br>";
+			$data['itm0'] = $itm0 = $in;
+			$data['itmk0'] = $itmk0 = $ik;
+			$data['itme0'] = $itme0 = $ie;
+			$data['itms0'] = $itms0 = $is;
+			$data['itmsk0'] = $itmsk0 = $isk;
+			include_once GAME_ROOT . './include/game/itemmain.func.php';
+			itemget($data);
+			continue;
+		}
+
+		// 9. Tutor Exp (75%)
+		if ($ekey == 'c11_tutor_exp' || $cat == 'EXP_GROWTH') {
+			$exp_gain = rand(60, 120);
+			$data['exp'] += $exp_gain;
+			$prof_gain = (int)round($exp_gain / 2);
+			foreach (array('wp', 'wk', 'wg', 'wc', 'wd', 'wf') as $sk_k) {
+				$data[$sk_k] += $prof_gain;
+			}
+			$log .= "<span class=\"lime\">【GZITZHEZ】思维解压缩高速学习！获得{$exp_gain}点经验，全系熟练度提升{$prof_gain}点！</span><br>";
+			continue;
+		}
+
+		// 10. Mercenary (35%)
+		if ($ekey == 'c11_merc' || $ekey == 'c11_merc_coop' || $cat == 'SUMMON_MERC') {
+			if (!empty($GLOBALS['db']) && function_exists('addnpc')) {
+				include_once GAME_ROOT . './include/system.func.php';
+				$merc_pid = addnpc(25, 0, 1, $now, array('clbpara' => array('mate' => array($data['pid']), 'onm' => $data['name'])), NULL, $data['pls'])[0];
+			}
+			$log .= "<span class=\"lime\">【GZITZHEZ】雇佣兵通讯信道握手成功！雇佣兵已空降抵达当前区域协助作战！</span><br>";
+			continue;
+		}
+
+		// 11. Quantum Shield Gen (100%)
+		if ($ekey == 'c7_shield_gen' || $cat == 'SHIELD_GEN') {
+			$shd_val = rand(250, 500);
+			getclubskill('buff_shield', $data['clbpara']);
+			$cur_shd = get_skillpara('buff_shield', 'svar', $data['clbpara']);
+			$new_shd = max((int)$cur_shd, $shd_val);
+			set_skillpara('buff_shield', 'svar', $new_shd, $data['clbpara']);
+			$log .= "<span class=\"lime\">【GZITZHEZ】量子护盾发生器启动！获得吸收{$new_shd}点伤害的护盾！</span><br>";
+			continue;
+		}
+
+		// 12. Forcefield Def (100%)
+		if ($ekey == 'c7_field_def') {
+			$shd_val = rand(350, 700);
+			getclubskill('buff_shield', $data['clbpara']);
+			$cur_shd = get_skillpara('buff_shield', 'svar', $data['clbpara']);
+			$new_shd = max((int)$cur_shd, $shd_val);
+			set_skillpara('buff_shield', 'svar', $new_shd, $data['clbpara']);
+			$log .= "<span class=\"lime\">【GZITZHEZ】超载偏转力场构建完成！护盾容量充盈至{$new_shd}点！</span><br>";
+			continue;
+		}
+
+		// 13. Charge Rage (100%)
+		if ($ekey == 'c9_charge_rage' || $cat == 'RAGE_CHARGE') {
+			$rage_add = rand(35, 70);
+			$data['rage'] = min(100, $data['rage'] + $rage_add);
+			$log .= "<span class=\"lime\">【GZITZHEZ】念动回路充能！怒气恢复了{$rage_add}点！（当前怒气：{$data['rage']}）</span><br>";
+			continue;
+		}
+
+		// 14. Inspire Proficiencies (100%)
+		if ($ekey == 'c10_inspire_tlt' || $cat == 'PROF_GROWTH') {
+			$prof_add = rand(25, 50);
+			foreach (array('wp', 'wk', 'wg', 'wc', 'wd', 'wf') as $sk_k) {
+				$data[$sk_k] += $prof_add;
+			}
+			$log .= "<span class=\"lime\">【GZITZHEZ】灵感数据涌入！全系武器熟练度永久提升了{$prof_add}点！</span><br>";
+			continue;
+		}
+
+		// 15. Godeyes Scan Area Items (100%)
+		if ($ekey == 'c6_godeyes_scan' || $cat == 'AREA_SCAN') {
+			global $db, $tablepre;
+			$cur_pls = $data['pls'];
+			$items_found = array();
+			if (!empty($db)) {
+				$res = $db->query("SELECT itm, itme, itms FROM {$tablepre}mapitem WHERE pls = '$cur_pls' LIMIT 6");
+				while ($row = $db->fetch_array($res)) {
+					$items_found[] = "「{$row['itm']}」";
+				}
+			}
+			if (!empty($items_found)) {
+				$log .= "<span class=\"lime\">【GZITZHEZ】天眼雷达透视当前区域发现地面遗留物资：" . implode('、', $items_found) . "</span><br>";
+			} else {
+				$log .= "<span class=\"yellow\">【GZITZHEZ】天眼扫描完成，当前区域地面暂无可见物资。</span><br>";
+			}
+			continue;
+		}
+
+		// 16. Godsend Item (100%)
+		if ($ekey == 'c6_godsend_item' || $cat == 'ITEM_GENERATE') {
+			global $gamecfg, $itm0, $itmk0, $itme0, $itms0, $itmsk0;
+			$cfg = !empty($gamecfg) ? $gamecfg : 1;
+			if (function_exists('config')) {
+				include_once config('randomequip', $cfg);
+			} else {
+				include_once GAME_ROOT . './gamedata/cache/randomequip_1.php';
+			}
+			$pool = explode("\r\n", $itemhigh);
+			$r = rand(0, count($pool) - 1);
+			list($in, $ik, $ie, $is, $isk) = explode(',', $pool[$r]);
+			$log .= "<span class=\"lime\">【GZITZHEZ】天命具现降临！凭空获得了物资「{$in}」！</span><br>";
+			$data['itm0'] = $itm0 = $in;
+			$data['itmk0'] = $itmk0 = $ik;
+			$data['itme0'] = $itme0 = $ie;
+			$data['itms0'] = $itms0 = $is;
+			$data['itmsk0'] = $itmsk0 = $isk;
+			include_once GAME_ROOT . './include/game/itemmain.func.php';
+			itemget($data);
+			continue;
+		}
+
+		// 17. Huge HP (100%)
+		if ($ekey == 'c12_huge_hp') {
+			$hp_add = rand(80, 200);
+			$data['mhp'] += $hp_add;
+			$data['hp'] += $hp_add;
+			$log .= "<span class=\"lime\">【GZITZHEZ】核心体魄数据伟岸化！最大生命上限永久提升了{$hp_add}点！</span><br>";
+			continue;
+		}
 
 		// MHP boost
-		if ($eff['key'] == 's_hp_boost' || $eff['key'] == 'c12_enmity_mhp' || $cat == 'MHP_GROWTH') {
+		if ($ekey == 's_hp_boost' || $ekey == 'c12_enmity_mhp' || $cat == 'MHP_GROWTH') {
 			$data['mhp'] += $val;
 			$data['hp'] += $val;
 			if ($val > 0) {
@@ -1605,10 +1845,11 @@ function c37_apply_panel_skill($sk, &$data)
 				$data['hp'] = max(1, min($data['hp'], $data['mhp']));
 				$log .= "<span class=\"red\">核心数据反噬！生命上限削减了" . abs($val) . "点！</span><br>";
 			}
+			continue;
 		}
 
 		// Att boost
-		if ($eff['key'] == 's_ad_att' || $cat == 'ATT_GROWTH') {
+		if ($ekey == 's_ad_att' || $cat == 'ATT_GROWTH') {
 			$data['att'] += $val;
 			if ($val > 0) {
 				$log .= "<span class=\"lime\">基础攻击力提升了{$val}点！</span><br>";
@@ -1616,10 +1857,11 @@ function c37_apply_panel_skill($sk, &$data)
 				$data['att'] = max(10, $data['att']);
 				$log .= "<span class=\"red\">攻击参数错位！基础攻击力削减了" . abs($val) . "点！</span><br>";
 			}
+			continue;
 		}
 
 		// Def boost
-		if ($eff['key'] == 's_ad_def' || $cat == 'DEF_GROWTH') {
+		if ($ekey == 's_ad_def' || $cat == 'DEF_GROWTH') {
 			$data['def'] += $val;
 			if ($val > 0) {
 				$log .= "<span class=\"lime\">基础防御力提升了{$val}点！</span><br>";
@@ -1627,10 +1869,11 @@ function c37_apply_panel_skill($sk, &$data)
 				$data['def'] = max(10, $data['def']);
 				$log .= "<span class=\"red\">防御力场溢出！基础防御力削减了" . abs($val) . "点！</span><br>";
 			}
+			continue;
 		}
 
 		// Full Heal
-		if ($eff['key'] == 'f_heal_full' || $cat == 'HEAL_FULL') {
+		if ($ekey == 'f_heal_full' || $cat == 'HEAL_FULL') {
 			if ($val > 0) {
 				$data['hp'] = $data['mhp'];
 				$data['sp'] = $data['msp'];
@@ -1640,10 +1883,11 @@ function c37_apply_panel_skill($sk, &$data)
 				$data['hp'] = max(1, $data['hp'] - $dmg);
 				$log .= "<span class=\"red\">自愈力场逆流！对自身造成了{$dmg}点真实伤害！</span><br>";
 			}
+			continue;
 		}
 
-				// Purge debuffs (50% clear / 50% append random debuff)
-		if ($eff['key'] == 'f_heal_purge' || $cat == 'PURGE_DEBUFF' || $cat == 'DEBUFF_PURGE') {
+		// Purge debuffs (50% clear / 50% append random debuff)
+		if ($ekey == 'f_heal_purge' || $cat == 'PURGE_DEBUFF' || $cat == 'DEBUFF_PURGE') {
 			if (rand(1, 100) <= 50) {
 				$data['inf'] = '';
 				$log .= "<span class=\"lime\">异常状态完全清除！</span><br>";
@@ -1655,11 +1899,12 @@ function c37_apply_panel_skill($sk, &$data)
 				}
 				$log .= "<span class=\"red\">【GZITZHEZ】净化代码发生异常反噬，未能清除异常反而附加了「{$cand_infs[$inf_key]}」！</span><br>";
 			}
+			continue;
 		}
 	}
 
 	if (isset($GLOBALS['pdata']) && $data === $GLOBALS['pdata']) {
-		foreach (array('hp', 'mhp', 'sp', 'msp', 'ss', 'mss', 'att', 'def', 'rp', 'exp', 'rage', 'inf') as $k) {
+		foreach (array('hp', 'mhp', 'sp', 'msp', 'ss', 'mss', 'att', 'def', 'rp', 'exp', 'rage', 'inf', 'wp', 'wk', 'wg', 'wc', 'wd', 'wf') as $k) {
 			if (isset($data[$k])) $GLOBALS[$k] = $data[$k];
 		}
 	}

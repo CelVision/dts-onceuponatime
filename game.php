@@ -39,6 +39,7 @@ $gametype = 0;
 
 $pdata['clbpara'] = get_clbpara($pdata['clbpara']);
 extract($pdata,EXTR_REFS);
+$player_actor = engine_kernel()->bootActorFromPdata($pdata);
 init_playerdata();
 init_profile();
 
@@ -48,16 +49,8 @@ $chatdata = getchat(0,$teamID);
 //读取表情信息
 $emdata = get_emdata();
 //读取玩家互动信息
-$result = $db->query("SELECT lid,time,log FROM {$tablepre}log WHERE toid = '$pid' AND prcsd = 0 ORDER BY time,lid");
-$llist = '';
-while($logtemp = $db->fetch_array($result)){
-	$log .= date("H:i:s",$logtemp['time']).'，'.$logtemp['log'].'<br />';
-	$llist .= $logtemp['lid'].',';
-}
-if(!empty($llist)){
-	$llist = '('.substr($llist,0,-1).')';
-	$db->query("UPDATE {$tablepre}log SET prcsd=1 WHERE toid = '$pid' AND lid IN $llist");
-}
+$drainedLogs = engine_actor_repo()->drainPendingLogs((int)$pid);
+$log .= $drainedLogs['html'];
 if($hp > 0){//判断冷却时间是否过去
 	//显示枪声信息
 	if(($now <= $noisetime+$noiselimit)&&$noisemode&&($noiseid!=$pid)&&($noiseid2!=$pid)) {
@@ -142,6 +135,7 @@ if($hp > 0 && !empty($clbpara['lasttimes']))
 		$pdata = fetch_playerdata_by_name($cuser);
 		$pdata['clbpara'] = get_clbpara($pdata['clbpara']);
 		extract($pdata,EXTR_REFS);
+		$player_actor = engine_kernel()->bootActorFromPdata($pdata);
 		init_playerdata();
 		init_profile();
 	}
@@ -169,6 +163,8 @@ if(isset($opendialog))
 	</script>";
 }
 	
+$initial_state_digest = \NMForce\PHPDTS\Engine\Adapter\JsonProtocolAdapter::computeStateDigest($room_ctx, $player_actor);
+
 //if (!strstr($_SERVER['HTTP_REFERER'], 'php') && $_SERVER['HTTP_REFERER'] != '') {
 if (isset($_GET['is_new'])) {
 	include './api.php';

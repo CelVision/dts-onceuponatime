@@ -1,4 +1,4 @@
-﻿@import 'typed.scss';
+@import 'typed.scss';
 body {text-align: center; background-position: 50% 50%; background-image: url("../../img/PB.gif"); background-attachment: fixed; background-repeat: no-repeat; font: 12px Tahoma, Verdana;cursor: crosshair; margin: 0; background-color: #111; color:#ddd;}
 a {font: bold 10pt "微软雅黑" serif;text-decoration: none;color: #ddd; cursor: crosshair;line-height:16px}
 a:hover {color: #98fb98;text-decoration:underline}

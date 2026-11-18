@@ -6,11 +6,13 @@
 
 ## 2. Repository Architecture
 The repository is a hybrid architecture:
+- **Public Web Entrypoints**: Root `*.php` scripts (`index.php`, `game.php`, `command.php`, `admin.php`, `help*.php`, etc.) serve the live procedural game. Keep non-runtime scripts out of the web root.
 - **Core Engine (Procedural)**: `include/` contains the game engine (`common.inc.php`, `system.func.php`, `roommng.func.php`, `include/game/`, `include/admin/`).
 - **Modern Framework (Yii3 / PSR-4)**: `src/` contains PSR-4 code (`NMForce\PHPDTS\`) and `config/` holds Yii configuration.
 - **Templates**: `templates/default/*.htm` are compiled into executable PHP files in `gamedata/templates/1_*.tpl.php` via `include/template.func.php`.
-- **Runtime & Cache**: `gamedata/cache/` contains cached configs (`gameresource_*.php`, `gamecfg_*.php`, `clubskills_*.php`, `npcdict_*.php`).
+- **Runtime & Cache**: `gamedata/cache/` contains cached configs (`gameresource_*.php`, `gamecfg_*.php`, `clubskills_*.php`, `npcdict_*.php`); `gamedata/sql/` holds database schemas (`all.sql`, `players.sql`, `reset.sql`, etc.).
 - **Room Isolation**: Each game room has independent tables prefixed `acbra3_s{groomid}_*`, dynamic configuration detected via `roommng_resolve_gamecfg()`, and per-room copy files `gameresource_room_{groomid}.php`.
+- **Tests & Documentation**: Regression tests live in `tests/` (`tests/test_*.php`), using `define('GAME_ROOT', dirname(__DIR__) . '/');`. Refactor plans, migration logs, and developer template samples (`docs/skill_sample/`) live in `docs/`.
 
 ## 3. Essential In-Game Skills (clubskills)
 - Defined in `gamedata/cache/clubskills_1.php` and managed by `include/game/revclubskills.func.php`.
@@ -32,15 +34,33 @@ The repository is a hybrid architecture:
   - NPC definitions reside in `gamedata/cache/npcdict_1.php`.
   - Spawning rules are defined in `gameresource_*.php` under `$npc_spawn_config`.
 
-## 5. Verification & Test Suite
-Always run test suites to ensure regressions are caught before committing:
+## 5. Repository Hygiene & Organization Rules
+- **Directory Placement**:
+  - Never place `test_*.php` scripts, refactor plans/logs (`*_plan.md`, `*_log.md`), or one-off maintenance scripts in the repository root. Place tests in `tests/` and plans/docs/samples in `docs/`.
+  - Temporary exploration scripts or JSON dumps belong exclusively in `scratch/` (gitignored) and must be deleted once the task finishes.
+- **No Debug or Backup Leftovers**:
+  - Never commit or leave active `debug.txt` / `file_put_contents` debug writes, `.bak*`, `.htm2`, `.swp`, or runtime `process*.lock` / `gameresource_room_*.php` files in the tree.
+  - Keep active config data strictly in `gamedata/cache/` and SQL schemas in `gamedata/sql/` (do not duplicate them directly under `gamedata/`).
+  - Keep `templates/default/` strictly for active `.htm` templates and `templates.lang.php`; put example templates in `docs/`.
+- **Deployment Isolation**:
+  - `.github/workflows/deploy.yaml` syncs `main` via FTP; ensure non-production directories (`tests/**`, `docs/**`, `scratch/**`, `.vscode/**`, `.github/**`, `AGENTS.md`, `debug.txt`) remain in its `exclude:` block whenever adding new non-runtime paths.
+
+## 6. Verification & Test Suite
+Always run test suites (from repository root or `tests/`) to ensure regressions are caught before committing:
 ```powershell
-& "C:\soft\7.4\php.exe" test_map_flags.php
-& "C:\soft\7.4\php.exe" test_maps_mode.php
-& "C:\soft\7.4\php.exe" test_room_mode.php
-& "C:\soft\7.4\php.exe" test_admin_cfgmng.php
-& "C:\soft\7.4\php.exe" test_init_pool.php
-& "C:\soft\7.4\php.exe" test_spawn_config_equiv.php
-& "C:\soft\7.4\php.exe" test_tpl_compile.php
+& "C:\soft\7.4\php.exe" tests/test_map_flags.php
+& "C:\soft\7.4\php.exe" tests/test_maps_mode.php
+& "C:\soft\7.4\php.exe" tests/test_room_mode.php
+& "C:\soft\7.4\php.exe" tests/test_admin_cfgmng.php
+& "C:\soft\7.4\php.exe" tests/test_init_pool.php
+& "C:\soft\7.4\php.exe" tests/test_spawn_config_equiv.php
+& "C:\soft\7.4\php.exe" tests/test_tpl_compile.php
+& "C:\soft\7.4\php.exe" tests/test_map_npc_spawn.php
+& "C:\soft\7.4\php.exe" tests/test_engine_stage1_bridge.php
+& "C:\soft\7.4\php.exe" tests/test_engine_stage2_events.php
+```
+For Club 37 changes, also run:
+```powershell
+& "C:\soft\7.4\php.exe" tests/test_club37.php
 ```
 

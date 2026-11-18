@@ -185,12 +185,12 @@ function trap(&$data=NULL){
 	global $log,$cmd,$mode,$iteminfo;
 	global $now,$db,$tablepre;
 
+	$raw = &engine_unwrap_actor_ref($data);
 	if(!isset($data))
 	{
-		global $pdata;
-		$data = &$pdata;
+		$data = &$raw;
 	}
-	extract($data,EXTR_REFS);
+	extract($raw,EXTR_REFS);
 	
 	$playerflag = $itmsk0 ? true : false;
 	$selflag = $itmsk0 == $pid ? true : false;
@@ -398,12 +398,12 @@ function itemfind(&$data=NULL) {
 	//global $club;
 	global $mode,$log;
 
+	$raw = &engine_unwrap_actor_ref($data);
 	if(!isset($data))
 	{
-		global $pdata;
-		$data = &$pdata;
+		$data = &$raw;
 	}
-	extract($data,EXTR_REFS);
+	extract($raw,EXTR_REFS);
 
 	if(!$itm0||!$itmk0||!$itms0){
 		$log .= '获取物品信息错误！';
@@ -428,13 +428,19 @@ function itemfind(&$data=NULL) {
 function itemget(&$data=NULL) 
 {
 	global $log,$nosta,$mode,$cmd;
+	$raw = &engine_unwrap_actor_ref($data);
 	if(!isset($data))
 	{
-		global $pdata;
-		$data = &$pdata;
+		$data = &$raw;
 	}
-	extract($data,EXTR_REFS);
+	extract($raw,EXTR_REFS);
 	$log .= "获得了物品<span class=\"yellow\">$itm0</span>。<br>";
+	engine_emit('actor.item_acquired', 'actor', array(
+		'itm' => $itm0,
+		'itmk' => $itmk0,
+		'itme' => $itme0,
+		'itms' => $itms0,
+	), isset($pid) ? (int)$pid : null);
 
 	# 拾取诅咒物品时，触发霉运
 	if(!empty($itmsk0) && in_array('V',get_itmsk_array($itmsk0)))
@@ -477,7 +483,6 @@ function itemget(&$data=NULL)
 	} elseif(preg_match('/^H|^P/',$itmk0) && $itms0 !== $nosta){
 		$sameitem = array(); $scnt=0;
 		for($i = 1;$i <= 6;$i++){
-			global ${'itm'.$i},${'itmk'.$i},${'itme'.$i},${'itms'.$i};
 			if(${'itms'.$i}&&($itm0 == ${'itm'.$i})&&($itme0 == ${'itme'.$i})&&(preg_match('/^(H|P)/',${'itmk'.$i}))){
 				$sameitem[] = $i; $scnt++;
 			}
@@ -507,12 +512,12 @@ function itemget(&$data=NULL)
 function itemdrop($item,&$data=NULL) {
 	global $db,$tablepre,$log,$mode;
 
+	$raw = &engine_unwrap_actor_ref($data);
 	if(!isset($data))
 	{
-		global $pdata;
-		$data = &$pdata;
+		$data = &$raw;
 	}
-	extract($data,EXTR_REFS);
+	extract($raw,EXTR_REFS);
 
 	if(strpos($item,'itm')===false)
 	{
@@ -596,6 +601,7 @@ function itemdrop($item,&$data=NULL) {
 		include_once GAME_ROOT.'./include/game/search_queue.func.php';
 		insert_item_queue($drop_iid,$data);
 	}
+	$droppedItm = $itm;
 	if($item == 'wep'){
 		$itm = '拳头';
 		$itmsk = '';
@@ -606,15 +612,25 @@ function itemdrop($item,&$data=NULL) {
 		$itm = $itmk = $itmsk = '';
 		$itme = $itms = 0;
 	}
+	engine_emit('actor.item_dropped', 'actor', array(
+		'slot' => $item,
+		'itm' => $droppedItm,
+	), isset($pid) ? (int)$pid : null);
 	$mode = 'command';
 	return;
 }
 
-function itemoff($item){
-	global $log,$mode,$cmd,$itm0,$itmk0,$itme0,$itms0,$itmsk0,$nosta,$pdata;
+function itemoff($item,&$data=NULL){
+	global $log,$mode,$cmd,$nosta;
+
+	$raw = &engine_unwrap_actor_ref($data);
+	if(!isset($data))
+	{
+		$data = &$raw;
+	}
+	extract($raw,EXTR_REFS);
 
 	if($item == 'wep'){
-		global $wep,$wepk,$wepe,$weps,$wepsk;
 		$itm = & $wep;
 		$itmk = & $wepk;
 		$itme = & $wepe;
@@ -622,7 +638,6 @@ function itemoff($item){
 		$itmsk = & $wepsk;
 	} elseif(strpos($item,'ar') === 0) {
 		$itmn = substr($item,2,1);
-		global ${'ar'.$itmn},${'ar'.$itmn.'k'},${'ar'.$itmn.'e'},${'ar'.$itmn.'s'},${'ar'.$itmn.'sk'};
 		$itm = & ${'ar'.$itmn};
 		$itmk = & ${'ar'.$itmn.'k'};
 		$itme = & ${'ar'.$itmn.'e'};
@@ -648,7 +663,7 @@ function itemoff($item){
 	}
 
 	//卸下装备时，进行单次套装检测
-	reload_single_set_item($pdata,$item,$itm);
+	reload_single_set_item($data,$item,$itm);
 
 	$log .= "你卸下了装备<span class=\"yellow\">$itm</span>。<br>";
 
@@ -668,7 +683,7 @@ function itemoff($item){
 	$itm = $itmk = $itmsk = '';
 	$itme = $itms = 0;
 	}
-	itemget();
+	itemget($data);
 	return;
 }
 
@@ -676,12 +691,12 @@ function itemadd(&$data=NULL)
 {
 	global $log,$mode,$cmd;
 
+	$raw = &engine_unwrap_actor_ref($data);
 	if(!isset($data))
 	{
-		global $pdata;
-		$data = &$pdata;
+		$data = &$raw;
 	}
-	extract($data,EXTR_REFS);
+	extract($raw,EXTR_REFS);
 
 	if(!$itms0){
 		$log .= '你没有捡取物品。<br>';
@@ -719,16 +734,21 @@ function itemadd(&$data=NULL)
 	return;
 }
 
-function itemmerge($itn1,$itn2){
-	global $log,$mode;
+function itemmerge($itn1,$itn2,&$data=NULL){
+	global $log,$mode,$nosta;
+
+	$raw = &engine_unwrap_actor_ref($data);
+	if(!isset($data))
+	{
+		$data = &$raw;
+	}
+	extract($raw,EXTR_REFS);
 	
 	if($itn1 == $itn2) {
 		$log .= '需要选择两个物品才能进行合并！';
 		$mode = 'itemmerge';
 		return;
 	}
-	
-	global $nosta,${'itm'.$itn1},${'itmk'.$itn1},${'itme'.$itn1},${'itms'.$itn1},${'itmsk'.$itn1},${'itm'.$itn2},${'itmk'.$itn2},${'itme'.$itn2},${'itms'.$itn2},${'itmsk'.$itn2};
 	
 	$it1 = & ${'itm'.$itn1};
 	$itk1 = & ${'itmk'.$itn1};
@@ -756,9 +776,17 @@ function itemmerge($itn1,$itn2){
 	if(($it1 == $it2)&&($ite1 == $ite2)) {
 		if(($itk1==$itk2)&&($itsk1==$itsk2)&&preg_match('/^(WC|WD|WF|Y|B|C|TN|GA|GB|V|M)/',$itk1)) {
 			$its2 += $its1;
+			$mergedItm = $it2;
 			$it1 = $itk1 = $itsk1 = '';
-			$ite1 = $its1 = 0;
-			$log .= "你合并了<span class=\"yellow\">$it2</span>。";
+			$ite1 = $itms1Tmp = 0;
+			$its1 = $itms1Tmp;
+			$log .= "你合并了<span class=\"yellow\">$mergedItm</span>。";
+			engine_emit('actor.item_merged', 'actor', array(
+				'from' => (int)$itn1,
+				'to' => (int)$itn2,
+				'itm' => $mergedItm,
+				'itms' => $its2,
+			), isset($pid) ? (int)$pid : null);
 			$mode = 'command';
 			return;
 		} elseif(preg_match('/^(H|P)/',$itk1)&&preg_match('/^(H|P)/',$itk2)) {
@@ -773,10 +801,17 @@ function itemmerge($itn1,$itn2){
 					}
 			}
 			$its2 += $its1;
+			$mergedItm = $it2;
 			$it1 = $itk1 = $itsk1 = '';
 			$ite1 = $its1 = 0;
 			
-			$log .= "你合并了 <span class=\"yellow\">$it2</span>。";
+			$log .= "你合并了 <span class=\"yellow\">$mergedItm</span>。";
+			engine_emit('actor.item_merged', 'actor', array(
+				'from' => (int)$itn1,
+				'to' => (int)$itn2,
+				'itm' => $mergedItm,
+				'itms' => $its2,
+			), isset($pid) ? (int)$pid : null);
 			$mode = 'command';
 			return;
 		} elseif($itk1!=$itk2||$itsk1!=$itsk2) {
@@ -792,7 +827,7 @@ function itemmerge($itn1,$itn2){
 	}
 
 	if(!$itn1 || !$itn2) {
-		itemadd();
+		itemadd($data);
 	}
 
 	//$mode = 'command';
@@ -1160,7 +1195,7 @@ function itemreduce($item,$mode=0){ //只限合成使用！！
 	return;
 }
 
-function itemmove($from,$to){
+function itemmove($from,$to,&$data=NULL){
 	global $log;
 	if(!$from || !is_numeric($from) || !$to || !is_numeric($to) || $from < 1 || $to < 1 || $from > 6 || $to > 6){
 		$log .= '错误的包裹位置参数。<br>';
@@ -1169,7 +1204,12 @@ function itemmove($from,$to){
 		$log .= '同一物品无法互换。<br>';
 		return;
 	}
-	global ${'itm'.$from},${'itmk'.$from},${'itme'.$from},${'itms'.$from},${'itmsk'.$from},${'itm'.$to},${'itmk'.$to},${'itme'.$to},${'itms'.$to},${'itmsk'.$to};
+	$raw = &engine_unwrap_actor_ref($data);
+	if(!isset($data))
+	{
+		$data = &$raw;
+	}
+	extract($raw,EXTR_REFS);
 	$f = & ${'itm'.$from};
 	$fk = & ${'itmk'.$from};
 	$fe = & ${'itme'.$from};
@@ -1213,6 +1253,10 @@ function itemmove($from,$to){
 		$fsk = $tempsk;
 		
 	}
+	engine_emit('actor.item_moved', 'actor', array(
+		'from' => (int)$from,
+		'to' => (int)$to,
+	), isset($pid) ? (int)$pid : null);
 	return;
 }
 
@@ -1222,12 +1266,12 @@ function itembuy($item,$shop,$bnum=1,&$data=NULL)
 	global $log,$mode,$now,$areanum,$areaadd,$shops;
 	global $db,$tablepre;
 
+	$raw = &engine_unwrap_actor_ref($data);
 	if(!isset($data))
 	{
-		global $pdata;
-		$data = &$pdata;
+		$data = &$raw;
 	}
-	extract($data,EXTR_REFS);
+	extract($raw,EXTR_REFS);
 
 	$result=$db->query("SELECT * FROM {$tablepre}shopitem WHERE sid = '$item'");
 	$iteminfo = $db->fetch_array($result);
@@ -1311,12 +1355,12 @@ function getcorpse($item,&$data=NULL)
 	//global $club,$allow_destory_corpse,$no_destory_corpse_type,$rpup_destory_corpse;
 	global $allow_destory_corpse,$no_destory_corpse_type,$rpup_destory_corpse;
 
+	$raw = &engine_unwrap_actor_ref($data);
 	if(!isset($data))
 	{
-		global $pdata;
-		$data = &$pdata;
+		$data = &$raw;
 	}
-	extract($data,EXTR_REFS);
+	extract($raw,EXTR_REFS);
 
 	//$corpseid = strpos($action,'corpse')===0 ? str_replace('corpse','',$action) : str_replace('pacorpse','',$action);
 	$corpseid = $bid;
@@ -1480,12 +1524,12 @@ function change_subwep($s=2,&$data=NULL)
 {
     global $log,$nosta,$nowep;
 
+    $raw = &engine_unwrap_actor_ref($data);
     if(!isset($data))
     {
-        global $pdata;
-        $data = &$pdata;
+        $data = &$raw;
     }
-    extract($data,EXTR_REFS);
+    extract($raw,EXTR_REFS);
 
     # 初始化主武器名
     $eqp = 'wep';
@@ -1531,6 +1575,11 @@ function change_subwep($s=2,&$data=NULL)
 
     if(!$sweplog) $log .= '你左手交叠右手，大喝一声：“我特殊召唤两个拳头！”<br>';
     else $log .= $sweplog."。<br>";
+
+    engine_emit('actor.weapon_swapped', 'actor', array(
+        'wep' => $wep,
+        'wep2' => $wep2,
+    ), isset($pid) ? (int)$pid : null);
 
     return;
 }

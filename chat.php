@@ -10,6 +10,7 @@ if(!$cuser || !defined('IN_GAME')) {
 }
 
 // 状态机心跳：复用 chat 轮询驱动游戏状态推进
+$room_ctx = engine_kernel()->bootRoomFromGlobals();
 $lockfile = !empty($groomid) ? "process_room{$groomid}.lock" : 'process.lock';
 $plock = fopen(GAME_ROOT.'./gamedata/'.$lockfile, 'ab');
  flock($plock, LOCK_EX);
@@ -49,6 +50,21 @@ if(!$chatdata) {
 if(!$emdata) {	
 	$emdata = get_emdata();
 }
+include_once GAME_ROOT.'./include/game.func.php';
+$pulseActor = null;
+if($gamestate > 0) {
+	$pdata = fetch_playerdata_by_name($cuser);
+	if($pdata) {
+		$pdata['clbpara'] = get_clbpara($pdata['clbpara']);
+		extract($pdata, EXTR_REFS);
+		$pulseActor = engine_kernel()->bootActorFromPdata($pdata);
+	}
+}
+$chatdata['pulse'] = \NMForce\PHPDTS\Engine\Adapter\JsonProtocolAdapter::buildPulsePayload(
+	$room_ctx,
+	$pulseActor,
+	isset($state_digest) ? (string)$state_digest : ''
+);
 ob_clean();
 //$json = new Services_JSON();
 //$jgamedata = $json->encode($chatdata);

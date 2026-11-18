@@ -21,3 +21,18 @@ jobs:
           password: ${{ secrets.FTP_PASSWORD }}
           server-dir: ./ # Adjust path to your server's root web folder
           protocol: ftp # Change to ftps if host requires SSL/TLS
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+            **/.vscode/**
+            **/.github/**
+            tests/**
+            docs/**
+            scratch/**
+            bin/**
+            AGENTS.md
+            debug.txt
+            web.config
+            gamedata/ws_gateway.heartbeat.json
+            gamedata/ws_push_queue.jsonl

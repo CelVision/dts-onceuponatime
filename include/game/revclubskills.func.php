@@ -98,14 +98,21 @@
 	}
 
 	# 升级指定技能 $sk：技能名；$nums：升级次数
-	function upgclbskills($sk,$nums=1)
+	function upgclbskills($sk,$nums=1,&$data=NULL)
 	{
-		global $log,$club,$clbpara,$skillpoint,$gamecfg,$now;
-		global $cskills,$pdata;
+		global $log,$gamecfg,$now;
+		global $cskills;
 		include_once GAME_ROOT.'./include/game/revclubskills_extra.func.php';
 
+		$raw = &engine_unwrap_actor_ref($data);
+		if(!isset($data))
+		{
+			$data = &$raw;
+		}
+		extract($raw,EXTR_REFS);
+
 		# 合法性检查
-		$flag = check_can_upgclbskills($sk,$nums);
+		$flag = check_can_upgclbskills($sk,$nums,$data);
 		if(!$flag) return;
 
 		# 获取技能信息
@@ -139,7 +146,7 @@
 		{
 			foreach($cskill['events'] as $event)
 			{
-				$flag = upgclbskills_events($event,$sk,$pdata);
+				$flag = upgclbskills_events($event,$sk,$data);
 				if(!$flag) break;
 			}
 			# 会触发多个事件时，只要有一个事件成功触发就会继续升级流程 # 什么脑瘫设计，赶紧改成反过来
@@ -154,8 +161,7 @@
 			foreach($cskill['status'] as $snm)
 			{
 				# 格式化属性名
-				$snm_key = parse_skillrules($snm,'','clbpara');
-				global $$snm_key;
+				$snm_key = parse_skillrules($snm,'$raw',"['clbpara']");
 				# 如属性值为数组，则按照登记取值
 				$seffect = is_array($ceffect[$snm]) ? $ceffect[$snm][$now_clvl] : $ceffect[$snm];
 				# 格式化属性值
@@ -163,7 +169,7 @@
 				$so = is_array($seffect) ? $seffect[0] : ''; 
 				$svars = is_array($seffect) ? $seffect[1] : $seffect;
 				# 计算属性变化
-				eval("$$snm_key = $$snm_key $so $svars*$nums;");
+				eval("$snm_key = $snm_key $so $svars*$nums;");
 				# 替换升级后文本
 				$clog = str_replace("[:{$snm}:]",$svars*$nums,$clog);
 			}
@@ -171,6 +177,11 @@
 		# 扣除技能点
 		if(!empty($cost)) $skillpoint -= $cost;
 		$log .= $clog;
+		engine_emit('actor.skill_upgraded', 'actor', array(
+			'skill' => $sk,
+			'nums' => (int)$nums,
+			'skillpoint' => (int)$skillpoint,
+		), isset($pid) ? (int)$pid : null);
 		# 存在复选框的技能，升级后重载技能页面
 		if(empty($cskill['no_reload_page']))
 		{
@@ -184,12 +195,12 @@
 	function switchclbskills($sk,$choice,&$data=NULL)
 	{
 		global $log,$cskills,$gamecfg,$now;
+		$raw = &engine_unwrap_actor_ref($data);
 		if(!isset($data))
 		{
-			global $pdata;
-			$data = &$pdata;
+			$data = &$raw;
 		}
-		extract($data,EXTR_REFS);
+		extract($raw,EXTR_REFS);
 		include_once GAME_ROOT.'./include/game/revclubskills_extra.func.php';
 
 		# 合法性检查
@@ -223,6 +234,10 @@
 			}
 		}
 		$log .= $clog;
+		engine_emit('actor.skill_switched', 'actor', array(
+			'skill' => $sk,
+			'choice' => $choice,
+		), isset($pid) ? (int)$pid : null);
 		# 存在复选框的技能，升级后重载技能页面
 		if(empty($cskill['no_reload_page']))
 		{
@@ -233,11 +248,17 @@
 	}
 
 	# 升级技能时的合法性检查
-	function check_can_upgclbskills($sk,$nums)
+	function check_can_upgclbskills($sk,$nums,&$data=NULL)
 	{
 		global $log,$gamecfg;
-		global $pdata,$club,$clbpara,$skillpoint;
 		global $cskills,$cskills_blist,$cskills_wlist;
+
+		$raw = &engine_unwrap_actor_ref($data);
+		if(!isset($data))
+		{
+			$data = &$raw;
+		}
+		extract($raw,EXTR_REFS);
 		if($nums <= 0)
 		{
 			$log.="输入了无效的升级指令。<br>";
@@ -265,7 +286,8 @@
 			return 0;
 		}
 		# 检查冷却技能是否解锁
-		if(check_skill_unlock($sk,$pdata))
+		$unlock_flag = check_skill_unlock($sk,$data);
+		if($unlock_flag)
 		{
 			$cskill = $cskills[$sk];
 			if(is_array($unlock_flag))

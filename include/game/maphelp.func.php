@@ -1,7 +1,7 @@
 <?php
 if(!defined('IN_GAME')) exit('Access Denied');
 
-// 地图百科NPC/事件/特性展示函数（maphelp.php 与 test_maphelp_data.php / test_map_npc_spawn.php 共用）
+// 地图百科NPC/事件/特性展示函数（maphelp.php 与 tests/test_map_npc_spawn.php 共用）
 // 数据依赖：npcdict.func.php（get_npc_init_pool/get_npc_spawn_config/$npc_sub_pls）+ resources（$shops等）
 
 // ── NPC名称列表→展示词（>4种取前3+「等N种」）──

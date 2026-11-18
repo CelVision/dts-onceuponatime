@@ -289,18 +289,27 @@ namespace revcombat
 
 		$main = 'battle_rev';
 
+		engine_emit('combat.resolved', 'combat', array(
+			'attackerPid' => (int)(isset($pa['pid']) ? $pa['pid'] : 0),
+			'defenderPid' => (int)(isset($pd['pid']) ? $pd['pid'] : 0),
+			'active' => (int)$active,
+			'attackerHp' => (int)(isset($pa['hp']) ? $pa['hp'] : 0),
+			'defenderHp' => (int)(isset($pd['hp']) ? $pd['hp'] : 0),
+		), (int)(isset($pa['pid']) ? $pa['pid'] : 0));
+
 		if($log_print)
 		{
 			# 战斗结束后 刷新实际玩家的状态
 			if(empty($sdata))
 			{
-				global $pdata;
-				extract($pdata,EXTR_REFS);
+				$raw = &engine_unwrap_actor_ref();
+				extract($raw,EXTR_REFS);
 			}
 			else 
 			{
 				$pdata = fetch_playerdata_by_name($sdata['name']);
 				extract($pdata,EXTR_REFS);
+				engine_kernel()->bootActorFromPdata($pdata);
 			}
 			# 检查是否有需要转移到玩家身上的动作
 			if(isset($saction) && isset($sid))

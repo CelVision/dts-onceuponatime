@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 if(!defined('IN_GAME')) {
 	exit('Access Denied');
@@ -102,8 +102,6 @@ function rs_game($mode = 0) {
 		$sql = str_replace("\r", "\n", str_replace(' bra_', ' '.$tablepre, $sql));
 		
 		$db->queries($sql);
-		//debug日志
-		file_put_contents( GAME_ROOT.'./debug.txt',var_export($now,1),);
 		//重设游戏进行状况的时间
 		/*if($fp = fopen("{$dir}newsinfo.php", 'wb')) {
 			global $checkstr;

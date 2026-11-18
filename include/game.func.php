@@ -472,40 +472,16 @@ function create_dummy_playerdata($clb=0)
 //通过名字抓取指定玩家数据，只能抓玩家
 function fetch_playerdata_by_name($n)
 {
-	global $db,$gtablepre,$tablepre;
-	$result = $db->query("SELECT * FROM {$tablepre}players WHERE name = '$n' AND type = 0");
-	if(!$db->num_rows($result)) return NULL;
-	$data = $db->fetch_array($result);
-
-	check_player_misc_states($data);
-
-	return $data;
+	return engine_actor_repo()->fetchRowByName((string)$n, 0);
 }
 //通过pid抓取指定玩家/NPC数据
 function fetch_playerdata_by_pid($id)
 {
-	global $db,$gtablepre,$tablepre;
-	$result = $db->query("SELECT * FROM {$tablepre}players WHERE pid = '$id'");
-	if(!$db->num_rows($result)) return NULL;
-	$data = $db->fetch_array($result);
-
-	check_player_misc_states($data);
-
-	return $data;
+	return engine_actor_repo()->fetchRowByPid((int)$id);
 }
 //用于将指定player数据存回数据库
 function player_save($data){
-	global $db,$gtablepre,$tablepre;
-	$ndata = Array();
-	if(isset($data['pid'])){
-		$pid = $data['pid'];
-		//检查杂项成就
-		include_once GAME_ROOT.'./include/game/achievement.func.php';
-		check_misc_achievement_rev($data);
-		$ndata = player_format_with_db_structure($data);
-		unset($data);
-		$db->array_update("{$tablepre}players",$ndata,"pid='$pid'");
-	}
+	engine_actor_repo()->save($data);
 	return;
 }
 
@@ -525,10 +501,7 @@ function check_player_misc_states(&$data)
 //获取安全地图范围
 function get_safe_plslist($mode=1)
 {
-	global $areanum,$arealist,$hack,$deepzones;
-	$r = $hack ? $arealist : array_slice($arealist,$areanum+1);
-	if($mode) $r = array_diff($r, $deepzones);
-	return $r;
+	return engine_room()->getSafePlaceList((bool)$mode);
 }
 
 /*function w_save($id){

@@ -42,6 +42,7 @@ if($gamestate == 0) {
 //初始化各变量
 $pdata['clbpara'] = get_clbpara($pdata['clbpara']);
 extract($pdata,EXTR_REFS);
+$player_actor = engine_kernel()->bootActorFromPdata($pdata);
 $log = $cmd = $main = '';
 $gamedata = array();
 init_playerdata();
@@ -50,16 +51,8 @@ init_playerdata();
 
 
 //读取玩家互动信息
-$result = $db->query("SELECT lid,time,log FROM {$tablepre}log WHERE toid = '$pid' AND prcsd = 0 ORDER BY time,lid");
-$llist = '';
-while($logtemp = $db->fetch_array($result)){
-	$log .= date("H:i:s",$logtemp['time']).'，'.$logtemp['log'].'<br />';
-	$llist .= $logtemp['lid'].',';
-}
-if(!empty($llist)){
-	$llist = '('.substr($llist,0,-1).')';
-	$db->query("UPDATE {$tablepre}log SET prcsd=1 WHERE toid = '$pid' AND lid IN $llist");
-}
+$drainedLogs = engine_actor_repo()->drainPendingLogs((int)$pid);
+$log .= $drainedLogs['html'];
 //var_dump($_POST);
 if($hp > 0){
 
@@ -790,73 +783,14 @@ if($hp > 0){
 	}
 	player_save($pdata);
 }
-init_profile();
-if($hp <= 0) {
-	$dtime = date("Y年m月d日H时i分s秒",$endtime);
-	$kname='';
-	if($bid) {
-		$result = $db->query("SELECT name FROM {$tablepre}players WHERE pid='$bid'");
-		if($db->num_rows($result)) { $kname = $db->result($result,0); }
-	}
-	ob_start();
-	include template('death');
-	$gamedata['innerHTML']['cmd'] = ob_get_clean();
-	$mode = 'death';
-} elseif($cmd){	
-	$gamedata['innerHTML']['cmd'] = $cmd;
-} elseif($itms0){
-	ob_start();
-	include template('itemfind');
-	$gamedata['innerHTML']['cmd'] = ob_get_clean();
-} elseif($state == 1 || $state == 2 || $state ==3) {
-	ob_start();
-	include template('rest');
-	$gamedata['innerHTML']['cmd'] = ob_get_clean();
-} elseif(!$cmd) {
-	ob_start();
-	if($mode&&file_exists(GAME_ROOT.TPLDIR.'/'.$mode.'.htm')) {
-		include template($mode);
-	} else {
-		include template('command');
-	}
-	$gamedata['innerHTML']['cmd'] = ob_get_clean();
-	//$gamedata['cmd'] .= '<br><br><input type="button" id="submit" onClick="postCommand();return false;" value="提交">';
-} else {
-	$log .= '游戏流程故障，请联系管理员<br>';
-	//$gamedata['innerHTML']['cmd'] = $cmd;
-	//$gamedata['cmd'] .= '<br><br><input type="button" id="submit" onClick="postCommand();return false;" value="提交">';
-}
-
-//存在 $opendialog 时 尝试打开id为 $opendialog 值的悬浮窗口
-if(isset($opendialog)){$log.="<span style=\"display:none\" id=\"open-dialog\">{$opendialog}</span>";}
-//无需重新读取 game 表：$alivenum、$mapinfo、$url 等全局变量在指令执行过程中已被正确维护
-if(isset($url)){$gamedata['url'] = $url;}
-$gamedata['innerHTML']['pls'] = (!isset($mapinfo['plsinfo'][$pls]) && isset($hplsinfo[$pgroup])) ? $hplsinfo[$pgroup][$pls] : $mapinfo['plsinfo'][$pls];
-$gamedata['innerHTML']['anum'] = $alivenum;
-$gamedata['bgpls'] = isset($mapinfo['bg'][$pls]) ? $mapinfo['bg'][$pls] : $pls;
-
-ob_start();
-$main ? include template($main) : include template('profile');
-$gamedata['innerHTML']['main'] = ob_get_clean();
-$gamedata['innerHTML']['log'] = $log;
-if(isset($error)){$gamedata['innerHTML']['error'] = $error;}
-$gamedata['value']['teamID'] = $teamID;
-if($teamID){
-	$gamedata['innerHTML']['chattype'] = "<select name=\"chattype\" value=\"2\"><option value=\"0\" selected>$chatinfo[0]<option value=\"1\" >$chatinfo[1]</select>";
-}else{
-	$gamedata['innerHTML']['chattype'] = "<select name=\"chattype\" value=\"2\"><option value=\"0\" selected>$chatinfo[0]</select>";
-}
-//foreach($gamedata as $k => $v){
-//	$w .= "{ $k } => { $v };\n\r";
-//}
-//writeover('a.txt',$w);
+$action_result = \NMForce\PHPDTS\Engine\Adapter\LegacyHtmlAdapter::assembleCommandResult($room_ctx, $player_actor);
+$gamedata = \NMForce\PHPDTS\Engine\Adapter\LegacyHtmlAdapter::toLegacyArray($action_result, true);
 ob_clean();
 $jgamedata = compatible_json_encode($gamedata);
-//$json = new Services_JSON();
-//$jgamedata = $json->encode($gamedata);
-//if(!strstr($_SERVER['HTTP_REFERER'], 'php')) {
 if (isset($_GET['is_new'])) {
 	include './api.php';
+} elseif (isset($_GET['format']) && $_GET['format'] === 'v2') {
+	echo compatible_json_encode(\NMForce\PHPDTS\Engine\Adapter\JsonProtocolAdapter::toProtocolEnvelope($room_ctx, $player_actor, $action_result));
 } else {
 	echo $jgamedata;
 }

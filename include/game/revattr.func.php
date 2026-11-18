@@ -1981,12 +1981,12 @@ namespace revattr
 			$ssum = 0;
 			$sk_tot = '';
 			
+			$raw = &engine_unwrap_actor_ref($data);
 			if(!isset($data))
 			{
-				global $pdata;
-				$data = &$pdata;
+				$data = &$raw;
 			}
-			extract($data,EXTR_REFS);
+			extract($raw,EXTR_REFS);
 				
 			//引爆身上的全部代码片段，并记录效耐和与属性
 			$log .= "{$pa['nm']}引爆了身上所有的代码片段！<br>";
@@ -2001,7 +2001,7 @@ namespace revattr
 					if ($itms === '∞') $ssum += 120;
 					else $ssum += (int)$itms;
 					$sk_tot .= $itmsk;
-					destory_single_item($pdata, $item_position);
+					destory_single_item($data, $item_position);
 				}
 			}
 			//对双方造成等同于这些片段上的异常状态
