@@ -58,6 +58,8 @@ Always run test suites (from repository root or `tests/`) to ensure regressions 
 & "C:\soft\7.4\php.exe" tests/test_map_npc_spawn.php
 & "C:\soft\7.4\php.exe" tests/test_engine_stage1_bridge.php
 & "C:\soft\7.4\php.exe" tests/test_engine_stage2_events.php
+& "C:\soft\7.4\php.exe" tests/test_engine_stage3_ws.php
+& "C:\soft\7.4\php.exe" tests/test_engine_stage4_memory.php
 ```
 For Club 37 changes, also run:
 ```powershell

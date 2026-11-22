@@ -303,17 +303,116 @@ function sl(id) {
 //	$('alivelist').innerHTML = alive;
 //}
 var cmdSubmitting = false;
-function postCmd(formName,sendto){
-	if (cmdSubmitting) return;
-	cmdSubmitting = true;
+var gameWsCmdSeq = 0;
+var gameWsPendingCmd = null;
+var gameWsLastPingAt = 0;
+var gameLastNetMs = null;
+var gameLastNetChannel = '';
+var gameLastCmdMs = null;
+
+function renderLatencyHud() {
+	var hudText = $('net_latency_text');
+	var hudDot = $('net_latency_dot');
+	if(!hudText || !hudDot) {
+		return;
+	}
+	var ch = gameLastNetChannel || (gameWsConnected ? 'WS' : 'HTTP');
+	if(gameLastNetMs === null || isNaN(gameLastNetMs) || gameLastNetMs < 0) {
+		hudDot.style.background = '#888';
+		var baseText = (ch ? '[' + ch + '] ' : '') + '延迟: -- ms';
+		if(gameLastCmdMs !== null && !isNaN(gameLastCmdMs) && gameLastCmdMs >= 0) {
+			baseText += ' | 指令 ' + Math.max(1, Math.round(gameLastCmdMs)) + ' ms';
+		}
+		hudText.innerHTML = baseText;
+		return;
+	}
+	var msVal = Math.max(1, Math.round(gameLastNetMs));
+	var color = '#52c41a';
+	if(msVal >= 180) {
+		color = '#ff4d4f';
+	} else if(msVal >= 80) {
+		color = '#faad14';
+	}
+	hudDot.style.background = color;
+	var html = '[' + ch + '] <span style="color:' + color + ';font-weight:bold;">' + msVal + ' ms</span>';
+	if(gameLastCmdMs !== null && !isNaN(gameLastCmdMs) && gameLastCmdMs >= 0) {
+		html += ' <span style="color:#aaa;">| 指令 ' + Math.max(1, Math.round(gameLastCmdMs)) + ' ms</span>';
+	}
+	hudText.innerHTML = html;
+}
+
+function updateLatencyHud(rttMs, channel, cmdMs) {
+	if(channel !== undefined && channel !== null && channel !== '') {
+		gameLastNetChannel = channel;
+	}
+	if(rttMs === null || isNaN(rttMs) || rttMs < 0) {
+		gameLastNetMs = null;
+	} else {
+		gameLastNetMs = rttMs;
+	}
+	if(cmdMs !== undefined) {
+		gameLastCmdMs = (cmdMs === null || isNaN(cmdMs) || cmdMs < 0) ? null : cmdMs;
+	}
+	renderLatencyHud();
+}
+
+function updateCmdLatencyHud(cmdMs) {
+	if(cmdMs === null || isNaN(cmdMs) || cmdMs < 0) {
+		return;
+	}
+	gameLastCmdMs = cmdMs;
+	if(!gameLastNetChannel) {
+		gameLastNetChannel = gameWsConnected ? 'WS' : 'HTTP';
+	}
+	renderLatencyHud();
+}
+
+function sendGameWsPing() {
+	if(gameWs && gameWs.readyState === 1) {
+		gameWsLastPingAt = (new Date()).getTime();
+		try {
+			gameWs.send('{"type":"ping","ts":' + gameWsLastPingAt + '}');
+		} catch(e) {}
+	}
+}
+
+function getFormParamsObject(oForm){
+	var params = {};
+	if(!oForm || !oForm.elements) {
+		return params;
+	}
+	for(var i = 0; i < oForm.elements.length; i++){
+		var el = oForm.elements[i];
+		if(!el || !el.name || el.disabled) {
+			continue;
+		}
+		var t = el.type ? String(el.type).toLowerCase() : '';
+		if((t === 'checkbox' || t === 'radio') && !el.checked) {
+			continue;
+		}
+		if(t === 'submit' || t === 'button' || t === 'reset' || t === 'file') {
+			continue;
+		}
+		params[el.name] = el.value;
+	}
+	return params;
+}
+
+function submitHttpCmd(sBody, sendto){
+	var reqStartAt = (new Date()).getTime();
 	var oXmlHttp = zXmlHttp.createRequest();
-	var sBody = getRequestBody(document.forms[formName]);
 	oXmlHttp.open("post", sendto, true);
 	oXmlHttp.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
 	oXmlHttp.onreadystatechange = function () {
 		if (oXmlHttp.readyState == 4) {
 			cmdSubmitting = false;
 			if (oXmlHttp.status == 200) {
+				var httpCmdMs = (new Date()).getTime() - reqStartAt;
+				if(gameLastNetMs === null) {
+					updateLatencyHud(httpCmdMs, 'HTTP', httpCmdMs);
+				} else {
+					updateCmdLatencyHud(httpCmdMs);
+				}
 				if (oXmlHttp.responseText!='')
 				{
 					showData(oXmlHttp.responseText);
@@ -322,16 +421,56 @@ function postCmd(formName,sendto){
 				showNotice(oXmlHttp.statusText);
 			}
 		}
-	}
+	};
 	oXmlHttp.send(sBody);
 }
 
+function postCmd(formName,sendto){
+	if (cmdSubmitting) return;
+	cmdSubmitting = true;
+	var oForm = document.forms[formName];
+	var sBody = getRequestBody(oForm);
+	if (sendto === 'command.php' && gameWsConnected && gameWs && gameWs.readyState === 1 && oForm) {
+		var params = getFormParamsObject(oForm);
+		var reqId = 'cmd_' + (++gameWsCmdSeq) + '_' + (new Date().getTime());
+		if (gameWsPendingCmd && gameWsPendingCmd.timer) {
+			clearTimeout(gameWsPendingCmd.timer);
+		}
+		var fallbackTimer = setTimeout(function () {
+			if (gameWsPendingCmd && gameWsPendingCmd.reqId === reqId) {
+				var pending = gameWsPendingCmd;
+				gameWsPendingCmd = null;
+				submitHttpCmd(pending.sBody, pending.sendto);
+			}
+		}, 4000);
+		gameWsPendingCmd = {
+			reqId: reqId,
+			sBody: sBody,
+			sendto: sendto,
+			sentAt: (new Date()).getTime(),
+			timer: fallbackTimer
+		};
+		try {
+			gameWs.send(JSON.stringify({
+				type: 'cmd',
+				reqId: reqId,
+				params: params
+			}));
+			return;
+		} catch (e) {
+			clearTimeout(fallbackTimer);
+			gameWsPendingCmd = null;
+		}
+	}
+	submitHttpCmd(sBody, sendto);
+}
+
 function showData(sdata){
-	shwData = sdata.parseJSON();
+	shwData = (typeof sdata === 'string') ? sdata.parseJSON() : sdata;
 	if(shwData['url']) {
 		window.location.href = shwData['url'];
 	}else if(!shwData['innerHTML']) {
-		$('error').innerHTML=sdata;
+		$('error').innerHTML=(typeof sdata === 'string') ? sdata : (typeof JSON !== 'undefined' ? JSON.stringify(sdata) : '');
 			//window.location.href = 'index.php';
 	}else{
 		sDv = shwData['value'];
@@ -366,6 +505,11 @@ function showData(sdata){
 	}
 	if(shwData['stateDelta'] && shwData['stateDelta']['digest'] && $('state_digest')){
 		$('state_digest').value = shwData['stateDelta']['digest'];
+		if(gameWsConnected && gameWs && gameWs.readyState === 1){
+			try {
+				gameWs.send('{"type":"ack_digest","digest":"' + shwData['stateDelta']['digest'] + '"}');
+			} catch(e) {}
+		}
 	}
 	if ($('HsUipfcGhU'))	//ˢ��ҳ����
 	{
@@ -379,9 +523,15 @@ function showData(sdata){
 }
 
 var refchat = null;
+var rtime = 3000;
+var gameWs = null;
+var gameWsConnected = false;
+var gameWsPingTimer = null;
+var gameWsRetryTimer = null;
 
 function chat(mode,reftime) {
 	clearTimeout(refchat);
+	var chatStartAt = (new Date()).getTime();
 	var oXmlHttp = zXmlHttp.createRequest();
 	var sBody = getRequestBody(document.forms['sendchat']);
 	if(mode == 'news') oXmlHttp.open("post", "news.php", true);
@@ -390,6 +540,9 @@ function chat(mode,reftime) {
 	oXmlHttp.onreadystatechange = function () {
 		if (oXmlHttp.readyState == 4) {
 			if (oXmlHttp.status == 200) {
+				if(!gameWsConnected) {
+					updateLatencyHud((new Date()).getTime() - chatStartAt, 'HTTP');
+				}
 				showChatdata(oXmlHttp.responseText);
 			} else {
 				showNotice(oXmlHttp.statusText);
@@ -398,9 +551,112 @@ function chat(mode,reftime) {
 	};
 	oXmlHttp.send(sBody);
 	if(mode == 'send'){$('chatmsg').value = '';$('sendmode').value = 'ref';}
-	rtime = reftime;
+	rtime = reftime || rtime;
 	if(mode == 'news') refchat = setTimeout("chat('news',rtime)",rtime);
-	else refchat = setTimeout("chat('ref',rtime)",rtime);
+	else if(!gameWsConnected) refchat = setTimeout("chat('ref',rtime)",rtime);
+}
+
+function initGameWebSocket() {
+	if(typeof WebSocket !== 'function') {
+		return;
+	}
+	var tokenEl = $('ws_token');
+	if(!tokenEl || !tokenEl.value) {
+		return;
+	}
+	if(gameWs && (gameWs.readyState === 0 || gameWs.readyState === 1)) {
+		return;
+	}
+	clearTimeout(gameWsRetryTimer);
+	var proto = (window.location.protocol === 'https:') ? 'wss://' : 'ws://';
+	var wsUrl = proto + window.location.host + '/ws?token=' + encodeURIComponent(tokenEl.value);
+	try {
+		gameWs = new WebSocket(wsUrl);
+	} catch(e) {
+		gameWsConnected = false;
+		return;
+	}
+	gameWs.onopen = function () {
+		gameWsConnected = true;
+		clearTimeout(refchat);
+		var d = $('state_digest') ? $('state_digest').value : '';
+		try {
+			gameWs.send('{"type":"sync","digest":"' + d + '"}');
+		} catch(e) {}
+		clearInterval(gameWsPingTimer);
+		sendGameWsPing();
+		gameWsPingTimer = setInterval(sendGameWsPing, 3000);
+	};
+	gameWs.onmessage = function (evt) {
+		if(!evt || !evt.data) {
+			return;
+		}
+		var msg = evt.data.parseJSON();
+		if(!msg || typeof msg !== 'object') {
+			return;
+		}
+		if(msg['type'] === 'pong') {
+			var baseTs = (msg['ts'] && Number(msg['ts']) > 0) ? Number(msg['ts']) : gameWsLastPingAt;
+			if(baseTs > 0) {
+				updateLatencyHud((new Date()).getTime() - baseTs, 'WS');
+			}
+		} else if(msg['type'] === 'pulse' && msg['pulse']) {
+			applyPulseData(msg['pulse']);
+		} else if(msg['type'] === 'cmd_result') {
+			var pending = null;
+			if(gameWsPendingCmd && (!msg['reqId'] || gameWsPendingCmd.reqId === msg['reqId'])) {
+				pending = gameWsPendingCmd;
+				clearTimeout(pending.timer);
+				gameWsPendingCmd = null;
+			}
+			if(msg['ok'] && msg['gamedata']) {
+				cmdSubmitting = false;
+				if(pending && pending.sentAt) {
+					updateCmdLatencyHud((new Date()).getTime() - pending.sentAt);
+				}
+				if(msg['digest'] && $('state_digest')) {
+					$('state_digest').value = msg['digest'];
+				}
+				showData(msg['gamedata']);
+			} else if(pending && pending.sBody && pending.sendto) {
+				submitHttpCmd(pending.sBody, pending.sendto);
+			} else {
+				cmdSubmitting = false;
+			}
+		} else if(msg['type'] === 'chat') {
+			var curMode = ($('sendmode') && $('sendmode').value === 'news') ? 'news' : 'ref';
+			if(curMode === 'ref') {
+				chat('ref', rtime);
+			}
+		}
+	};
+	gameWs.onclose = function () {
+		var wasConnected = gameWsConnected;
+		gameWsConnected = false;
+		clearInterval(gameWsPingTimer);
+		if(wasConnected) {
+			updateLatencyHud(null, 'HTTP');
+		}
+		if(gameWsPendingCmd) {
+			var pending = gameWsPendingCmd;
+			clearTimeout(pending.timer);
+			gameWsPendingCmd = null;
+			if(pending.sBody && pending.sendto) {
+				submitHttpCmd(pending.sBody, pending.sendto);
+			} else {
+				cmdSubmitting = false;
+			}
+		}
+		var curMode = ($('sendmode') && $('sendmode').value === 'news') ? 'news' : 'ref';
+		if(wasConnected || !refchat) {
+			clearTimeout(refchat);
+			refchat = setTimeout("chat('" + curMode + "',rtime)", rtime);
+		}
+		gameWsRetryTimer = setTimeout(initGameWebSocket, 10000);
+	};
+	gameWs.onerror = function () {
+		// onclose handles fallback polling and reconnect scheduling
+	};
 }
 
 

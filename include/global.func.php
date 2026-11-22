@@ -252,6 +252,13 @@ function logsave($pid,$time,$log = '',$type = 's'){
 	$ldata['log']=$log;
 	//$db->query("INSERT INTO {$tablepre}log (toid,type,`time`,log) VALUES ('$pid','$type','$time','$log')");
 	$db->array_insert("{$tablepre}log", $ldata);
+	if (class_exists('\\NMForce\\PHPDTS\\Engine\\Gateway\\WsServer')) {
+		\NMForce\PHPDTS\Engine\Gateway\WsServer::notifyActor(
+			(int)$pid,
+			isset($GLOBALS['groomid']) ? (int)$GLOBALS['groomid'] : 0,
+			'passive_log'
+		);
+	}
 	return;	
 }
 

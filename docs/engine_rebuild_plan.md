@@ -231,7 +231,112 @@ src/
   - **房间单队列串行执行**：同一 `roomId` 内所有玩家指令与定时 Tick 进入该房间的 FIFO 事件队列串行结算——彻底消除当前 `command.php` 脱离 `flock` 后的数据库竞态与死锁。
   - **异步快照与局末结算**：战场端后台每 5–10 秒把脏状态异步快照至 DB/Redis（用于崩溃重启恢复），对局 `gameover` 时向平台端提交标准结算负载 `SettleMatchPayload`（胜者、击杀、死亡、成就触发事件、积分结算）。
 
-### 4.4 阶段五预留：即时互动图形战场（路线二空间层）
+### 4.4 阶段 4.5 专项设计：领域模型规范化、遗留低效表达渐进清理与新一代数据库管理架构
+
+> **设计原则（绞杀者模式 / Strangler Pattern）**：严禁一次性大刀阔斧修改百余个存量函数或直接删除表列。全部治理按 **“先双向兼容门面 → 再双轨语义日志 → 后分批平滑替换业务代码 → 最后列级 Diff 与表结构收敛”** 的渐进路线推进，任何一步提交都必须保持全部 13 套自动化测试与线上兼容性 100% 绿灯。
+
+#### 4.4.1 现状扫描量化基线
+1. **`$clbpara` 万能垃圾桶化**：全库共使用 **52 个顶层 Key**，横跨 7 类毫不相干的职责：
+   - 社团技能本职：`skill`（59 处）、`skillpara`（48 处）、`c37_skills`（25 处）、`starttimes`、`lasttimes`、`lastturns`、`c37_last_lvl`、`c37_milestones_granted`；
+   - 探索与视野队列：`smeo`（16 处）、`itmq`（14 处）；
+   - 单局成就计数：`achvars`（**70 处**）；
+   - 装备与元素衍生：`elements`（32 处，与表列 `element0..5` 双轨重复）、`setitems`（12 处）、`smartmix`、`consumpt`；
+   - 战斗临时态：`battle_turns`（21 处）、`mercchase`、`coveratk`、`mate`、`zombieid`、`zombieoid`、`sponsor`、`post`、`postid`、`oid`；
+   - 前端 UI 与 BGM 越界态：`dialogue`（9 处）、`noskip_dialogue`（5 处）、`nobutton`、`event_bgmbook`（14 处）、`pls_bgmbook`（9 处）、`bgmbook`（8 处）、`valid_bgmbook`；
+   - 活动散装变量：`fireseedmax*`（7 个）、`iAmStrong`/`iAmHandsome`/`iAmGreat`/`iAmRich`、`console`、`opened_pack`、`randver1..3` 等。
+2. **`players` 表 161 列反范式与僵尸列问题**：
+   - **70 列平铺装备/背包槽**：7 装备槽（`wep/wep2/arb/arh/ara/arf/art`）+ 7 背包槽（`itm0..6`）各拆 5 列，迫使业务代码大量使用 `${'itm'.$i}` 等无法被静态分析的动态变量拼接。
+   - **27 个不透明状态/光环列**：实测 **22 列全库零引用**（`auraa..e`、`debuffa..c`、`statusb..e`、`clbstatusb..e`、`nikstatusb..d`、`dcloak`、`souls`、`vcode`），仅剩 5 列被隐晦引用（`statusa` 8 处、`clbstatusa` 3 处、`nikstatusa` 7 处、`nikstatuse` 4 处、`flare` 4 处），语义完全无法从列名推断。
+   - **数据结构冗余**：`element0..5` 与 `clbpara['elements']` 双轨并存。
+3. **`$gamevars` 混杂 18 个顶层 Key**：将开局静态随机表（`name_fragment_list`、`rand_controls`、`rand_emixfixres`、`rand_emixsubres`、`random_mixlist`、`sim_full_pls`）、局内事件（`wth18*`、`sanmadead`、`sanmaact`、`nocoal`）与外部 API/Bot 状态（`api`、`apis`、`botplayer`、`bwlist`、`gblog`）塞入同一 JSON 文本，而部分老 Boss 仍使用独立列 `rdown/bdown/ldown/kdown`。
+4. **全库 1,450 处 `$log .= "..."`**：HTML 标签与内联 `<script>` 夹杂在业务逻辑内部，阻碍 2D/3D 客户端彻底摆脱 HTML 拼接。
+5. **SQL 基准脚本失配**：[all.sql](file:///c:/inetpub/wwwroot/gamedata/sql/all.sql) 仍为旧版 `acbra2_`（`MyISAM/MEMORY`），与线上实库 `acbra3_` 的 161 列 `players` / 26 列 `game`（`InnoDB + utf8mb4`）脱节。
+
+#### 4.4.2 缓步推进三步法（先兼容 → 再渐进替换 → 后收敛）
+- **第一步：零破坏兼容门面与双向引用视图（`M4.5.1`）**
+  - 在 `src/Engine/State/` 下引入以下轻量引用包装类（全部内部直接通过引用绑定到 `$pdata` / `$room->store` 的原始键，保持与 `$GLOBALS` 与 `ArrayAccess` 100% 互通）：
+    - `ClbParaBag`：划为 6 个语义子域接口——`skills()`、`exploration()`、`combatState()`、`equipment()`、`achievements()`、`uiState()`。
+    - `GameVarsBag`：划为 3 个生命周期域——`seed()`、`worldFlags()`、`runtime()`。
+    - `ItemSlotView`：统一封装装备槽（`wep..art`）与背包槽（`0..6`），提供 `getName()`、`getKind()`、`getEffect()`、`getDurability()`、`getAttributes()`、`hasAttribute($flag)`、`isEmpty()`、`clear()`、`swapWith()`，取代 `${'itm'.$i}` 魔法拼接。
+    - `StatusSlotRegistry`：在代码层声明当前仍活跃的 5 个字母状态列映射（如 `clbstatusa` → `elementBagLost`、`nikstatusa` → `diceFateMode`、`nikstatuse` → `diceBonusState`），禁止新功能再直接读写无名数字母列。
+- **第二步：`GameLogger` 语义反馈器与双轨解耦（`M4.5.2`）**
+  - 在 `src/Engine/Event/GameLogger.php` 落地 `engine_log()`，提供语义化方法（如 `moved()`、`itemPicked()`、`combatHit()`、`skillTriggered()`、`warn()`、`startCooldownTimer()`）。
+  - 每次调用同时完成两件事：**① 向 `$GLOBALS['log']` 追加兼容老文字端的标准化 HTML**；**② 向 `EventBus` 发射结构化 `DomainEvent`**，把内联 `<script>` 统一收口到 `ActionResult::$timerMs`，让后续 2D/3D 前端可直接按事件渲染动画而不必解析 HTML 字符串。
+- **第三步：分四批次平滑迁移旧代码（`M4.5.3`，每批独立交付测试）**
+  1. **Batch A（探索与地图域）**：`search_queue.func.php`、`search.func.php`、`maphelp.func.php`（清理 `smeo`/`itmq` 裸读写与探索 `$log`）。
+  2. **Batch B（装备、背包与合成域）**：`itemmain.func.php`、`itemmix.func.php`、`elementmix.func.php`、`itembag.func.php`（以 `ItemSlotView` 替代动态变量拼接，统一收敛 `elements`）。
+  3. **Batch C（战斗、属性与技能域）**：`revcombat.func.php`、`revbattle.func.php`、`revattr.func.php`、`revattr_extra.func.php`、`revclubskills.func.php`、`revclubskills_extra.func.php`、`club37.func.php`、`dice.func.php`（收口 `statusa`/`nikstatus*`、`battle_turns`、伤害文本拼接）。
+  4. **Batch D（成就、长尾道具与房间世界域）**：`achievement.func.php`、`item.func.php`、`system.func.php`、`init.func.php`（收口 70 处 `achvars`、`18` 个 `$gamevars` Key 与 `dialogue`/`bgmbook` 至 `uiState()`）。
+
+#### 4.4.3 最契合当前引擎逻辑的高效数据库管理架构
+结合阶段四已落地的 **“常驻内存 `RoomInstance` + `InMemoryDbDriver` 零 SQL 结算 + 5s 增量异步落盘”** 架构，数据库不再承担每次点击的高频事务锁压力，而应当彻底围绕 **“快取整行、按变化写列、按用途分层存储”** 设计：
+
+1. **存储引擎优化（M4.5.4，无需改线上表结构即可立即提速）**
+   - **列级 Dirty Diff 增量落盘**：升级 `ActorRepository::save()` 与 `RoomInstance::flushDirtySnapshot()`。在内存实例水合（`hydrate`）或上次刷盘后保留一份行级快照 `$persistedRowSnapshots[$pid]`，持久化时只对真正发生变化的字段生成 `UPDATE {$tablepre}players SET ... WHERE pid=?`（一次移动或搜索通常只变 `sp, pls, cdsec, cdtime, cmdnum, clbpara` 共 4~6 列，不再每次全量传输与比对 161 列，SQL 体积与拼接开销降低 **85% 以上**）。
+   - **权威 Schema v3.5 文档对齐**：同步重构 [all.sql](file:///c:/inetpub/wwwroot/gamedata/sql/all.sql)、[players.sql](file:///c:/inetpub/wwwroot/gamedata/sql/players.sql)、[reset.sql](file:///c:/inetpub/wwwroot/gamedata/sql/reset.sql)，统一表前缀占位规范、字符集 `utf8mb4` 与引擎 `InnoDB`，淘汰过时的 `acbra2_` 与 `ENGINE=MEMORY`。
+
+2. **目标态数据库 Schema v4（M4.5.5 混合范式收官：161 列 → 46 列高内聚结构）**
+   待 `M4.5.3` 全部业务函数已通过 `ActorState` / `RoomContext` 语义接口读写数据、彻底摆脱对裸列的直接 SQL 引用后，切换至与内存对象模型一一对应的 **混合范式 Schema v4**：
+   - **`players` 表（从 161 列精简为 46 列，精简 71%）**：
+     1. **SQL 索引与高频查询标量列（40 列）**：仅保留 `WHERE` / `ORDER BY` / 排行与局内核心标量，保证原生态 SQL 索引毫秒级命中：
+        - 身份与位置（10）：`pid`, `type`, `name`, `pass`, `sNo`, `gd`, `icon`, `club`, `pls`, `pgroup`
+        - 核心数值（14）：`hp`, `mhp`, `sp`, `msp`, `ss`, `mss`, `att`, `def`, `lvl`, `exp`, `money`, `rp`, `rage`, `killnum`
+        - 行动姿态（7）：`state`, `pose`, `tactic`, `action`, `bid`, `cmdnum`, `skillpoint`
+        - 队伍与计时（9）：`teamID`, `teamPass`, `teamIcon`, `endtime`, `validtime`, `deathtime`, `cdsec`, `cdmsec`, `cdtime`
+     2. **结构化容器 JSON 列（2 列，替代原 70 列平铺 + `itembag`/`getitem`）**：
+        - `equip_json`：`{wep, wep2, arb, arh, ara, arf, art}` 标准装备对象字典。
+        - `bag_json`：`{slots: [0..6], pack: [...]}` 统一手持位、背包位与扩容背包。
+     3. **四大领域状态 JSON 列（4 列，彻底拆解原 `clbpara` + 27 个杂项/元素列）**：
+        - `skills_json`：已习得技能、参数、持续 Buff、`c37_skills`、具名社团/头衔状态位。
+        - `explore_json`：`sight_memory`（原 `smeo`）、`item_queue`（原 `itmq`）、`spatial`（阶段五 2D 坐标 `{x, y, vx, vy, facing}`）。
+        - `combat_json`：`proficiencies`（`{wp..wf}`）、`injuries`（原 `inf`）、`battle_turns`、佣兵/僵尸关系、`elements`、`setitems`。
+        - `meta_json`：单局成就 `achvars`、头衔 `nick/nicks`、`dialogue`/`bgmbook`、IP/种族等审计扩展项。
+   - **`game` 表规范化**：废除废弃列 `rdown/bdown/ldown/kdown`，收敛为高频控制标量 + `map_state_json`（地图信息/禁区）+ `world_vars_json`（分 `seed/world/runtime` 三段）+ `combat_noise_json`。
+   - **双模无缝过渡器（`PlayerRowCodec`）**：内置 `v3_compat`（161 列双向解码/回写）与 `v4_clean`（46 列直存直取）双模式；业务迁移阶段零停机运行 `v3_compat`，全部迁移完成并执行一次性 SQL 升级脚本后切换至 `v4_clean`。
+
+### 4.5 阶段 4.6 专项设计：`gamedata/cache/` 配置标准化与常驻内存安全加载
+
+#### 4.5.1 `gamedata/cache/` 现状扫描诊断
+全量扫描 [gamedata/cache/](file:///c:/inetpub/wwwroot/gamedata/cache) 发现 **4 种异构格式** 混堆在同一目录且一律使用 `.php` 后缀：
+1. **无 PHP 访问保护的裸 CSV（5 个）**：`box_1.php`、`present_1.php`、`fy_1.php`、`overlay_1.php`、`synitem_1.php`。Web 直连直接暴露明文文本，且每次调用通过 `openfile()` 读盘 + `explode(',', ...)` 硬切列。
+2. **仅带守卫头部的裸 CSV（4 个）**：`stwep_1.php`、`stitem_1.php`、`shopitem_1.php`、`wepchange_1.php`（其中 `shopitem_1` 靠 `kind = 0` 混插分类标题行）。
+3. **`<<<EOT` Heredoc 多段文本块（12 个福袋/随机池）**：`random00_1`、`randomequip_1`、`randomFS_1`、`randomFSW_1`、`randomitem_1`、`randomO1_1`、`randomWC_1`、`randomWD_1`、`randomWF_1`、`randomWG_1`、`randomWK_1`、`randomWP_1`。该模式存在两个直接隐患：
+   - **Stage 4 常驻进程致命 Bug**：[item.func.php](file:///c:/inetpub/wwwroot/include/game/item.func.php#L946) 与 [club37.func.php](file:///c:/inetpub/wwwroot/include/game/club37.func.php#L1706) 在函数内使用 `include_once config('random...', $gamecfg)` 来把 `$itmlow/$itmmedium/$itmhigh/$antimeta` 引入局部变量。在 `WsServer` 常驻内存中，**同款福袋第二次被打开时 `include_once` 不再执行，局部变量为空，导致开出空道具或异常**！
+   - **`\r\n` 硬编码脆弱性**：`explode("\r\n", $itemflag)` 在文件被 LF 换行保存后会直接崩溃。
+4. **原生 PHP 数组格式（`gameresource_*`, `gamecfg_*`, `npcdict_*`, `clubskills_*`, `resources_*`, `mixitem_*` 等）**：目录同时混放了运行时生成产物（`db_player_structure.php`、`gameresource_room_*.php`）与静态前端资源（`style_*.css`、`typed.scss`）。
+
+#### 4.5.2 M4.6 渐进标准化四步走（JSON 聚合总表 + 方案 B 本地验证 → 方案 A 彻底收官）
+- **M4.6.1 扩展 `ConfigRepository` 统一数据加载器（双格式兼容 + 根除 `include_once` Bug）**
+  - 新增常驻内存只读缓存 API：`getLootPool($poolName, $cfg)`、`getTieredLootPool($poolName, $cfg)`、`getShopCatalog($cfg)`、`getSynchroRecipes($cfg)`、`getOverlayRecipes($cfg)`、`getWeaponChanges($cfg)`。
+  - **多层级回退加载**：优先读取 `gamedata/config/{domain}_{cfg}.json`（带进程内存缓存 `$parsedDataCache`，启动后 **0 磁盘 IO**）；若新 JSON 尚未生成则平滑回退解析旧版 `gamedata/cache/` 的 `<<<EOT` 或裸 CSV（统一按 `/\r\n|\r|\n/` 切行），并统一规范为含具名键的标准条目结构。
+- **M4.6.2 业务消费端全面迁出 `include_once` 与裸 CSV 解析**
+  - 优先替换 [item.func.php](file:///c:/inetpub/wwwroot/include/game/item.func.php)、[club37.func.php](file:///c:/inetpub/wwwroot/include/game/club37.func.php)、[valid.php](file:///c:/inetpub/wwwroot/valid.php)、[system.func.php](file:///c:/inetpub/wwwroot/include/system.func.php)、[itemmain.func.php](file:///c:/inetpub/wwwroot/include/game/itemmain.func.php)、[special.func.php](file:///c:/inetpub/wwwroot/include/game/special.func.php) 及 `help*`/`itemplace.func.php` 中的所有直接文件切分与 `include_once config(...)` 调用，彻底根除常驻内存二次开箱丢失局部变量的 Bug。
+- **M4.6.3 落地 3 张 `gamedata/config/*.json` 聚合总表 + 方案 B 薄兼容壳（`localhost` 全量验证期）**
+  - 按游戏领域在新建权威目录 `gamedata/config/` 下收敛为 **3 张高内聚 JSON 总表**（每份 JSON 顶层均内嵌 `_schema_index` 类型索引注释，并配套生成 `gamedata/config/README_SCHEMA.md` 全局数据类型速查手册）：
+    1. `gamedata/config/loot_pools_1.json`：聚合 12 个 `random*` 福袋 + `present_1`、`box_1`、`fy_1`、`stwep_1`、`stitem_1`（共 17 个奖池/发装碎片）。
+    2. `gamedata/config/shop_catalog_1.json`：聚合 `shopitem_1.php`（将原 `kind=0` 分栏行结构化为 `categories` 与 `items`）。
+    3. `gamedata/config/special_craft_1.json`：聚合 `synitem_1.php`（同调）、`overlay_1.php`（超量）、`wepchange_1.php`（武器切换/形态转换）。
+  - **方案 B 过渡兼容壳**：在 `localhost` 实机验证阶段，先将 `gamedata/cache/` 下的 21 个旧文件改写为**带 `IN_GAME` 守卫头与数据类型注释的薄兼容转发桩**（仍可兼容旧式直读/全局导出），同步新增 `tests/test_engine_stage4_6_cache_config.php` 对每件物品、每条概率、每个合成配方执行 **100% 逐项等价断言**。
+- **M4.6.4 `localhost` 验证闭环后切换至方案 A（彻底清理 21 个旧碎片）**
+  - 在本机 IIS + MySQL + `ws_server.php` 全链路实测（开局发装、全种类福袋二次连续开启、商店刷新、超量/同调/武器变装、百科 `help.php`/`helpmix.php`）全部通过且确认无任何隐式残留引用后，正式移除 `gamedata/cache/` 下那 21 个过渡碎片桩文件，使 `gamedata/config/*.json` 成为唯一权威游戏数值源（并同步更新 `.github/workflows/deploy.yaml` 同步策略）。
+
+#### 4.5.3 数据类型索引与字段规范概览（同步写入配置文件头注释与领域类 PHPDoc）
+> 开发与策划编辑 [gamedata/config/](file:///c:/inetpub/wwwroot/gamedata/config) 及 [src/Engine/State/](file:///c:/inetpub/wwwroot/src/Engine/State) 时统一遵循下表索引（每份 JSON 与 PHP 领域类头部均留存对应速查注释）：
+
+1. **配置数据标准类型（`gamedata/config/`）**
+   - **`ItemDef`（通用道具定义）**：`{ itm: string, itmk: string, itme: int, itms: int|"∞", itmsk: string }`
+     - **`itmk` 常见类别码**：`WP/WK/WG/WC/WD/WF/WB/WJ` 武器类（殴/斩/射/投/爆/灵/弓/重炮）、`DB/DH/DA/DF` 防具类（体/头/臂/足）、`A*` 饰品、`HH/HS/HB/HR/HM/HT` 恢复类、`PH/PS/PB` 毒物、`TN/TO` 陷阱、`Y/X/Z` 特殊/材料、`p/ps/p0/p1/ygo/fy` 礼盒福袋。
+   - **`ShopItemDef`（商店商品条目）**：`{ kind: int (1..17), num: int, price: int, area: int, ...ItemDef }`
+   - **`CraftDef`（特殊合成与变形）**：
+     - `synchro`：`{ star: int, tuner: string ("-1" 表示任意调整), materials: string[], result: ItemDef }`
+     - `overlay`：`{ star: int, count: int, result: ItemDef }`
+     - `wepchange`：`{ from_itm: string, to: ItemDef }`
+2. **玩家与房间领域状态类型（`src/Engine/State/`）**
+   - **`ClbParaBag`（6 大语义子域）**：`skills()`（技能/参数/时效/`c37_skills`）、`exploration()`（`smeo` 记忆/`itmq` 队列/`spatial`）、`combatState()`（`battle_turns`/`mercchase`/`coveratk`/`mate`/`zombie*`）、`equipment()`（`elements`/`setitems`/`smartmix`/`consumpt`）、`achievements()`（`achvars`）、`uiState()`（`dialogue`/`noskip_dialogue`/`*bgmbook`）。
+   - **`GameVarsBag`（3 大生命周期）**：`seed()`（开局只读配方池）、`worldFlags()`（局内 Boss 与特殊天气状态）、`runtime()`（API/Bot 运行状态）。
+   - **`StatusSlotRegistry`（5 活跃具名映射）**：`clbstatusa -> elementBagLost`、`nikstatusa -> diceFateMode`、`nikstatuse -> diceBonusState`、`statusa -> combatExtraStatusA`、`flare -> achievementFlareFlag`（其余 22 个零引用字母列冻结待 `M4.5.5` 移除）。
+
+### 4.6 阶段五预留：即时互动图形战场（路线二空间层）
 - **状态空间扩展点**（在 `ActorState` 与地面物品数据结构中预留 `spatial` 槽位）：
   - `pls`（所在区域大地图 ID）保持与经典模式一致，用于跨区传送、禁区判定与配置复用。
   - 区域内部增加连续空间属性：`x: float`, `y: float`, `vx: float`, `vy: float`, `facing: float`, `radius: float`。
@@ -257,13 +362,26 @@ src/
 - [x] **M2.3**：落地 `JsonProtocolAdapter`（支持 `phpdts.v2` 协议信封与增量摘要），并在 `chat.php` + `chat.htm` + `game20130526.js` 接入 3–5s 增量状态脉冲，实现文字前端无需手动点击即可自发刷新存活数、被动遇袭日志、血量状态栏、禁区自动传送位置/背景与阵亡/结束状态。
 
 ### 阶段三：WebSocket 接入与服务端主动心跳（M3）
-- [ ] **M3.1**：搭建常驻 WebSocket 网关进程与 Token 鉴权、Nginx/IIS 代理转发。
-- [ ] **M3.2**：由常驻 `RoomTimer` 接管 1Hz `advance_gamestate()` 心跳，彻底移除被动流量驱动依赖。
-- [ ] **M3.3**：文字前端接入 WebSocket 下行推送（遇敌/受伤/禁区/聊天/存活数实时自发更新），并逐步切换上行指令。
+- [x] **M3.1**：搭建纯 PHP 7.4 原生常驻 WebSocket 网关进程（`TokenAuth`、`WsFrameCodec`、`WsServer`、`bin/ws_server.php`），并通过 IIS ARR / URL Rewrite（`web.config` `/ws`）代理转发实测。
+- [x] **M3.2**：落地 `1Hz RoomTimer` 主动接管 `advance_gamestate()` 心跳，并在 `common.inc.php` / `chat.php` 实现“守护进程在线免 HTTP 抢锁 + 离线自动兜底”；在 `logsave()` / `chat.php` / `command.php` 接入异步推送出站队列即时广播 `pulse` 与 `chat`。
+- [x] **M3.3**：文字前端（`game.php` + `chat.htm` + `game20130526.js`）接入 `initGameWebSocket()` 接收毫秒级下行推送并保持断线平滑降级回阶段二 HTTP 脉冲轮询。
 
 ### 阶段四：玩家服务端与内存战场端隔离（M4）
-- [ ] **M4.1**：定义平台端 ↔ 战场端开房与局末结算接口契约。
-- [ ] **M4.2**：对局实体与地面物/陷阱全内存化，实现单房间串行队列无锁结算与异步快照恢复。
+- [x] **M4.1**：定义平台端 ↔ 战场端开房与局末结算接口契约（`InitRoomPayload` / `SettleMatchPayload`）。
+- [x] **M4.2**：对局实体与地面物/陷阱全内存化，实现单房间串行队列无锁结算（`RoomInstance` / `InMemoryDbDriver` / `BattleCommandQueue` / `BattleActionRunner` + `WsServer` 上行 `cmd` 指令直通与 5s 异步快照持久化）。
+
+### 阶段 4.5：领域模型规范化、遗留低效表达清理与高效数据库管理（M4.5）
+- [ ] **M4.5.1**：落地兼容门面与双向引用视图（`ClbParaBag` 6 子域、`GameVarsBag` 3 生命周期域、`ItemSlotView`、`StatusSlotRegistry`），保持与旧 `$pdata` / `$GLOBALS` 100% 互通。
+- [ ] **M4.5.2**：落地 `GameLogger`（`engine_log()`）语义反馈器与核心路径 `$log .=` 双轨解耦（同步产出兼容 HTML 与结构化 `DomainEvent`，收口内联 `<script>`）。
+- [ ] **M4.5.3**：按“Batch A 探索 → Batch B 装备背包 → Batch C 战斗技能 → Batch D 成就与世界状态”四批次缓步替换旧表达（每批全绿回归）。
+- [ ] **M4.5.4**：落地 `RoomInstance` / `ActorRepository` 列级 Dirty Diff 增量持久化，并对齐更新 `gamedata/sql/` 权威基准脚本（InnoDB + `utf8mb4`）。
+- [ ] **M4.5.5**：落地 `PlayerRowCodec` 双模适配器与 Schema v4 迁移脚本（`players` 表 161 列 → 46 列高内聚结构，零停机切换）。
+
+### 阶段 4.6：`gamedata/cache/` 游戏配置表标准化与统一加载架构（M4.6）
+- [ ] **M4.6.1**：扩展 `ConfigRepository` 统一配置读取器（`getLootPool` / `getTieredLootPool` / `getShopCatalog` / `getSynchroRecipes` / `getOverlayRecipes` / `getWeaponChanges`），支持 `gamedata/config/*.json` 优先与旧 CSV/`<<<EOT` 兼容兜底，并内置常驻进程缓存。
+- [ ] **M4.6.2**：将 `item.func.php`、`club37.func.php`、`valid.php`、`system.func.php`、`itemmain.func.php`、`special.func.php`、`itemplace.func.php`、`resources.func.php` 及 `help*.php` 切换至统一读取器，彻底修复 Stage 4 常驻进程 `include_once` 二次开箱变量丢失 Bug。
+- [ ] **M4.6.3**：在 `gamedata/config/` 生成 3 张含 `_schema_index` 注释的聚合 JSON 总表（`loot_pools_1.json`、`shop_catalog_1.json`、`special_craft_1.json`）及索引手册 `README_SCHEMA.md`；先采用**方案 B**将 21 个旧文件改造为带数据类型注释的薄兼容转发桩，并在 `localhost` 完成 `tests/test_engine_stage4_6_cache_config.php` 与全链路实机验证。
+- [ ] **M4.6.4**：在 `localhost` 全量验证无误并确认无任何隐式依赖后，切换为**方案 A**正式删除 `gamedata/cache/` 下 21 个过渡碎片桩文件，使 `gamedata/config/*.json` 成为唯一权威游戏数值源。
 
 ### 阶段五：即时互动图形战场（M5）
 - [ ] **M5.1**：`ActorState` 与局部地图扩展 2D 空间坐标与碰撞规则。
@@ -304,3 +422,25 @@ src/
 - **验证与部署说明**：新增 [test_engine_stage2_events.php](file:///c:/inetpub/wwwroot/tests/test_engine_stage2_events.php)；全部 11 套测试脚本、IIS 页面冒烟与模板编译均通过；阶段二运行在现有 IIS + PHP 7.4 + MySQL 架构内，**无需新增守护进程或调整服务器配置**。
 
 > **下一里程碑**：进入 **阶段三（M3：WebSocket 网关与 `1Hz RoomTimer` 主动心跳）**——届时需开启常驻 PHP CLI/Workerman 进程与 IIS/Nginx WS 反向代理。
+
+### 2026-11-18 — 阶段三：M3.1 / M3.2 / M3.3 完成（先行完成 `heritage` 分支备份）
+- **版本基线备份**：先将阶段一、阶段二完整产出提交至 `main` 并切出只读备份分支 `heritage`（commit `fc2a0ed`），再在 `main` 上推进阶段三。
+- **M3.1（原生 PHP 7.4 WebSocket 网关与 HMAC 鉴权）**：
+  - 落地 [TokenAuth.php](file:///c:/inetpub/wwwroot/src/Engine/Gateway/TokenAuth.php)（基于 `$salt` 签发与校验 `user` / `roomId` / `pid` / `exp` 短期 HMAC-SHA256 Token）、[WsFrameCodec.php](file:///c:/inetpub/wwwroot/src/Engine/Gateway/WsFrameCodec.php)（完整 RFC 6455 握手解析与 IIS `X-Original-URL` 兼容、掩码/非掩码帧编解码）、[WsServer.php](file:///c:/inetpub/wwwroot/src/Engine/Gateway/WsServer.php) 与守护入口 [ws_server.php](file:///c:/inetpub/wwwroot/bin/ws_server.php)（默认监听 `127.0.0.1:2346` 承接 IIS [web.config](file:///c:/inetpub/wwwroot/web.config) `/ws` 反向代理，零 Composer 外部依赖）。
+- **M3.2（1Hz `RoomTimer` 主动心跳与事件推送信箱）**：
+  - 落地 [RoomTimer.php](file:///c:/inetpub/wwwroot/src/Engine/Gateway/RoomTimer.php)：每秒刷新 `$now` 并按房加锁执行 `advance_gamestate()`，当房态变更时直接触发全房推送；通过心跳存活检测使 [common.inc.php](file:///c:/inetpub/wwwroot/include/common.inc.php) 与 [chat.php](file:///c:/inetpub/wwwroot/chat.php) 在网关在线时跳过 HTTP 被动心跳、离线时自动兜底。
+  - 在 [global.func.php](file:///c:/inetpub/wwwroot/include/global.func.php)（`logsave`）、[chat.php](file:///c:/inetpub/wwwroot/chat.php) 与 [command.php](file:///c:/inetpub/wwwroot/command.php) 接入非阻塞推送队列 `gamedata/ws_push_queue.jsonl`，被动战报、聊天与房内变动可在 0.2s 内定向触达目标玩家与同房成员。
+- **M3.3（前端 WS 客户端与平滑降级）**：
+  - 在 [game.php](file:///c:/inetpub/wwwroot/game.php)、[chat.htm](file:///c:/inetpub/wwwroot/templates/default/chat.htm) 与 [game20130526.js](file:///c:/inetpub/wwwroot/include/game20130526.js) 接入 `initGameWebSocket()`（含 25s 应用层 Ping 保活防 IIS ARR 超时与 `ack_digest` 摘要对齐），复用阶段二 `applyPulseData()` 实现实时更新，并在断线或网关未启时无缝回退至 3s HTTP 脉冲轮询。
+- **验证与联调**：新增 [test_engine_stage3_ws.php](file:///c:/inetpub/wwwroot/tests/test_engine_stage3_ws.php)，全套 12 项测试、模板编译、零 BOM 检查以及经由本机 **IIS 80 `/ws` 反代 → `bin/ws_server.php`（2346）→ MySQL 3306** 真实握手与 `pulse` 下推联调全部通过。
+
+### 2026-11-18 — 阶段四：M4.1 / M4.2 完成
+- **M4.1（平台端 ↔ 战场端开房与局末结算契约）**：
+  - 落地 [InitRoomPayload.php](file:///c:/inetpub/wwwroot/src/Engine/Battle/Contract/InitRoomPayload.php) 与 [SettleMatchPayload.php](file:///c:/inetpub/wwwroot/src/Engine/Battle/Contract/SettleMatchPayload.php)，标准 JSON 化隔离平台开房快照（`gameRow` / `players` / `mapItems` / `mapTraps` / `pendingLogs`）与对局结算摘要（胜负状态、击杀生存面板与增量脏数据统计）。
+- **M4.2（全内存房间、单队列无锁结算、WS 上行命令直通与异步快照）**：
+  - 落地 [RoomInstance.php](file:///c:/inetpub/wwwroot/src/Engine/Battle/RoomInstance.php) 与 [InMemoryDbDriver.php](file:///c:/inetpub/wwwroot/src/Engine/Battle/InMemoryDbDriver.php)：将活跃房间的 `game` / `players` / `mapitem` / `maptrap` / `log` 全量托管于 PHP 常驻内存并提供与 `dbstuff` 等价的 SQL/数组驱动接口与增量脏标记 `flushDirtySnapshot()`（平台外围表 `users`/`chat`/`shopitem` 等自动回落直连 MySQL）。
+  - 抽离 [command.php](file:///c:/inetpub/wwwroot/command.php) 主体业务至共享执行器 [command_runner.inc.php](file:///c:/inetpub/wwwroot/include/game/command_runner.inc.php)，并落地单房间 FIFO 队列 [BattleCommandQueue.php](file:///c:/inetpub/wwwroot/src/Engine/Battle/BattleCommandQueue.php) 与全局符号隔离执行器 [BattleActionRunner.php](file:///c:/inetpub/wwwroot/src/Engine/Battle/BattleActionRunner.php)，实现同一房间指令严格串行零竞态结算。
+  - 在 [WsServer.php](file:///c:/inetpub/wwwroot/src/Engine/Gateway/WsServer.php) 与 [game20130526.js](file:///c:/inetpub/wwwroot/include/game20130526.js) 接入 `type: "cmd"` → `"cmd_result"` 全双工 WS 通道（内置 4s 超时与断线自动回退 HTTP `command.php` 降级机制）、5s 周期/局末/关服自动快照写回、以及与 1Hz `RoomTimer` 和外部 HTTP 指令的刷新重加载联动。
+- **验证与联调**：新增 [test_engine_stage4_memory.php](file:///c:/inetpub/wwwroot/tests/test_engine_stage4_memory.php)，覆盖契约序列化、纯内存零 SQL 驱动、双玩家拾取同一物品串行竞态消除、`move`/`search` 内存执行、增量脏写回与 WS `cmd` 回环闭环，全部 13 套测试与 IIS 冒烟通过。
+
+> **下一里程碑**：进入 **阶段五（M5：2D 空间坐标与即时互动图形战场）**。

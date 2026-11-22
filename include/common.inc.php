@@ -105,13 +105,15 @@ if(!empty($groomid))
 $tablepre = !empty($groomid) ? $tablepre.'s'.$groomid.'_' : $tablepre;
 $room_ctx = engine_kernel()->bootRoomFromGlobals();
 
-if(CURSCRIPT !== 'chat')
+if(CURSCRIPT !== 'chat' && CURSCRIPT !== 'ws_server')
 {
 	$lockfile = !empty($groomid) ? "process_room{$groomid}.lock" : 'process.lock';
 	$plock=fopen(GAME_ROOT.'./gamedata/'.$lockfile,'ab');
 	flock($plock,LOCK_EX);
 	load_gameinfo();
-	advance_gamestate();
+	if(!\NMForce\PHPDTS\Engine\Gateway\RoomTimer::isDaemonAlive()) {
+		advance_gamestate();
+	}
 	
 	//除拉取聊天以外的访问都判定一下是否有新的站内信。
 	include_once GAME_ROOT.'./include/messages.func.php';

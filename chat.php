@@ -9,14 +9,18 @@ if(!$cuser || !defined('IN_GAME')) {
 	exit('Not in game.');
 }
 
-// 状态机心跳：复用 chat 轮询驱动游戏状态推进
+// 状态机心跳：WS常驻网关在线时跳过HTTP被动推进，仅离线兜底时驱动游戏状态推进
 $room_ctx = engine_kernel()->bootRoomFromGlobals();
-$lockfile = !empty($groomid) ? "process_room{$groomid}.lock" : 'process.lock';
-$plock = fopen(GAME_ROOT.'./gamedata/'.$lockfile, 'ab');
- flock($plock, LOCK_EX);
- load_gameinfo();
- advance_gamestate();
- fclose($plock);
+if(!\NMForce\PHPDTS\Engine\Gateway\RoomTimer::isDaemonAlive()) {
+	$lockfile = !empty($groomid) ? "process_room{$groomid}.lock" : 'process.lock';
+	$plock = fopen(GAME_ROOT.'./gamedata/'.$lockfile, 'ab');
+	 flock($plock, LOCK_EX);
+	 load_gameinfo();
+	 advance_gamestate();
+	 fclose($plock);
+} else {
+	load_gameinfo();
+}
 
 if(($sendmode == 'send')&&$chatmsg) {
 	$result = $db->query("SELECT pid FROM {$tablepre}players WHERE name='$cuser' AND type='0'");
@@ -43,6 +47,7 @@ if(($sendmode == 'send')&&$chatmsg) {
 			$db->query("INSERT INTO {$tablepre}chat (type,`time`,send,recv,msg) VALUES ('1','$now','$cuser','$teamID','$chatmsg')");
 		}
 	}
+	\NMForce\PHPDTS\Engine\Gateway\WsServer::notifyRoom((int)$groomid, 'chat');
 }
 if(!$chatdata) {
 	$chatdata = getchat($lastcid,$teamID);

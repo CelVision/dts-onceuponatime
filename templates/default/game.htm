@@ -1,5 +1,8 @@
 {template header}
 <div id="notice"></div>
+<div id="net_latency_hud" style="position:fixed;top:8px;right:12px;z-index:9999;padding:3px 9px;background:rgba(17,17,17,0.78);border:1px solid #444;border-radius:4px;font:12px '微软雅黑',sans-serif;color:#ccc;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,0.5);">
+	<span id="net_latency_dot" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#888;margin-right:5px;vertical-align:middle;"></span><span id="net_latency_text">延迟: -- ms</span>
+</div>
 <div id="ingamebgm" style="display:none">
 	<!--{eval $bgm = init_bgm(1)}-->
 	$bgm

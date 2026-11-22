@@ -26,6 +26,7 @@
 					<input type="hidden" id="teamID" name="teamID" value="$teamID">
 					<input type="hidden" id="sendmode" name="sendmode" value="ref">
 					<input type="hidden" id="state_digest" name="state_digest" value="<!--{if isset($initial_state_digest)}-->$initial_state_digest<!--{/if}-->">
+					<input type="hidden" id="ws_token" name="ws_token" value="<!--{if isset($ws_token)}-->$ws_token<!--{/if}-->">
 					<span id="chattype">
 						<select name="chattype" value="2">
 							<option value="0" selected>$chatinfo[0]
@@ -74,7 +75,11 @@
 						<!--{/loop}-->
 					</div>
 				</form>
-				<script type="text/javascript">chat('ref', $chatrefresh);</script>
+				<script type="text/javascript">
+					var gameChatRefreshMs = $chatrefresh;
+					chat('ref', gameChatRefreshMs);
+					if (typeof initGameWebSocket === 'function') { initGameWebSocket(); }
+				</script>
 			</div>
 		</td>
 	</tr>

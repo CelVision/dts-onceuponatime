@@ -164,6 +164,10 @@ if(isset($opendialog))
 }
 	
 $initial_state_digest = \NMForce\PHPDTS\Engine\Adapter\JsonProtocolAdapter::computeStateDigest($room_ctx, $player_actor);
+$ws_secret = !empty($salt) ? (string)$salt : (!empty($authkey) ? (string)$authkey : 'phpdts_ws_secret');
+$ws_token = \NMForce\PHPDTS\Engine\Gateway\RoomTimer::isDaemonAlive()
+	? \NMForce\PHPDTS\Engine\Gateway\TokenAuth::issue((string)$cuser, (int)$groomid, (int)$pid, $ws_secret)
+	: '';
 
 //if (!strstr($_SERVER['HTTP_REFERER'], 'php') && $_SERVER['HTTP_REFERER'] != '') {
 if (isset($_GET['is_new'])) {
