@@ -13,6 +13,12 @@ class ActorRepository
 {
     private RoomContext $room;
 
+    /** @var array<string, array<string, string>> Canonical baseline snapshots keyed by `tablepre:pid` */
+    private array $baselineSnapshots = [];
+
+    /** @var int Number of columns written in the most recent `save()` call (for telemetry/tests) */
+    private int $lastSavedColumnCount = 0;
+
     public function __construct(RoomContext $room)
     {
         $this->room = $room;
@@ -23,6 +29,9 @@ class ActorRepository
      */
     public function hydrate(array &$row): ActorState
     {
+        if (isset($row['pid']) && (int)$row['pid'] > 0) {
+            $this->recordBaselineSnapshot((int)$row['pid'], $row);
+        }
         return new ActorState($row);
     }
 
@@ -43,6 +52,9 @@ class ActorRepository
         $data = $dbConn->fetch_array($result);
         if (function_exists('check_player_misc_states')) {
             \check_player_misc_states($data);
+        }
+        if (isset($data['pid']) && (int)$data['pid'] > 0) {
+            $this->recordBaselineSnapshot((int)$data['pid'], $data, $tablepre);
         }
         return $data;
     }
@@ -74,6 +86,9 @@ class ActorRepository
         if (function_exists('check_player_misc_states')) {
             \check_player_misc_states($data);
         }
+        if (isset($data['pid']) && (int)$data['pid'] > 0) {
+            $this->recordBaselineSnapshot((int)$data['pid'], $data, $tablepre);
+        }
         return $data;
     }
 
@@ -87,7 +102,7 @@ class ActorRepository
     }
 
     /**
-     * Persist an ActorState or associative player array back to `{$tablepre}players`.
+     * Persist an ActorState or associative player array back to `{$tablepre}players` using Column-Level Dirty Diff.
      *
      * @param ActorState|array<string, mixed> $actorOrArray
      * @param object|null                     $db
@@ -106,7 +121,7 @@ class ActorRepository
             return;
         }
 
-        $pid = $data['pid'];
+        $pid = (int)$data['pid'];
         $dbConn = $db !== null ? $db : ($this->room->get('db') ?? ($GLOBALS['db'] ?? null));
         $tablepre = $this->room->getTablePrefix();
 
@@ -124,7 +139,77 @@ class ActorRepository
             $ndata = $data;
         }
 
-        $dbConn->array_update("{$tablepre}players", $ndata, "pid='$pid'");
+        $canonicalCurrent = $this->canonicalizeForDiff($data, $ndata);
+        $snapKey = $tablepre . ':' . $pid;
+        if (isset($this->baselineSnapshots[$snapKey])) {
+            $baseline = $this->baselineSnapshots[$snapKey];
+            $updatePayload = [];
+            foreach ($ndata as $col => $formattedVal) {
+                if ($col === 'pid') {
+                    continue;
+                }
+                $curCanon = $canonicalCurrent[$col] ?? '';
+                if (!array_key_exists($col, $baseline) || $curCanon !== $baseline[$col]) {
+                    $updatePayload[$col] = $formattedVal;
+                }
+            }
+            if (empty($updatePayload)) {
+                $this->lastSavedColumnCount = 0;
+                return;
+            }
+            $this->lastSavedColumnCount = count($updatePayload);
+            $dbConn->array_update("{$tablepre}players", $updatePayload, "pid='$pid'");
+        } else {
+            $this->lastSavedColumnCount = count($ndata);
+            $dbConn->array_update("{$tablepre}players", $ndata, "pid='$pid'");
+        }
+
+        $this->baselineSnapshots[$snapKey] = $canonicalCurrent;
+    }
+
+    public function getLastSavedColumnCount(): int
+    {
+        return $this->lastSavedColumnCount;
+    }
+
+    public function invalidateSnapshot(?int $pid = null): void
+    {
+        if ($pid === null) {
+            $this->baselineSnapshots = [];
+            return;
+        }
+        $tablepre = $this->room->getTablePrefix();
+        unset($this->baselineSnapshots[$tablepre . ':' . $pid]);
+    }
+
+    private function recordBaselineSnapshot(int $pid, array $rawRow, ?string $tablepre = null): void
+    {
+        $prefix = $tablepre !== null ? $tablepre : $this->room->getTablePrefix();
+        $this->baselineSnapshots[$prefix . ':' . $pid] = $this->canonicalizeForDiff($rawRow, $rawRow);
+    }
+
+    /**
+     * Build an unslashed canonical string map across keys in `$ndata` + `$rawRow` for deterministic diffing.
+     *
+     * @return array<string, string>
+     */
+    private function canonicalizeForDiff(array $rawRow, array $formattedRow): array
+    {
+        $canon = [];
+        foreach ($formattedRow as $k => $v) {
+            if (array_key_exists($k, $rawRow) && is_array($rawRow[$k])) {
+                $canon[(string)$k] = (string)json_encode($rawRow[$k], JSON_UNESCAPED_UNICODE);
+            } elseif (is_array($v)) {
+                $canon[(string)$k] = (string)json_encode($v, JSON_UNESCAPED_UNICODE);
+            } elseif (is_bool($v)) {
+                $canon[(string)$k] = $v ? '1' : '0';
+            } elseif (is_null($v)) {
+                $canon[(string)$k] = '';
+            } else {
+                $canon[(string)$k] = (string)$v;
+            }
+        }
+        return $canon;
     }
 
     /**

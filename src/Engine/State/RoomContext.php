@@ -23,6 +23,8 @@ class RoomContext
 
     private bool $bridgedToGlobals = false;
 
+    private ?GameVarsBag $varsBag = null;
+
     public function __construct(
         int $groomid = 0,
         int $gamecfg = 1,
@@ -625,5 +627,21 @@ class RoomContext
         }
 
         return true;
+    }
+
+    /**
+     * Semantic lifecycle facade over room `$gamevars` (`world`, `boss_events`, `counters`).
+     */
+    public function vars(): GameVarsBag
+    {
+        if (!isset($this->store['gamevars']) || !is_array($this->store['gamevars'])) {
+            $this->store['gamevars'] = [];
+        }
+        if ($this->varsBag === null) {
+            $this->varsBag = new GameVarsBag($this->store['gamevars']);
+        } else {
+            $this->varsBag->bindRef($this->store['gamevars']);
+        }
+        return $this->varsBag;
     }
 }

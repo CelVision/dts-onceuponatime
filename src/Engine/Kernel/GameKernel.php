@@ -6,6 +6,7 @@ namespace NMForce\PHPDTS\Engine\Kernel;
 
 use NMForce\PHPDTS\Engine\Bridge\LegacyBridge;
 use NMForce\PHPDTS\Engine\Event\EventBus;
+use NMForce\PHPDTS\Engine\Event\GameLogger;
 use NMForce\PHPDTS\Engine\State\ActorRepository;
 use NMForce\PHPDTS\Engine\State\ActorState;
 use NMForce\PHPDTS\Engine\State\RoomContext;
@@ -21,6 +22,7 @@ class GameKernel
     private ?ActorRepository $actorRepo = null;
     private ?ActorState $primaryActor = null;
     private ?EventBus $eventBus = null;
+    private ?GameLogger $logger = null;
 
     private function __construct()
     {
@@ -96,5 +98,13 @@ class GameKernel
             : (isset($GLOBALS['groomid']) ? (int)$GLOBALS['groomid'] : 0);
         $this->eventBus->setDefaultRoomId($roomId);
         return $this->eventBus;
+    }
+
+    public function logger(): GameLogger
+    {
+        if ($this->logger === null) {
+            $this->logger = new GameLogger();
+        }
+        return $this->logger;
     }
 }

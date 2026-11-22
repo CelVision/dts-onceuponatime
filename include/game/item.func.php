@@ -943,64 +943,47 @@ function itemuse($itmn,&$data=NULL) {
 		//if($itms <= 0) destory_single_item($data,$itmn,1);
 
 		if(strpos( $oitmk, 'ps' ) === 0){//银色盒子
-			include_once config('randomitem',$gamecfg);
-			//1st case of the new diceroll system.
-			//include_once GAME_ROOT.'./include/game/dice.func.php';
+			$cfgRepo = function_exists('engine_room')
+				? engine_room()->getConfigRepo()
+				: new \NMForce\PHPDTS\Engine\Config\ConfigRepository((int)$gamecfg);
+			$tiers = $cfgRepo->getTieredLootPool('randomitem', $gamecfg)['tiers'] ?? array();
 			$dice = diceroll(100);
-			//$dice = rand(1,100);
+			$pool = array();
 			if($dice <= 75){//一般物品
-				$itemflag = $itmlow;
+				$pool = isset($tiers['itmlow']) ? $tiers['itmlow'] : array();
 			}elseif($dice <= 95){//中级道具
-				$itemflag = $itmmedium;
+				$pool = isset($tiers['itmmedium']) ? $tiers['itmmedium'] : array();
 			}elseif($dice <= 97){//神装
-				$itemflag = $itmhigh;
+				$pool = isset($tiers['itmhigh']) ? $tiers['itmhigh'] : array();
 			}elseif($dice <= 99){//礼品盒和游戏王
-				$file = config('present',$gamecfg);
-				$plist = openfile($file);
-				$file2 = config('box',$gamecfg);
-				$plist2 = openfile($file2);
-				$plist = array_merge($plist,$plist2);
-				$rand = rand(0,count($plist)-1);
-				list($in,$ik,$ie,$is,$isk) = explode(',',$plist[$rand]);
-				$itmflag = false;
+				$pool = array_merge($cfgRepo->getLootPool('present', $gamecfg), $cfgRepo->getLootPool('box', $gamecfg));
 			}else{//三抽
-				$itemflag = $antimeta;
+				$pool = isset($tiers['antimeta']) ? $tiers['antimeta'] : array();
 			}
-			if($itemflag){
-				$itemflag = explode("\r\n",$itemflag);
-				$rand = rand(0,count($itemflag)-1);
-				list($in,$ik,$ie,$is,$isk) = explode(',',$itemflag[$rand]);
-			}
+			$picked = !empty($pool) ? $pool[array_rand($pool)] : array('itm'=>'','itmk'=>'','itme'=>0,'itms'=>0,'itmsk'=>'');
+			$in = $picked['itm']; $ik = $picked['itmk']; $ie = $picked['itme']; $is = $picked['itms']; $isk = $picked['itmsk'];
 		}elseif(strpos( $oitmk , 'p1') === 0){//初始福袋   胶冻
-			include_once config('randomequip',$gamecfg);
+			$cfgRepo = function_exists('engine_room')
+				? engine_room()->getConfigRepo()
+				: new \NMForce\PHPDTS\Engine\Config\ConfigRepository((int)$gamecfg);
+			$tiers = $cfgRepo->getTieredLootPool('randomequip', $gamecfg)['tiers'] ?? array();
+			$pool = array();
 			if(strpos($itmk,'p1W')===0){
 				$dice = diceroll(100);
-				if($dice < 70) {
-					$itemflag = $weaplow;
-				}else{
-					$itemflag = $weaphigh;
-				}
+				$tierKey = $dice < 70 ? 'weaplow' : 'weaphigh';
+				$pool = isset($tiers[$tierKey]) ? $tiers[$tierKey] : array();
 			}elseif(strpos($itmk,'p1E')===0){
 				$dice = diceroll(100);
-				if($dice < 70) {
-					$itemflag = $equiplow;
-				}else{
-					$itemflag = $equiphigh;
-				}
+				$tierKey = $dice < 70 ? 'equiplow' : 'equiphigh';
+				$pool = isset($tiers[$tierKey]) ? $tiers[$tierKey] : array();
 			}
 			elseif(strpos($itmk,'p1I')===0){
 				$dice = diceroll(100);
-				if($dice < 70) {
-					$itemflag = $itemlow;
-				}else{
-					$itemflag = $itemhigh;
-				}
+				$tierKey = $dice < 70 ? 'itemlow' : 'itemhigh';
+				$pool = isset($tiers[$tierKey]) ? $tiers[$tierKey] : array();
 			}
-			if($itemflag){
-				$itemflag = explode("\r\n",$itemflag);
-				$rand = rand(0,count($itemflag)-1);
-				list($in,$ik,$ie,$is,$isk) = explode(',',$itemflag[$rand]);
-			}
+			$picked = !empty($pool) ? $pool[array_rand($pool)] : array('itm'=>'','itmk'=>'','itme'=>0,'itms'=>0,'itmsk'=>'');
+			$in = $picked['itm']; $ik = $picked['itmk']; $ie = $picked['itme']; $is = $picked['itms']; $isk = $picked['itmsk'];
 		}elseif(strpos( $oitmk, 'p0' ) === 0){//新福袋·VOL1
 			// 用$clbpara['opened_pack']记录打开福袋的名称，只要有这个名称，就搞事！
  			if(!empty($clbpara['opened_pack'])){
@@ -1008,59 +991,56 @@ function itemuse($itmn,&$data=NULL) {
 				$db->query("INSERT INTO {$tablepre}shopitem (kind,num,price,area,item,itmk,itme,itms,itmsk) VALUES ('17','1','20','0','$itm','$itmk','$itme','1','$itmsk')");
 				$log.="<span class=\"yellow\">$itm</span>从你的手中飞出，向商店的方向飞去。<br>";
 			} 
-			if(strpos( $itmk, 'p0P' ) === 0){
-				include_once config('randomWP',$gamecfg);
-			}elseif(strpos( $itmk, 'p0K' ) === 0){
-				include_once config('randomWK',$gamecfg);
-			}elseif(strpos( $itmk, 'p0G' ) === 0){
-				include_once config('randomWG',$gamecfg);
-			}elseif(strpos( $itmk, 'p0C' ) === 0){
-				include_once config('randomWC',$gamecfg);
-			}elseif(strpos( $itmk, 'p0D' ) === 0){
-				include_once config('randomWD',$gamecfg);
-			}elseif(strpos( $itmk, 'p0F' ) === 0){
-				include_once config('randomWF',$gamecfg);
-			}elseif(strpos( $itmk, 'p0O1' ) === 0){
-				include_once config('randomO1',$gamecfg);
-			}elseif(strpos( $itmk, 'p000' ) === 0){
-				include_once config('random00',$gamecfg);
-			}elseif(strpos( $itmk, 'p0AV' ) === 0){ #TODO VTuber大福袋
-				//include_once config('randomAV',$gamecfg);
-				include_once config('randomO1',$gamecfg);
-			}else{ #防呆
-				include_once config('randomO1',$gamecfg);
+			$packMap = array(
+				'p0P' => 'randomWP',
+				'p0K' => 'randomWK',
+				'p0G' => 'randomWG',
+				'p0C' => 'randomWC',
+				'p0D' => 'randomWD',
+				'p0F' => 'randomWF',
+				'p0O1' => 'randomO1',
+				'p000' => 'random00',
+				'p0AV' => 'randomO1',
+			);
+			$packPoolId = 'randomO1';
+			foreach ($packMap as $pPrefix => $pId) {
+				if (strpos($itmk, $pPrefix) === 0) {
+					$packPoolId = $pId;
+					break;
+				}
 			}
-			//include_once GAME_ROOT.'./include/game/dice.func.php';
+			$cfgRepo = function_exists('engine_room')
+				? engine_room()->getConfigRepo()
+				: new \NMForce\PHPDTS\Engine\Config\ConfigRepository((int)$gamecfg);
+			$tiers = $cfgRepo->getTieredLootPool($packPoolId, $gamecfg)['tiers'] ?? array();
 			$dice = diceroll(1000);
 			if($dice <= 550){//一般物品
-				$itemflag = $itmlow;
+				$pool = isset($tiers['itmlow']) ? $tiers['itmlow'] : array();
 			}elseif($dice <= 888){//中级道具
-				$itemflag = $itmmedium;
+				$pool = isset($tiers['itmmedium']) ? $tiers['itmmedium'] : array();
 			}elseif($dice <= 995){//神装
-				$itemflag = $itmhigh;
+				$pool = isset($tiers['itmhigh']) ? $tiers['itmhigh'] : array();
 				$clbpara['achvars']['gacha_sr'] += 1;
 			}else{
-				$itemflag = $antimeta;
+				$pool = isset($tiers['antimeta']) ? $tiers['antimeta'] : array();
 				$clbpara['achvars']['gacha_ssr'] += 1;
 			}
-			if($itemflag){
-				$itemflag = explode("\r\n",$itemflag);
-				$rand = rand(0,count($itemflag)-1);
-				list($in,$ik,$ie,$is,$isk) = explode(',',$itemflag[$rand]);
-				if($clbpara['opened_pack']){
-					$in = '乌黑的脸'; # 给一个惩罚用物品
-					$ik = 'X';
-					$ie = 1;
-					$is = 1;
-					$isk = '';
-				}
-				$clbpara['opened_pack'] = $oitm; //记录打开福袋
+			$picked = !empty($pool) ? $pool[array_rand($pool)] : array('itm'=>'','itmk'=>'','itme'=>0,'itms'=>0,'itmsk'=>'');
+			$in = $picked['itm']; $ik = $picked['itmk']; $ie = $picked['itme']; $is = $picked['itms']; $isk = $picked['itmsk'];
+			if(!empty($clbpara['opened_pack'])){
+				$in = '乌黑的脸'; # 给一个惩罚用物品
+				$ik = 'X';
+				$ie = 1;
+				$is = 1;
+				$isk = '';
 			}
+			$clbpara['opened_pack'] = $oitm; //记录打开福袋
 		}else{//一般礼品盒
-			$file = config('present',$gamecfg);
-			$plist = openfile($file);
-			$rand = rand(0,count($plist)-1);
-			list($in,$ik,$ie,$is,$isk) = explode(',',$plist[$rand]);
+			$cfgRepo = function_exists('engine_room')
+				? engine_room()->getConfigRepo()
+				: new \NMForce\PHPDTS\Engine\Config\ConfigRepository((int)$gamecfg);
+			$picked = $cfgRepo->drawRandomItem('present', null, $gamecfg) ?? array('itm'=>'','itmk'=>'','itme'=>0,'itms'=>0,'itmsk'=>'');
+			$in = $picked['itm']; $ik = $picked['itmk']; $ie = $picked['itme']; $is = $picked['itms']; $isk = $picked['itmsk'];
 		}		
 		//global $itm0,$itmk0,$itme0,$itms0,$itmsk0,$mode;
 		if($itms <= 0) destory_single_item($data,$itmn,1);
@@ -1074,10 +1054,11 @@ function itemuse($itmn,&$data=NULL) {
 		$itms--; $oitm = $itm;
 		if($itms <= 0) destory_single_item($data,$itmn,1);
 
-		$file1 = config('box',$gamecfg);
-		$plist1 = openfile($file1);
-		$rand1 = rand(0,count($plist1)-1);
-		list($in,$ik,$ie,$is,$isk) = explode(',',$plist1[$rand1]);
+		$cfgRepo = function_exists('engine_room')
+			? engine_room()->getConfigRepo()
+			: new \NMForce\PHPDTS\Engine\Config\ConfigRepository((int)$gamecfg);
+		$picked = $cfgRepo->drawRandomItem('box', null, $gamecfg) ?? array('itm'=>'','itmk'=>'','itme'=>0,'itms'=>0,'itmsk'=>'');
+		$in = $picked['itm']; $ik = $picked['itmk']; $ie = $picked['itme']; $is = $picked['itms']; $isk = $picked['itmsk'];
 		//global $itm0,$itmk0,$itme0,$itms0,$itmsk0,$mode;
 		$itm0 = $in;$itmk0=$ik;$itme0=$ie;$itms0=$is;$itmsk0=$isk;
 		addnews($now,'present',$name,$oitm,$in,$nick);
@@ -1089,10 +1070,11 @@ function itemuse($itmn,&$data=NULL) {
 		$itms--; $oitm = $itm;
 		if($itms <= 0) destory_single_item($data,$itmn,1);
 
-		$file1 = config('fy',$gamecfg);
-		$plist1 = openfile($file1);
-		$rand1 = rand(0,count($plist1)-1);
-		list($in,$ik,$ie,$is,$isk) = explode(',',$plist1[$rand1]);
+		$cfgRepo = function_exists('engine_room')
+			? engine_room()->getConfigRepo()
+			: new \NMForce\PHPDTS\Engine\Config\ConfigRepository((int)$gamecfg);
+		$picked = $cfgRepo->drawRandomItem('fy', null, $gamecfg) ?? array('itm'=>'','itmk'=>'','itme'=>0,'itms'=>0,'itmsk'=>'');
+		$in = $picked['itm']; $ik = $picked['itmk']; $ie = $picked['itme']; $is = $picked['itms']; $isk = $picked['itmsk'];
 		//global $itm0,$itmk0,$itme0,$itms0,$itmsk0,$mode;
 		$itm0 = $in;$itmk0=$ik;$itme0=$ie;$itms0=$is;$itmsk0=$isk;
 		addnews($now,'present',$name,$oitm,$in,$nick);
@@ -1478,30 +1460,31 @@ function itemuse($itmn,&$data=NULL) {
 
 			$itms--; $oitm = $itm; $oitmk = $itmk;
 
-			include_once config('randomFS',$gamecfg);
-
+			$cfgRepo = function_exists('engine_room')
+				? engine_room()->getConfigRepo()
+				: new \NMForce\PHPDTS\Engine\Config\ConfigRepository((int)$gamecfg);
+			$tiers = $cfgRepo->getTieredLootPool('randomFS', $gamecfg)['tiers'] ?? array();
 			$dice = diceroll(1000);
+			$selectedTier = 'lesserdata';
 			if($dice <= 420){
-				$itemflag = $lesserdata;
+				$selectedTier = 'lesserdata';
 			}elseif($dice <= 740){
-				$itemflag = $item;
+				$selectedTier = 'item';
 			}elseif($dice <= 927){
-				$itemflag = $constructs;
+				$selectedTier = 'constructs';
 			}elseif($dice <= 998){
-				$itemflag = $material;
+				$selectedTier = 'material';
 			}else{
-				$itemflag = $sundata;
+				$selectedTier = 'sundata';
 				$clbpara['achvars']['gacha_ssr'] += 1;
 			}
-			if($itemflag){
-				$itemflag = explode("\r\n",$itemflag);
-				$rand = rand(0,count($itemflag)-1);
-				list($in,$ik,$ie,$is,$isk) = explode(',',$itemflag[$rand]);
-			}
+			$pool = isset($tiers[$selectedTier]) ? $tiers[$selectedTier] : array();
+			$picked = !empty($pool) ? $pool[array_rand($pool)] : array('itm'=>'','itmk'=>'','itme'=>0,'itms'=>0,'itmsk'=>'');
+			$in = $picked['itm']; $ik = $picked['itmk']; $ie = $picked['itme']; $is = $picked['itms']; $isk = $picked['itmsk'];
 
 			if($itms <= 0) destory_single_item($data,$itmn,1);
 			$itm0 = $in;$itmk0=$ik;$itme0=$ie;$itms0=$is;$itmsk0=$isk;
-			if($itemflag = $sundata) addnews($now,'present',$name,$oitm,$in,$nick);
+			if($selectedTier === 'sundata') addnews($now,'present',$name,$oitm,$in,$nick);
 	
 			include_once GAME_ROOT.'./include/game/itemmain.func.php';
 			itemget($data);
@@ -1513,26 +1496,27 @@ function itemuse($itmn,&$data=NULL) {
 
 			$itms--; $oitm = $itm; $oitmk = $itmk;
 
-			include_once config('randomFSW',$gamecfg);
-
+			$cfgRepo = function_exists('engine_room')
+				? engine_room()->getConfigRepo()
+				: new \NMForce\PHPDTS\Engine\Config\ConfigRepository((int)$gamecfg);
+			$tiers = $cfgRepo->getTieredLootPool('randomFSW', $gamecfg)['tiers'] ?? array();
 			$dice = diceroll(1000);
+			$selectedTier = 'selfjoke';
 			if($dice <= 660){
-				$itemflag = $selfjoke;
+				$selectedTier = 'selfjoke';
 			}elseif($dice <= 996){
-				$itemflag = $jokeonothers;
+				$selectedTier = 'jokeonothers';
 			}else{
-				$itemflag = $superjoke;
+				$selectedTier = 'superjoke';
 				$clbpara['achvars']['gacha_ssr'] += 1;
 			}
-			if($itemflag){
-				$itemflag = explode("\r\n",$itemflag);
-				$rand = rand(0,count($itemflag)-1);
-				list($in,$ik,$ie,$is,$isk) = explode(',',$itemflag[$rand]);
-			}
+			$pool = isset($tiers[$selectedTier]) ? $tiers[$selectedTier] : array();
+			$picked = !empty($pool) ? $pool[array_rand($pool)] : array('itm'=>'','itmk'=>'','itme'=>0,'itms'=>0,'itmsk'=>'');
+			$in = $picked['itm']; $ik = $picked['itmk']; $ie = $picked['itme']; $is = $picked['itms']; $isk = $picked['itmsk'];
 
 			if($itms <= 0) destory_single_item($data,$itmn,1);
 			$itm0 = $in;$itmk0=$ik;$itme0=$ie;$itms0=$is;$itmsk0=$isk;
-			if($itemflag = $sundata) addnews($now,'present',$name,$oitm,$in,$nick);
+			if($selectedTier === 'superjoke') addnews($now,'present',$name,$oitm,$in,$nick);
 	
 			include_once GAME_ROOT.'./include/game/itemmain.func.php';
 			itemget($data);

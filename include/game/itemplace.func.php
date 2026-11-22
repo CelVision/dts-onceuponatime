@@ -342,17 +342,16 @@ function get_item_place($which)
 			}
 		}
 	}
-	$file = config('shopitem',$gamecfg);
-	$shoplist = openfile($file);
-	foreach($shoplist as $lst)
-		if(!empty($lst) && strpos($lst,',')!==false)
+	$cfgRepo = function_exists('engine_room')
+		? engine_room()->getConfigRepo()
+		: new \NMForce\PHPDTS\Engine\Config\ConfigRepository((int)$gamecfg);
+	foreach($cfgRepo->getShopCatalog($gamecfg) as $entry)
+	{
+		if ($entry['itm']==$which)
 		{
-			list($kind,$num,$price,$area,$item)=explode(',',$lst);
-			if ($item==$which)
-			{
-				$result.="{$area}禁起在商店中出售({$price}元) \r";
-			}
+			$result.="{$entry['area']}禁起在商店中出售({$entry['price']}元) \r";
 		}
+	}
 	//include config('mixitem',$gamecfg);
 	$mixinfo = get_mixinfo();
 	foreach($mixinfo as $lst)
@@ -363,54 +362,38 @@ function get_item_place($which)
 			break;
 		}
 	}
-	$file=config('synitem',$gamecfg);
-	$synlist = openfile($file);
-	foreach($synlist as $lst)
-		if(!empty($lst) && strpos($lst,',')!==false)
+	foreach($cfgRepo->getSynchroRecipes($gamecfg) as $rec)
+	{
+		if ($rec['result']['itm']==$which)
 		{
-			list($item,$kind)=explode(',',$lst);
-			if ($item==$which)
-			{
-				$result.="通过同调合成获取 \r";
-				break;
-			}
+			$result.="通过同调合成获取 \r";
+			break;
 		}
-	$file=config('overlay',$gamecfg);
-	$ovllist = openfile($file);
-	foreach($ovllist as $lst)
-		if(!empty($lst) && strpos($lst,',')!==false)
+	}
+	foreach($cfgRepo->getOverlayRecipes($gamecfg) as $rec)
+	{
+		if ($rec['result']['itm']==$which)
 		{
-			list($item,$kind)=explode(',',$lst);
-			if ($item==$which)
-			{
-				$result.="通过超量合成获取 \r";
-				break;
-			}
+			$result.="通过超量合成获取 \r";
+			break;
 		}
-	$file=config('present',$gamecfg);
-	$prslist = openfile($file);
-	foreach($prslist as $lst)
-		if(!empty($lst) && strpos($lst,',')!==false)
+	}
+	foreach($cfgRepo->getLootPool('present',$gamecfg) as $entry)
+	{
+		if ($entry['itm']==$which)
 		{
-			list($item,$kind)=explode(',',$lst);
-			if ($item==$which)
-			{
-				$result.="打开礼品盒时有概率获得 \r";
-				break;
-			}
+			$result.="打开礼品盒时有概率获得 \r";
+			break;
 		}
-	$file=config('box',$gamecfg);
-	$boxlist = openfile($file);
-	foreach($boxlist as $lst)
-		if(!empty($lst) && strpos($lst,',')!==false)
+	}
+	foreach($cfgRepo->getLootPool('box',$gamecfg) as $entry)
+	{
+		if ($entry['itm']==$which)
 		{
-			list($item,$kind)=explode(',',$lst);
-			if ($item==$which)
-			{
-				$result.="打开游戏王卡包时有概率获得 \r";
-				break;
-			}
+			$result.="打开游戏王卡包时有概率获得 \r";
+			break;
 		}
+	}
 	//打开福袋有几率获得
 	/*foreach(Array('00','O1','WC','WD','WF','WG','WK','WP','') as $rnm)
 	{

@@ -1702,14 +1702,18 @@ function c37_apply_panel_skill($sk, &$data)
 		if ($ekey == 'c11_ebuy_remote' || $cat == 'AIRDROP_SUPPLY') {
 			global $gamecfg, $itm0, $itmk0, $itme0, $itms0, $itmsk0;
 			$cfg = !empty($gamecfg) ? $gamecfg : 1;
-			if (function_exists('config')) {
-				include_once config('randomitem', $cfg);
-			} else {
-				include_once GAME_ROOT . './gamedata/cache/randomitem_1.php';
+			$cfgRepo = function_exists('engine_room')
+				? engine_room()->getConfigRepo()
+				: new \NMForce\PHPDTS\Engine\Config\ConfigRepository((int)$cfg);
+			$picked = $cfgRepo->drawRandomItem('randomitem', 'itmmedium', $cfg);
+			if (!$picked) {
+				$picked = array('itm' => '面包', 'itmk' => 'HH', 'itme' => 50, 'itms' => 1, 'itmsk' => '');
 			}
-			$pool = explode("\r\n", $itmmedium);
-			$r = rand(0, count($pool) - 1);
-			list($in, $ik, $ie, $is, $isk) = explode(',', $pool[$r]);
+			$in = $picked['itm'];
+			$ik = $picked['itmk'];
+			$ie = $picked['itme'];
+			$is = $picked['itms'];
+			$isk = $picked['itmsk'];
 			$log .= "<span class=\"lime\">【GZITZHEZ】黑客网络调度截获空投！获得稀有补给物资「{$in}」！</span><br>";
 			$data['itm0'] = $itm0 = $in;
 			$data['itmk0'] = $itmk0 = $ik;
@@ -1806,14 +1810,18 @@ function c37_apply_panel_skill($sk, &$data)
 		if ($ekey == 'c6_godsend_item' || $cat == 'ITEM_GENERATE') {
 			global $gamecfg, $itm0, $itmk0, $itme0, $itms0, $itmsk0;
 			$cfg = !empty($gamecfg) ? $gamecfg : 1;
-			if (function_exists('config')) {
-				include_once config('randomequip', $cfg);
-			} else {
-				include_once GAME_ROOT . './gamedata/cache/randomequip_1.php';
+			$cfgRepo = function_exists('engine_room')
+				? engine_room()->getConfigRepo()
+				: new \NMForce\PHPDTS\Engine\Config\ConfigRepository((int)$cfg);
+			$picked = $cfgRepo->drawRandomItem('randomequip', 'itemhigh', $cfg);
+			if (!$picked) {
+				$picked = array('itm' => '面包', 'itmk' => 'HH', 'itme' => 50, 'itms' => 1, 'itmsk' => '');
 			}
-			$pool = explode("\r\n", $itemhigh);
-			$r = rand(0, count($pool) - 1);
-			list($in, $ik, $ie, $is, $isk) = explode(',', $pool[$r]);
+			$in = $picked['itm'];
+			$ik = $picked['itmk'];
+			$ie = $picked['itme'];
+			$is = $picked['itms'];
+			$isk = $picked['itmsk'];
 			$log .= "<span class=\"lime\">【GZITZHEZ】天命具现降临！凭空获得了物资「{$in}」！</span><br>";
 			$data['itm0'] = $itm0 = $in;
 			$data['itmk0'] = $itmk0 = $ik;

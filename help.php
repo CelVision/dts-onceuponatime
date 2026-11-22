@@ -6,13 +6,9 @@ require './include/common.inc.php';
 require './include/game.func.php';
 include_once GAME_ROOT.'./include/game/itemplace.func.php';
 
+$cfgRepo = engine_room()->getConfigRepo();
 $mixfile = config('mixitem',$gamecfg);
-$shopfile = config('shopitem',$gamecfg);
 $mapitemfile = config('gameresource',$gamecfg);
-$synfile = config('synitem',$gamecfg);
-$ovlfile = config('overlay',$gamecfg);
-$presentfile = config('present',$gamecfg);
-$boxfile = config('box',$gamecfg);
 $vnmixfile = config('vnmixitem',$gamecfg);
 include $mixfile;
 include $vnmixfile;
@@ -58,7 +54,8 @@ $ty11e[1]=Array(89,'esub'); #电掣NPC第二形态情报
 $ty12[1]=24;
 $ty25a[1] = Array(25,'asub'); #佣兵NPC
 
-if(filemtime($vnmixfile) > filemtime($writefile) ||filemtime($mixfile) > filemtime($writefile) || filemtime($shopfile) > filemtime($writefile) || filemtime($mapitemfile) > filemtime($writefile) || filemtime($synfile) > filemtime($writefile) || filemtime($ovlfile) > filemtime($writefile) || filemtime($presentfile) > filemtime($writefile) || filemtime($boxfile) > filemtime($writefile)){
+$writeMtime = file_exists($writefile) ? (int)filemtime($writefile) : 0;
+if(filemtime($vnmixfile) > $writeMtime || filemtime($mixfile) > $writeMtime || $cfgRepo->getDataSourceMtime('shopitem',$gamecfg) > $writeMtime || filemtime($mapitemfile) > $writeMtime || $cfgRepo->getDataSourceMtime('synitem',$gamecfg) > $writeMtime || $cfgRepo->getDataSourceMtime('overlay',$gamecfg) > $writeMtime || $cfgRepo->getDataSourceMtime('present',$gamecfg) > $writeMtime || $cfgRepo->getDataSourceMtime('box',$gamecfg) > $writeMtime){
 	$mixitem = array();
 	foreach($mixinfo as $mix){
 		if($mix['class'] !== 'hidden')

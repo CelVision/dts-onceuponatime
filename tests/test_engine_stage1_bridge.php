@@ -301,8 +301,10 @@ check('角色仓库:ActorRepository::fetchByPid 返回 ActorState', $actorFetche
 
 if (file_exists(GAME_ROOT . './gamedata/bak/db_player_structure.config.php')) {
     $stubDb->updates = [];
+    $actor->setHp(457);
     player_save($actor);
-    check('角色仓库:player_save 支持传入 ActorState 实例写库', count($stubDb->updates) === 1 && $stubDb->updates[0]['table'] === 'bra_s7_players' && $stubDb->updates[0]['data']['hp'] === 456);
+    check('角色仓库:player_save 支持传入 ActorState 实例写库', count($stubDb->updates) === 1 && $stubDb->updates[0]['table'] === 'bra_s7_players' && $stubDb->updates[0]['data']['hp'] === 457);
+    $actor->setHp(456);
 }
 
 $stubDb->playerRow = null;

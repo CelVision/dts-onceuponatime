@@ -5,12 +5,23 @@ declare(strict_types=1);
 namespace NMForce\PHPDTS\Engine\Config;
 
 /**
- * Resolves and isolates static game cache files per (gamecfg, roomResourceId).
+ * Resolves, caches, and normalizes game configuration and loot/shop/recipe datasets per `(gamecfg, roomResourceId)`.
  *
- * Preserves legacy `config()` fallback rules:
+ * Legacy resolution rules preserved:
  * 1. When `$file === 'gameresource'` and `$roomResourceId > 0` and not forced,
  *    prefer `gamedata/cache/gameresource_room_{roomResourceId}.php`.
  * 2. Otherwise check `gamedata/cache/{file}_{cfg}.php` and fall back to `{file}_1.php`.
+ *
+ * M4.6 Normalized Data Schema Index:
+ * - ItemTuple: `{itm: string, itmk: string, itme: int|string, itms: int|string, itmsk: string}`
+ *   - `itm`: Item display name; `itmk`: Type code (`WP`/`WK`/`WC`/`WG`/`WD`/`WF` weapons, `DB`/`DH`/`DA`/`DF`/`A` armor/acc,
+ *     `HB`/`HS`/`HH`/`PB`/`PH` consumables, `p0*`/`p1*`/`ps`/`ygo`/`fy`/`🎆B`/`🎆C` gacha containers, `Y`/`Z`/`X` special/materials)
+ *   - `itme`: Effect / power / defense / attribute value; `itms`: Stack / durability (`'∞'` supported for infinite items)
+ *   - `itmsk`: Compact single/multi-char property flag string (e.g. `r`, `d`, `c`, `Z`, `j`)
+ * - ShopEntry: `{kind: int, num: int, price: int, area: int, itm: string, itmk: string, itme: int|string, itms: int|string, itmsk: string}`
+ * - SynchroRecipe: `{result: ItemTuple, star: int, req_tuner: string, req_materials: string[], raw_row: array}`
+ * - OverlayRecipe: `{result: ItemTuple, star: int, material_count: int, raw_row: array}`
+ * - WeaponChange: `{from: string, to: string, itmk: string, itme: int|string, itms: int|string, itmsk: string}`
  */
 class ConfigRepository
 {
@@ -20,6 +31,37 @@ class ConfigRepository
 
     /** @var array<string, array<string, mixed>> */
     private array $loadedVarsCache = [];
+
+    /** @var array<string, mixed> Process-wide parsed dataset cache keyed by resolved source path + reader */
+    private static array $parsedDataCache = [];
+
+    /** @var array<string, int> Mtime tracking for auto-invalidation when config files change */
+    private static array $parsedDataMtime = [];
+
+    /** @var array<string, string> Mapping of legacy dataset names -> unified M4.6 JSON domains */
+    private const LEGACY_TO_JSON_DOMAIN = [
+        'box' => 'loot_pools',
+        'present' => 'loot_pools',
+        'fy' => 'loot_pools',
+        'stitem' => 'loot_pools',
+        'stwep' => 'loot_pools',
+        'randomitem' => 'loot_pools',
+        'randomequip' => 'loot_pools',
+        'randomFS' => 'loot_pools',
+        'randomFSW' => 'loot_pools',
+        'random00' => 'loot_pools',
+        'randomO1' => 'loot_pools',
+        'randomWP' => 'loot_pools',
+        'randomWK' => 'loot_pools',
+        'randomWG' => 'loot_pools',
+        'randomWC' => 'loot_pools',
+        'randomWD' => 'loot_pools',
+        'randomWF' => 'loot_pools',
+        'shopitem' => 'shop_catalog',
+        'synitem' => 'special_craft',
+        'overlay' => 'special_craft',
+        'wepchange' => 'special_craft',
+    ];
 
     public function __construct(int $gamecfg = 1, int $roomResourceId = 0, string $gameRoot = '')
     {
@@ -79,6 +121,409 @@ class ConfigRepository
     }
 
     /**
+     * Resolve the normalized data file path for a domain/legacy section name.
+     * Prefers `gamedata/config/{domain}_{cfg}.json` (or `_1.json`) when present,
+     * falling back to legacy `gamedata/cache/{legacyFile}_{cfg}.php`.
+     *
+     * @param string          $file Legacy name ('box', 'shopitem', 'randomWP') or JSON domain ('loot_pools', 'shop_catalog', 'special_craft')
+     * @param int|string|null $cfg
+     */
+    public function resolveDataFile(string $file, $cfg = null): string
+    {
+        $domain = self::LEGACY_TO_JSON_DOMAIN[$file] ?? $file;
+        if (in_array($domain, ['loot_pools', 'shop_catalog', 'special_craft'], true)) {
+            $cfgKey = ($cfg === null || $cfg === '') ? $this->gamecfg : $cfg;
+            $jsonTarget = $this->gameRoot . "./gamedata/config/{$domain}_{$cfgKey}.json";
+            if (file_exists($jsonTarget)) {
+                return $jsonTarget;
+            }
+            $jsonFallback = $this->gameRoot . "./gamedata/config/{$domain}_1.json";
+            if (file_exists($jsonFallback)) {
+                return $jsonFallback;
+            }
+        }
+        return $this->resolvePath($file, $cfg);
+    }
+
+    /**
+     * Return file modification timestamp for either the M4.6 JSON dataset or legacy cache file.
+     *
+     * @param int|string|null $cfg
+     */
+    public function getDataSourceMtime(string $file, $cfg = null): int
+    {
+        $path = $this->resolveDataFile($file, $cfg);
+        return ($path !== '' && file_exists($path)) ? (int)@filemtime($path) : 0;
+    }
+
+    /**
+     * Load a flat loot pool (`box`, `present`, `fy`, `stitem`, `stwep`) as normalized ItemTuples.
+     *
+     * @param string          $poolId
+     * @param int|string|null $cfg
+     * @return array<int, array{itm: string, itmk: string, itme: int|string, itms: int|string, itmsk: string}>
+     */
+    public function getLootPool(string $poolId, $cfg = null): array
+    {
+        $json = $this->loadJsonDomain('loot_pools', $cfg);
+        if (is_array($json) && isset($json['flat_pools'][$poolId]) && is_array($json['flat_pools'][$poolId])) {
+            return $this->normalizeItemList($json['flat_pools'][$poolId]);
+        }
+
+        $path = $this->resolvePath($poolId, $cfg);
+        $cacheKey = 'loot_flat:' . $poolId . ':' . $path;
+        return $this->rememberParsed($cacheKey, $path, function () use ($path): array {
+            $rows = $this->readLegacyCsvLines($path);
+            $items = [];
+            foreach ($rows as $row) {
+                $cols = array_pad(explode(',', $row), 5, '');
+                $tuple = $this->normalizeItemTuple($cols);
+                if ($tuple['itm'] !== '' || $tuple['itmk'] !== '') {
+                    $items[] = $tuple;
+                }
+            }
+            return $items;
+        });
+    }
+
+    /**
+     * Load a multi-tier gacha/loot pool (`randomitem`, `randomequip`, `randomFS`, `randomFSW`, `random00`, `randomO1`, `randomWP`..`randomWF`).
+     * Uses isolated variable evaluation + process caching so repeated calls inside long-lived workers never lose local variables.
+     *
+     * @param string          $poolId
+     * @param int|string|null $cfg
+     * @return array{tiers: array<string, array<int, array{itm: string, itmk: string, itme: int|string, itms: int|string, itmsk: string}>>}
+     */
+    public function getTieredLootPool(string $poolId, $cfg = null): array
+    {
+        $json = $this->loadJsonDomain('loot_pools', $cfg);
+        if (is_array($json) && isset($json['tiered_pools'][$poolId]) && is_array($json['tiered_pools'][$poolId])) {
+            $entry = $json['tiered_pools'][$poolId];
+            $tiersRaw = isset($entry['tiers']) && is_array($entry['tiers']) ? $entry['tiers'] : $entry;
+            $tiers = [];
+            foreach ($tiersRaw as $tierName => $rows) {
+                if (!is_array($rows)) {
+                    continue;
+                }
+                $tiers[(string)$tierName] = $this->normalizeItemList($rows);
+            }
+            return ['tiers' => $tiers];
+        }
+
+        $path = $this->resolvePath($poolId, $cfg);
+        $cacheKey = 'loot_tiered:' . $poolId . ':' . $path;
+        return $this->rememberParsed($cacheKey, $path, function () use ($poolId, $cfg): array {
+            $vars = $this->loadVariables($poolId, $cfg);
+            $tiers = [];
+            foreach ($vars as $varName => $rawBlob) {
+                if (!is_string($rawBlob)) {
+                    continue;
+                }
+                $items = [];
+                $lines = preg_split('/\R/', $rawBlob);
+                if (is_array($lines)) {
+                    foreach ($lines as $ln) {
+                        $trimmed = trim($ln);
+                        if ($trimmed === '') {
+                            continue;
+                        }
+                        $cols = array_pad(explode(',', rtrim($trimmed)), 5, '');
+                        $items[] = $this->normalizeItemTuple($cols);
+                    }
+                }
+                $tiers[(string)$varName] = $items;
+            }
+            return ['tiers' => $tiers];
+        });
+    }
+
+    /**
+     * Draw one uniformly random item tuple from a flat pool or named tier of a tiered pool.
+     *
+     * @param string          $poolId
+     * @param string|null     $tier
+     * @param int|string|null $cfg
+     * @return array{itm: string, itmk: string, itme: int|string, itms: int|string, itmsk: string}|null
+     */
+    public function drawRandomItem(string $poolId, ?string $tier = null, $cfg = null): ?array
+    {
+        if ($tier === null) {
+            $items = $this->getLootPool($poolId, $cfg);
+        } else {
+            $tiered = $this->getTieredLootPool($poolId, $cfg);
+            $items = $tiered['tiers'][$tier] ?? [];
+        }
+        if (empty($items)) {
+            return null;
+        }
+        return $items[array_rand($items)];
+    }
+
+    /**
+     * Load shop catalog entries (`shopitem`).
+     *
+     * @param int|string|null $cfg
+     * @return array<int, array{kind: int, num: int, price: int, area: int, itm: string, itmk: string, itme: int|string, itms: int|string, itmsk: string}>
+     */
+    public function getShopCatalog($cfg = null): array
+    {
+        $json = $this->loadJsonDomain('shop_catalog', $cfg);
+        if (is_array($json) && isset($json['items']) && is_array($json['items'])) {
+            $out = [];
+            foreach ($json['items'] as $entry) {
+                if (!is_array($entry)) {
+                    continue;
+                }
+                $tuple = $this->normalizeItemTuple([
+                    $entry['itm'] ?? ($entry['item'] ?? ''),
+                    $entry['itmk'] ?? '',
+                    $entry['itme'] ?? 0,
+                    $entry['itms'] ?? 0,
+                    $entry['itmsk'] ?? '',
+                ]);
+                $out[] = [
+                    'kind' => (int)($entry['kind'] ?? 0),
+                    'num' => (int)($entry['num'] ?? 0),
+                    'price' => (int)($entry['price'] ?? 0),
+                    'area' => (int)($entry['area'] ?? 0),
+                    'itm' => $tuple['itm'],
+                    'itmk' => $tuple['itmk'],
+                    'itme' => $tuple['itme'],
+                    'itms' => $tuple['itms'],
+                    'itmsk' => $tuple['itmsk'],
+                ];
+            }
+            return $out;
+        }
+
+        $path = $this->resolvePath('shopitem', $cfg);
+        $cacheKey = 'shop_catalog:' . $path;
+        return $this->rememberParsed($cacheKey, $path, function () use ($path): array {
+            $rows = $this->readLegacyCsvLines($path);
+            $out = [];
+            foreach ($rows as $row) {
+                if (strpos($row, ',') === false) {
+                    continue;
+                }
+                $cols = array_pad(explode(',', $row), 9, '');
+                $tuple = $this->normalizeItemTuple([$cols[4], $cols[5], $cols[6], $cols[7], $cols[8]]);
+                $out[] = [
+                    'kind' => (int)$cols[0],
+                    'num' => (int)$cols[1],
+                    'price' => (int)$cols[2],
+                    'area' => (int)$cols[3],
+                    'itm' => $tuple['itm'],
+                    'itmk' => $tuple['itmk'],
+                    'itme' => $tuple['itme'],
+                    'itms' => $tuple['itms'],
+                    'itmsk' => $tuple['itmsk'],
+                ];
+            }
+            return $out;
+        });
+    }
+
+    /**
+     * Load synchro craft recipes (`synitem`).
+     *
+     * @param int|string|null $cfg
+     * @return array<int, array{result: array{itm: string, itmk: string, itme: int|string, itms: int|string, itmsk: string}, star: int, req_tuner: string, req_materials: array<int, string>, raw_row: array<int, string>}>
+     */
+    public function getSynchroRecipes($cfg = null): array
+    {
+        $json = $this->loadJsonDomain('special_craft', $cfg);
+        if (is_array($json) && isset($json['synitem']) && is_array($json['synitem'])) {
+            $out = [];
+            foreach ($json['synitem'] as $entry) {
+                if (!is_array($entry)) {
+                    continue;
+                }
+                $resRaw = isset($entry['result']) && is_array($entry['result']) ? $entry['result'] : [];
+                $tuple = $this->normalizeItemTuple([
+                    $resRaw['itm'] ?? '',
+                    $resRaw['itmk'] ?? '',
+                    $resRaw['itme'] ?? 0,
+                    $resRaw['itms'] ?? 0,
+                    $resRaw['itmsk'] ?? '',
+                ]);
+                $star = (int)($entry['star'] ?? 0);
+                $reqTuner = (string)($entry['req_tuner'] ?? '-1');
+                $reqMaterials = isset($entry['req_materials']) && is_array($entry['req_materials'])
+                    ? array_values(array_map('strval', $entry['req_materials']))
+                    : [];
+                $rawRow = [
+                    $tuple['itm'],
+                    $tuple['itmk'],
+                    (string)$tuple['itme'],
+                    (string)$tuple['itms'],
+                    $tuple['itmsk'],
+                    (string)$star,
+                    $reqTuner,
+                ];
+                foreach ($reqMaterials as $mat) {
+                    $rawRow[] = $mat;
+                }
+                if (empty($reqMaterials)) {
+                    $rawRow[] = '';
+                }
+                $out[] = [
+                    'result' => $tuple,
+                    'star' => $star,
+                    'req_tuner' => $reqTuner,
+                    'req_materials' => $reqMaterials,
+                    'raw_row' => $rawRow,
+                ];
+            }
+            return $out;
+        }
+
+        $path = $this->resolvePath('synitem', $cfg);
+        $cacheKey = 'synitem:' . $path;
+        return $this->rememberParsed($cacheKey, $path, function () use ($path): array {
+            $rows = $this->readLegacyCsvLines($path);
+            $out = [];
+            foreach ($rows as $row) {
+                if (strpos($row, ',') === false) {
+                    continue;
+                }
+                $cols = explode(',', $row);
+                $colsPadded = array_pad($cols, 7, '');
+                $tuple = $this->normalizeItemTuple($colsPadded);
+                $reqMaterials = [];
+                $cnt = count($cols);
+                for ($i = 7; $i < $cnt; $i++) {
+                    $m = trim((string)$cols[$i]);
+                    if ($m !== '') {
+                        $reqMaterials[] = $m;
+                    }
+                }
+                $out[] = [
+                    'result' => $tuple,
+                    'star' => (int)$colsPadded[5],
+                    'req_tuner' => (string)$colsPadded[6],
+                    'req_materials' => $reqMaterials,
+                    'raw_row' => $cols,
+                ];
+            }
+            return $out;
+        });
+    }
+
+    /**
+     * Load overlay/XYZ craft recipes (`overlay`).
+     *
+     * @param int|string|null $cfg
+     * @return array<int, array{result: array{itm: string, itmk: string, itme: int|string, itms: int|string, itmsk: string}, star: int, material_count: int, raw_row: array<int, string>}>
+     */
+    public function getOverlayRecipes($cfg = null): array
+    {
+        $json = $this->loadJsonDomain('special_craft', $cfg);
+        if (is_array($json) && isset($json['overlay']) && is_array($json['overlay'])) {
+            $out = [];
+            foreach ($json['overlay'] as $entry) {
+                if (!is_array($entry)) {
+                    continue;
+                }
+                $resRaw = isset($entry['result']) && is_array($entry['result']) ? $entry['result'] : [];
+                $tuple = $this->normalizeItemTuple([
+                    $resRaw['itm'] ?? '',
+                    $resRaw['itmk'] ?? '',
+                    $resRaw['itme'] ?? 0,
+                    $resRaw['itms'] ?? 0,
+                    $resRaw['itmsk'] ?? '',
+                ]);
+                $star = (int)($entry['star'] ?? 0);
+                $matCnt = (int)($entry['material_count'] ?? 2);
+                $out[] = [
+                    'result' => $tuple,
+                    'star' => $star,
+                    'material_count' => $matCnt,
+                    'raw_row' => [
+                        $tuple['itm'],
+                        $tuple['itmk'],
+                        (string)$tuple['itme'],
+                        (string)$tuple['itms'],
+                        $tuple['itmsk'],
+                        (string)$star,
+                        (string)$matCnt,
+                    ],
+                ];
+            }
+            return $out;
+        }
+
+        $path = $this->resolvePath('overlay', $cfg);
+        $cacheKey = 'overlay:' . $path;
+        return $this->rememberParsed($cacheKey, $path, function () use ($path): array {
+            $rows = $this->readLegacyCsvLines($path);
+            $out = [];
+            foreach ($rows as $row) {
+                if (strpos($row, ',') === false) {
+                    continue;
+                }
+                $cols = array_pad(explode(',', $row), 7, '');
+                $out[] = [
+                    'result' => $this->normalizeItemTuple($cols),
+                    'star' => (int)$cols[5],
+                    'material_count' => (int)$cols[6],
+                    'raw_row' => $cols,
+                ];
+            }
+            return $out;
+        });
+    }
+
+    /**
+     * Load transformable weapon pairs (`wepchange`).
+     *
+     * @param int|string|null $cfg
+     * @return array<int, array{from: string, to: string, itmk: string, itme: int|string, itms: int|string, itmsk: string}>
+     */
+    public function getWeaponChanges($cfg = null): array
+    {
+        $json = $this->loadJsonDomain('special_craft', $cfg);
+        if (is_array($json) && isset($json['wepchange']) && is_array($json['wepchange'])) {
+            $out = [];
+            foreach ($json['wepchange'] as $entry) {
+                if (!is_array($entry)) {
+                    continue;
+                }
+                $out[] = [
+                    'from' => (string)($entry['from'] ?? ''),
+                    'to' => (string)($entry['to'] ?? ''),
+                    'itmk' => (string)($entry['itmk'] ?? ''),
+                    'itme' => $this->normalizeNumericOrString($entry['itme'] ?? 0),
+                    'itms' => $this->normalizeNumericOrString($entry['itms'] ?? 0, true),
+                    'itmsk' => (string)($entry['itmsk'] ?? ''),
+                ];
+            }
+            return $out;
+        }
+
+        $path = $this->resolvePath('wepchange', $cfg);
+        $cacheKey = 'wepchange:' . $path;
+        return $this->rememberParsed($cacheKey, $path, function () use ($path): array {
+            $rows = $this->readLegacyCsvLines($path);
+            $out = [];
+            foreach ($rows as $row) {
+                if (strpos($row, ',') === false) {
+                    continue;
+                }
+                $cols = array_pad(explode(',', $row), 6, '');
+                $out[] = [
+                    'from' => (string)$cols[0],
+                    'to' => (string)$cols[1],
+                    'itmk' => (string)$cols[2],
+                    'itme' => $this->normalizeNumericOrString($cols[3]),
+                    'itms' => $this->normalizeNumericOrString($cols[4], true),
+                    'itmsk' => (string)$cols[5],
+                ];
+            }
+            return $out;
+        });
+    }
+
+    /**
      * Load all variables defined by a cache config file in an isolated scope and cache per path.
      *
      * @param string          $file
@@ -91,6 +536,9 @@ class ConfigRepository
         $path = $this->resolvePath($file, $cfg, $force);
         if (isset($this->loadedVarsCache[$path])) {
             return $this->loadedVarsCache[$path];
+        }
+        if ($path === '' || !file_exists($path)) {
+            return [];
         }
 
         $loader = static function (string $__configPath): array {
@@ -111,6 +559,8 @@ class ConfigRepository
     {
         if ($roomResourceId === null) {
             $this->loadedVarsCache = [];
+            self::$parsedDataCache = [];
+            self::$parsedDataMtime = [];
             return;
         }
 
@@ -120,5 +570,146 @@ class ConfigRepository
                 unset($this->loadedVarsCache[$path]);
             }
         }
+        foreach (array_keys(self::$parsedDataCache) as $k) {
+            if (strpos($k, $needle) !== false) {
+                unset(self::$parsedDataCache[$k], self::$parsedDataMtime[$k]);
+            }
+        }
+    }
+
+    /**
+     * @param int|string|null $cfg
+     * @return array<string, mixed>|null
+     */
+    private function loadJsonDomain(string $domain, $cfg = null): ?array
+    {
+        $cfgKey = ($cfg === null || $cfg === '') ? $this->gamecfg : $cfg;
+        $target = $this->gameRoot . "./gamedata/config/{$domain}_{$cfgKey}.json";
+        if (!file_exists($target)) {
+            $target = $this->gameRoot . "./gamedata/config/{$domain}_1.json";
+        }
+        if (!file_exists($target)) {
+            return null;
+        }
+
+        $cacheKey = 'json:' . $target;
+        return $this->rememberParsed($cacheKey, $target, static function () use ($target): ?array {
+            $raw = @file_get_contents($target);
+            if (!is_string($raw) || $raw === '') {
+                return null;
+            }
+            $decoded = json_decode($raw, true);
+            return is_array($decoded) ? $decoded : null;
+        });
+    }
+
+    /**
+     * @return mixed
+     */
+    private function rememberParsed(string $cacheKey, string $path, callable $builder)
+    {
+        $mtime = ($path !== '' && file_exists($path)) ? (int)@filemtime($path) : 0;
+        if (array_key_exists($cacheKey, self::$parsedDataCache) && (self::$parsedDataMtime[$cacheKey] ?? -1) === $mtime) {
+            return self::$parsedDataCache[$cacheKey];
+        }
+        $value = $builder();
+        self::$parsedDataCache[$cacheKey] = $value;
+        self::$parsedDataMtime[$cacheKey] = $mtime;
+        return $value;
+    }
+
+    /**
+     * Read legacy CSV cache file lines, skipping empty lines and PHP guard tags (`<?php ... ?>`).
+     *
+     * @return array<int, string>
+     */
+    private function readLegacyCsvLines(string $path): array
+    {
+        if ($path === '' || !file_exists($path)) {
+            return [];
+        }
+        $raw = @file_get_contents($path);
+        if (!is_string($raw) || $raw === '') {
+            return [];
+        }
+        $lines = preg_split('/\R/', $raw);
+        if (!is_array($lines)) {
+            return [];
+        }
+        $out = [];
+        foreach ($lines as $ln) {
+            $trimmed = trim($ln);
+            if ($trimmed === '' || strpos($trimmed, '<?') === 0 || $trimmed === '?>') {
+                continue;
+            }
+            $out[] = rtrim($ln, "\r\n");
+        }
+        return $out;
+    }
+
+    /**
+     * @param array<int, mixed> $rows
+     * @return array<int, array{itm: string, itmk: string, itme: int|string, itms: int|string, itmsk: string}>
+     */
+    private function normalizeItemList(array $rows): array
+    {
+        $out = [];
+        foreach ($rows as $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+            if (isset($row['itm']) || isset($row['itmk'])) {
+                $out[] = $this->normalizeItemTuple([
+                    $row['itm'] ?? '',
+                    $row['itmk'] ?? '',
+                    $row['itme'] ?? 0,
+                    $row['itms'] ?? 0,
+                    $row['itmsk'] ?? '',
+                ]);
+            } else {
+                $out[] = $this->normalizeItemTuple(array_values($row));
+            }
+        }
+        return $out;
+    }
+
+    /**
+     * @param array<int, mixed> $cols
+     * @return array{itm: string, itmk: string, itme: int|string, itms: int|string, itmsk: string}
+     */
+    private function normalizeItemTuple(array $cols): array
+    {
+        $cols = array_pad($cols, 5, '');
+        return [
+            'itm' => (string)$cols[0],
+            'itmk' => (string)$cols[1],
+            'itme' => $this->normalizeNumericOrString($cols[2]),
+            'itms' => $this->normalizeNumericOrString($cols[3], true),
+            'itmsk' => (string)$cols[4],
+        ];
+    }
+
+    /**
+     * Preserve integer values while keeping symbolic strings like `∞` intact.
+     *
+     * @param mixed $val
+     * @return int|string
+     */
+    private function normalizeNumericOrString($val, bool $allowInfinity = false)
+    {
+        if (is_int($val)) {
+            return $val;
+        }
+        $str = trim((string)$val);
+        if ($allowInfinity && ($str === '∞' || $str === 'INF')) {
+            return $str;
+        }
+        if ($str === '') {
+            return 0;
+        }
+        if (preg_match('/^-?\d+$/', $str)) {
+            return (int)$str;
+        }
+        return $str;
     }
 }

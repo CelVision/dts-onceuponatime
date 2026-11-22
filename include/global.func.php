@@ -455,15 +455,29 @@ function update_db_player_structure($type=0)
 		$result = $db->query("DESCRIBE {$gtablepre}tmp_players");
 		while ($sttdata = $db->fetch_array($result))
 		{
+			if (!is_array($sttdata) || !isset($sttdata['Field']) || isset($seenFields[$sttdata['Field']])) {
+				break;
+			}
+			$seenFields[$sttdata['Field']] = true;
 			global ${$sttdata['Field']}; 
 			$db_player_structure[] = $sttdata['Field'];
-			$db_player_structure_types[$sttdata['Field']] = $sttdata['Type'];
+			$db_player_structure_types[$sttdata['Field']] = $sttdata['Type'] ?? 'text';
 			//array_push($db_player_structure,$pdata['Field']);
 		}
-		$dps_cont = str_replace('?>','',str_replace('<?','<?php',$checkstr));
-		$dps_cont .= '$db_player_structure = ' . var_export($db_player_structure,1).";\r\n".'$db_player_structure_types = ' . var_export($db_player_structure_types,1).";\r\n?>";
-		writeover($dps_file, $dps_cont);
-		chmod($dps_file,0777);
+		if(!empty($db_player_structure)){
+			$header = (is_string($checkstr) && strpos($checkstr, '<?') !== false)
+				? str_replace('?>','',str_replace('<?','<?php',$checkstr))
+				: "<?php\r\nif(!defined('IN_GAME')) exit('Access Denied');\r\n";
+			if(strpos($header, '<?php') === false){
+				$header = "<?php\r\n" . $header;
+			}
+			$dps_cont = $header . "\r\n";
+			$dps_cont .= '$db_player_structure = ' . var_export($db_player_structure,1).";\r\n".'$db_player_structure_types = ' . var_export($db_player_structure_types,1).";\r\n?>";
+			writeover($dps_file, $dps_cont);
+			chmod($dps_file,0777);
+		}elseif(file_exists($dps_file)){
+			include $dps_file;
+		}
 		
 	}else{//若不需要更新，则直接读文件就好
 		include $dps_file ;

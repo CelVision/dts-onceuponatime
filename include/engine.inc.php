@@ -106,3 +106,11 @@ function engine_emit(string $type, string $category = 'actor', array $payload = 
     }
     return engine_events()->emitEvent($type, $category, $payload, $actorPid);
 }
+
+/**
+ * Return the structured GameLogger (dual HTML `$GLOBALS['log']` + EventBus channel).
+ */
+function engine_log(): \NMForce\PHPDTS\Engine\Event\GameLogger
+{
+    return engine_kernel()->logger();
+}

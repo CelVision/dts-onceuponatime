@@ -972,21 +972,22 @@ function itemmix($mlist, $itemselect=-1) {
 	}
 	//overlay
 	if ($isoverlay==true){
-		$file1 = config('overlay',$gamecfg);
-		$olist = openfile($file1);
-		$num = count($olist)-1;
+		$cfgRepo = function_exists('engine_room')
+			? engine_room()->getConfigRepo()
+			: new \NMForce\PHPDTS\Engine\Config\ConfigRepository((int)$gamecfg);
+		$overlayList = $cfgRepo->getOverlayRecipes($gamecfg);
 		$nnum = sizeof($mixitem);
 		$sync=-1;
 		$syncn=$synck=$synce=$syncs=$syncsk=Array();
-		for ($i=0;$i<=$num;$i++){
-			$t = explode(',',$olist[$i]);
-			if (($t[5]!=$ostar)||($t[6]!=$nnum)) {continue;}
+		foreach ($overlayList as $rec){
+			if (($rec['star']!=$ostar)||($rec['material_count']!=$nnum)) {continue;}
+			$res = $rec['result'];
 			$sync++;
-			$syncn[$sync]=$t[0];
-			$synck[$sync]=$t[1];
-			$synce[$sync]=$t[2];
-			$syncs[$sync]=$t[3];
-			$syncsk[$sync]=$t[4];
+			$syncn[$sync]=$res['itm'];
+			$synck[$sync]=$res['itmk'];
+			$synce[$sync]=$res['itme'];
+			$syncs[$sync]=$res['itms'];
+			$syncsk[$sync]=$res['itmsk'];
 		}
 		if ($sync==-1){
 			$log.="<span class=\"red\">超量失败！所有素材消失！说明写这段代码的人还是一个有良知，明是非的中国人！</span><br>";
@@ -1039,18 +1040,18 @@ function itemmix($mlist, $itemselect=-1) {
 	if (($issyncro==true)&&($isntsyn==false)){
 		$sync=-1;
 		$syncn=$synck=$synce=$syncs=$syncsk=Array();
-		$file = config('synitem',$gamecfg);
-		$slist = openfile($file);
-		$num = count($slist)-1;
-		for ($i=0;$i<=$num;$i++){
-			$t = explode(',',$slist[$i]);
-			$rnum = count($t)-8;
-			$tn=$t[0];$tk=$t[1];$te=$t[2];$ts=$t[3];$tsk=$t[4];$tstar=$t[5];
+		$cfgRepo = function_exists('engine_room')
+			? engine_room()->getConfigRepo()
+			: new \NMForce\PHPDTS\Engine\Config\ConfigRepository((int)$gamecfg);
+		$synList = $cfgRepo->getSynchroRecipes($gamecfg);
+		foreach ($synList as $rec){
+			$res = $rec['result'];
+			$tn=$res['itm'];$tk=$res['itmk'];$te=$res['itme'];$ts=$res['itms'];$tsk=$res['itmsk'];$tstar=$rec['star'];
 			if ($star!=$tstar) {continue;}
-			if (($t[6]!='-1')&&(strpos($tzname,$t[6])===false)) {continue;}
+			if (($rec['req_tuner']!='-1')&&(strpos($tzname,$rec['req_tuner'])===false)) {continue;}
 			$isok=true;
-			for ($j=1;$j<=$rnum;$j++){
-				if (($t[7+$j-1]!='-1')&&(strpos($reqname,$t[7+$j-1])===false)) {$isok=false;break;}
+			foreach ($rec['req_materials'] as $reqMat){
+				if (($reqMat!='-1')&&(strpos($reqname,$reqMat)===false)) {$isok=false;break;}
 			}
 			if ($isok==false) {continue;}
 			$sync++;

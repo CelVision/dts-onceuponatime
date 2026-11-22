@@ -15,6 +15,9 @@ class ActorState implements \ArrayAccess, \IteratorAggregate, \Countable
     /** @var array<string, mixed> */
     private array $data = [];
 
+    private ?ClbParaBag $clbBag = null;
+    private ?StatusSlotRegistry $statusRegistry = null;
+
     public function __construct(array &$data = [])
     {
         $this->data = &$data;
@@ -26,6 +29,12 @@ class ActorState implements \ArrayAccess, \IteratorAggregate, \Countable
     public function bindDataRef(array &$data): void
     {
         $this->data = &$data;
+        if ($this->clbBag !== null && isset($this->data['clbpara']) && is_array($this->data['clbpara'])) {
+            $this->clbBag->bindRef($this->data['clbpara']);
+        } else {
+            $this->clbBag = null;
+        }
+        $this->statusRegistry = null;
     }
 
     /**
@@ -293,5 +302,48 @@ class ActorState implements \ArrayAccess, \IteratorAggregate, \Countable
             'itmsk' => $this->data['itmsk' . $slot] ?? '',
             'itmpara' => $this->data['itmpara' . $slot] ?? '',
         ];
+    }
+
+    /**
+     * Structured zero-copy facade over `$pdata['clbpara']` organized into 6 semantic domains.
+     */
+    public function clb(): ClbParaBag
+    {
+        if (!isset($this->data['clbpara']) || !is_array($this->data['clbpara'])) {
+            $this->getClbPara();
+        }
+        if ($this->clbBag === null) {
+            $this->clbBag = new ClbParaBag($this->data['clbpara']);
+        } else {
+            $this->clbBag->bindRef($this->data['clbpara']);
+        }
+        return $this->clbBag;
+    }
+
+    /**
+     * Virtual zero-copy view over an equipment slot (`wep`, `wep2`, `arb`, `arh`, `ara`, `arf`, `art`).
+     */
+    public function equipSlot(string $slot): ItemSlotView
+    {
+        return new ItemSlotView($this->data, $slot);
+    }
+
+    /**
+     * Virtual zero-copy view over inventory slot `0`..`6`.
+     */
+    public function bagSlot(int $slot): ItemSlotView
+    {
+        return new ItemSlotView($this->data, $slot);
+    }
+
+    /**
+     * Semantic accessor facade for opaque `statusa`/`clbstatusa`/`nikstatusa`/`nikstatuse`/`flare` columns.
+     */
+    public function statusFlags(): StatusSlotRegistry
+    {
+        if ($this->statusRegistry === null) {
+            $this->statusRegistry = new StatusSlotRegistry($this->data);
+        }
+        return $this->statusRegistry;
     }
 }

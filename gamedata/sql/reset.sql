@@ -13,7 +13,7 @@ CREATE TABLE bra_log (
  `log` text NOT NULL default '',
 
   PRIMARY KEY  (lid)
-) ENGINE=MyISAM;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 --
 -- 表的结构 `bra_chat`
@@ -30,7 +30,7 @@ CREATE TABLE bra_chat (
   msg varchar(255) NOT NULL default '',
 
   PRIMARY KEY  (cid)
-) ENGINE=HEAP;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 --
 -- 表的结构 `bra_mapitem`
@@ -48,7 +48,7 @@ CREATE TABLE bra_mapitem (
   pls tinyint unsigned not null default '0',
   
   PRIMARY KEY  (iid)
-) ENGINE=MyISAM;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 --
 -- 表的结构 `bra_maptrap`
@@ -66,7 +66,7 @@ CREATE TABLE bra_maptrap (
   pls tinyint unsigned not null default '0',
   
   PRIMARY KEY  (tid)
-) ENGINE=MyISAM;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 --
 -- 表的结构 `bra_newsinfo`
@@ -85,7 +85,7 @@ CREATE TABLE bra_newsinfo (
  `e` varchar(255) NOT NULL default '',
 
   PRIMARY KEY  (nid)
-) ENGINE=MyISAM;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 --
 -- 表的结构 `bra_gambling`
@@ -103,7 +103,7 @@ CREATE TABLE bra_gambling (
   odds decimal(8,4) unsigned NOT NULL default '0',
   bnid smallint unsigned NOT NULL default '0',
   PRIMARY KEY  (gid)
-) ENGINE=MyISAM;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 
 --
@@ -123,4 +123,4 @@ CREATE TABLE bra_itemdepot (
   itmpw char(5) NOT NULL DEFAULT '',
   
   PRIMARY KEY  (iid)
-) ENGINE=MyISAM;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

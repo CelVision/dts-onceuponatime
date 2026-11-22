@@ -341,13 +341,13 @@ function weaponswap(){
 		return;
 		}
 	$oldw=$wep;
-	$file = config('wepchange',$gamecfg);
-	$wlist = openfile($file);
-	$wnum = count($wlist)-1;
-	for ($i=0;$i<=$wnum;$i++){
-		list($on,$nn,$nk,$ne,$ns,$nsk) = explode(',',$wlist[$i]);
-		if ($wep==$on){
-			$wep=$nn;$wepk=$nk;$wepe=$ne;$weps=$ns;$wepsk=$nsk;
+	$cfgRepo = function_exists('engine_room')
+		? engine_room()->getConfigRepo()
+		: new \NMForce\PHPDTS\Engine\Config\ConfigRepository((int)$gamecfg);
+	$changes = $cfgRepo->getWeaponChanges($gamecfg);
+	foreach ($changes as $chg){
+		if ($wep==$chg['from']){
+			$wep=$chg['to'];$wepk=$chg['itmk'];$wepe=$chg['itme'];$weps=$chg['itms'];$wepsk=$chg['itmsk'];
 			$log.="<span class=\"yellow\">{$oldw}</span>变换成了<span class=\"yellow\">{$wep}</span>。<br>";
 			return;
 		}

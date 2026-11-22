@@ -17,7 +17,7 @@ CREATE TABLE bra_shopitem (
 
   PRIMARY KEY  (sid),
   INDEX KIND (kind, area)
-) ENGINE=MyISAM;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 
 

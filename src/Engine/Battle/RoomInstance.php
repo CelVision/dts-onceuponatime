@@ -73,6 +73,21 @@ class RoomInstance
     /** @var array<int, bool> */
     private $persistedLids = array();
 
+    /** @var array<string, mixed> */
+    private $persistedGameSnapshot = array();
+
+    /** @var array<int, array<string, mixed>> */
+    private $persistedPlayerSnapshots = array();
+
+    /** @var array<int, array<string, mixed>> */
+    private $persistedMapItemSnapshots = array();
+
+    /** @var array<int, array<string, mixed>> */
+    private $persistedMapTrapSnapshots = array();
+
+    /** @var array<int, array<string, mixed>> */
+    private $persistedLogSnapshots = array();
+
     /** @var array<int, bool> */
     private $dirtyPlayers = array();
 
@@ -248,6 +263,11 @@ class RoomInstance
         $this->persistedIids = $fresh->persistedIids;
         $this->persistedTids = $fresh->persistedTids;
         $this->persistedLids = $fresh->persistedLids;
+        $this->persistedGameSnapshot = $fresh->persistedGameSnapshot;
+        $this->persistedPlayerSnapshots = $fresh->persistedPlayerSnapshots;
+        $this->persistedMapItemSnapshots = $fresh->persistedMapItemSnapshots;
+        $this->persistedMapTrapSnapshots = $fresh->persistedMapTrapSnapshots;
+        $this->persistedLogSnapshots = $fresh->persistedLogSnapshots;
         $this->clearDirtyFlags();
         return true;
     }
@@ -268,9 +288,11 @@ class RoomInstance
             $this->gameCfg = max(1, (int)$this->gameRow['gamecfg']);
         }
         $this->gameRowPersisted = $persisted;
+        $this->persistedGameSnapshot = $persisted ? $this->cloneRowSnapshot($this->gameRow) : array();
 
         $this->players = array();
         $this->persistedPids = array();
+        $this->persistedPlayerSnapshots = array();
         $maxPid = 0;
         foreach ($players as $row) {
             if (!is_array($row)) {
@@ -287,12 +309,14 @@ class RoomInstance
             $this->players[$pid] = $row;
             if ($persisted) {
                 $this->persistedPids[$pid] = true;
+                $this->persistedPlayerSnapshots[$pid] = $this->cloneRowSnapshot($row);
             }
         }
         $this->nextPid = $maxPid + 1;
 
         $this->mapItems = array();
         $this->persistedIids = array();
+        $this->persistedMapItemSnapshots = array();
         $maxIid = 0;
         foreach ($mapItems as $row) {
             if (!is_array($row)) {
@@ -309,12 +333,14 @@ class RoomInstance
             $this->mapItems[$iid] = $row;
             if ($persisted) {
                 $this->persistedIids[$iid] = true;
+                $this->persistedMapItemSnapshots[$iid] = $this->cloneRowSnapshot($row);
             }
         }
         $this->nextIid = $maxIid + 1;
 
         $this->mapTraps = array();
         $this->persistedTids = array();
+        $this->persistedMapTrapSnapshots = array();
         $maxTid = 0;
         foreach ($mapTraps as $row) {
             if (!is_array($row)) {
@@ -331,12 +357,14 @@ class RoomInstance
             $this->mapTraps[$tid] = $row;
             if ($persisted) {
                 $this->persistedTids[$tid] = true;
+                $this->persistedMapTrapSnapshots[$tid] = $this->cloneRowSnapshot($row);
             }
         }
         $this->nextTid = $maxTid + 1;
 
         $this->logs = array();
         $this->persistedLids = array();
+        $this->persistedLogSnapshots = array();
         $maxLid = 0;
         foreach ($logs as $row) {
             if (!is_array($row)) {
@@ -356,6 +384,7 @@ class RoomInstance
             $this->logs[$lid] = $row;
             if ($persisted) {
                 $this->persistedLids[$lid] = true;
+                $this->persistedLogSnapshots[$lid] = $this->cloneRowSnapshot($row);
             }
         }
         $this->nextLid = $maxLid + 1;
@@ -641,7 +670,9 @@ class RoomInstance
             'roomId' => $this->roomId,
             'flushed' => false,
             'gameUpdated' => false,
+            'gameColumnsUpdated' => 0,
             'playersUpserted' => 0,
+            'playerColumnsUpdated' => 0,
             'playersDeleted' => 0,
             'mapItemsUpserted' => 0,
             'mapItemsDeleted' => 0,
@@ -655,36 +686,50 @@ class RoomInstance
             return $summary;
         }
 
-        // 1. Flush game row
+        // 1. Flush game row (column-level diff when previously persisted)
         if ($this->gameDirty && !empty($this->gameRow)) {
-            $row = $this->escapeRowForDb($realDb, $this->gameRow);
-            unset($row['groomid']);
             if ($this->gameRowPersisted) {
-                $realDb->array_update("{$this->globalTablePrefix}game", $row, "groomid = {$this->roomId}");
+                $diffRaw = !empty($this->persistedGameSnapshot)
+                    ? $this->computeRowDiff($this->gameRow, $this->persistedGameSnapshot, 'groomid')
+                    : $this->gameRow;
+                unset($diffRaw['groomid']);
+                if (!empty($diffRaw)) {
+                    $row = $this->escapeRowForDb($realDb, $diffRaw);
+                    $realDb->array_update("{$this->globalTablePrefix}game", $row, "groomid = {$this->roomId}");
+                    $summary['gameUpdated'] = true;
+                    $summary['gameColumnsUpdated'] = count($row);
+                }
             } else {
                 $fullRow = $this->escapeRowForDb($realDb, $this->gameRow);
                 $realDb->array_insert("{$this->globalTablePrefix}game", $fullRow, 1, 'groomid');
                 $this->gameRowPersisted = true;
+                $summary['gameUpdated'] = true;
+                $summary['gameColumnsUpdated'] = count($fullRow);
             }
+            $this->persistedGameSnapshot = $this->cloneRowSnapshot($this->gameRow);
             $this->gameDirty = false;
-            $summary['gameUpdated'] = true;
         }
 
-        // 2. Flush players
+        // 2. Flush players (column-level diff on updates)
+        $playerColsUpdated = 0;
         $summary['playersUpserted'] = $this->flushTableUpserts(
             $realDb,
             "{$this->tablePrefix}players",
             'pid',
             $this->players,
             $this->dirtyPlayers,
-            $this->persistedPids
+            $this->persistedPids,
+            $this->persistedPlayerSnapshots,
+            $playerColsUpdated
         );
+        $summary['playerColumnsUpdated'] = $playerColsUpdated;
         $summary['playersDeleted'] = $this->flushTableDeletes(
             $realDb,
             "{$this->tablePrefix}players",
             'pid',
             $this->deletedPlayers,
-            $this->persistedPids
+            $this->persistedPids,
+            $this->persistedPlayerSnapshots
         );
 
         // 3. Flush mapitems
@@ -694,14 +739,16 @@ class RoomInstance
             'iid',
             $this->mapItems,
             $this->dirtyMapItems,
-            $this->persistedIids
+            $this->persistedIids,
+            $this->persistedMapItemSnapshots
         );
         $summary['mapItemsDeleted'] = $this->flushTableDeletes(
             $realDb,
             "{$this->tablePrefix}mapitem",
             'iid',
             $this->deletedMapItems,
-            $this->persistedIids
+            $this->persistedIids,
+            $this->persistedMapItemSnapshots
         );
 
         // 4. Flush maptraps
@@ -711,14 +758,16 @@ class RoomInstance
             'tid',
             $this->mapTraps,
             $this->dirtyMapTraps,
-            $this->persistedTids
+            $this->persistedTids,
+            $this->persistedMapTrapSnapshots
         );
         $summary['mapTrapsDeleted'] = $this->flushTableDeletes(
             $realDb,
             "{$this->tablePrefix}maptrap",
             'tid',
             $this->deletedMapTraps,
-            $this->persistedTids
+            $this->persistedTids,
+            $this->persistedMapTrapSnapshots
         );
 
         // 5. Flush logs
@@ -728,20 +777,22 @@ class RoomInstance
             'lid',
             $this->logs,
             $this->dirtyLogs,
-            $this->persistedLids
+            $this->persistedLids,
+            $this->persistedLogSnapshots
         );
         $summary['logsDeleted'] = $this->flushTableDeletes(
             $realDb,
             "{$this->tablePrefix}log",
             'lid',
             $this->deletedLogs,
-            $this->persistedLids
+            $this->persistedLids,
+            $this->persistedLogSnapshots
         );
 
         // Prune already-processed logs from RAM once safely persisted
         foreach ($this->logs as $lid => $lrow) {
             if (!empty($lrow['prcsd']) && empty($this->dirtyLogs[$lid])) {
-                unset($this->logs[$lid]);
+                unset($this->logs[$lid], $this->persistedLogSnapshots[$lid]);
             }
         }
 
@@ -868,7 +919,9 @@ class RoomInstance
         string $pkCol,
         array &$rows,
         array &$dirtyMap,
-        array &$persistedMap
+        array &$persistedMap,
+        ?array &$persistedSnapshots = null,
+        int &$columnsUpdated = 0
     ): int {
         if (empty($dirtyMap)) {
             return 0;
@@ -879,19 +932,88 @@ class RoomInstance
                 unset($dirtyMap[$id]);
                 continue;
             }
-            $row = $this->escapeRowForDb($realDb, $rows[$id]);
             if (isset($persistedMap[$id])) {
-                $upd = $row;
-                unset($upd[$pkCol]);
+                $baseRow = ($persistedSnapshots !== null && isset($persistedSnapshots[$id]))
+                    ? $this->computeRowDiff($rows[$id], $persistedSnapshots[$id], $pkCol)
+                    : $rows[$id];
+                unset($baseRow[$pkCol]);
+                if (empty($baseRow)) {
+                    unset($dirtyMap[$id]);
+                    continue;
+                }
+                $upd = $this->escapeRowForDb($realDb, $baseRow);
                 $realDb->array_update($tableName, $upd, "{$pkCol} = " . (int)$id);
+                $columnsUpdated += count($upd);
             } else {
+                $row = $this->escapeRowForDb($realDb, $rows[$id]);
                 $realDb->array_insert($tableName, $row, 1, $pkCol);
                 $persistedMap[$id] = true;
+                $columnsUpdated += count($row);
+            }
+            if ($persistedSnapshots !== null) {
+                $persistedSnapshots[$id] = $this->cloneRowSnapshot($rows[$id]);
             }
             unset($dirtyMap[$id]);
             $count++;
         }
         return $count;
+    }
+
+    /**
+     * Compute column-level dirty diff comparing current row values against last persisted snapshot.
+     *
+     * @return array<string, mixed>
+     */
+    private function computeRowDiff(array $current, array $snapshot, string $pkCol): array
+    {
+        $diff = array();
+        foreach ($current as $col => $val) {
+            if ($col === $pkCol) {
+                continue;
+            }
+            if (!array_key_exists($col, $snapshot)) {
+                $diff[$col] = $val;
+                continue;
+            }
+            if ($this->normalizeValueForDiff($val) !== $this->normalizeValueForDiff($snapshot[$col])) {
+                $diff[$col] = $val;
+            }
+        }
+        return $diff;
+    }
+
+    /**
+     * @param mixed $val
+     */
+    private function normalizeValueForDiff($val): string
+    {
+        if (is_array($val)) {
+            return (string)json_encode($val, JSON_UNESCAPED_UNICODE);
+        }
+        if (is_bool($val)) {
+            return $val ? '1' : '0';
+        }
+        if (is_null($val)) {
+            return '';
+        }
+        return (string)$val;
+    }
+
+    /**
+     * Deep-clone a row by value so external PHP references (`extract($pdata, EXTR_REFS)`)
+     * cannot silently mutate the persisted baseline snapshot.
+     */
+    private function cloneRowSnapshot(array $row): array
+    {
+        $copy = array();
+        foreach ($row as $k => $v) {
+            if (is_array($v)) {
+                $copy[$k] = $this->cloneRowSnapshot($v);
+            } else {
+                $copy[$k] = $v;
+            }
+        }
+        return $copy;
     }
 
     /**
@@ -932,7 +1054,8 @@ class RoomInstance
         string $tableName,
         string $pkCol,
         array &$deletedMap,
-        array &$persistedMap
+        array &$persistedMap,
+        ?array &$persistedSnapshots = null
     ): int {
         if (empty($deletedMap)) {
             return 0;
@@ -942,6 +1065,9 @@ class RoomInstance
             $ids[] = (int)$id;
             unset($deletedMap[$id]);
             unset($persistedMap[$id]);
+            if ($persistedSnapshots !== null) {
+                unset($persistedSnapshots[$id]);
+            }
         }
         if (!empty($ids)) {
             $idList = implode(',', $ids);

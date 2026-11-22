@@ -22,16 +22,13 @@ function print_itm_namelist()
 				}
 			}
 		}
+		$cfgRepo = function_exists('engine_room')
+			? engine_room()->getConfigRepo()
+			: new \NMForce\PHPDTS\Engine\Config\ConfigRepository((int)$gamecfg);
 		//获取所有商店出售道具道具名
-		$file = config('shopitem',$gamecfg);
-		$shoplist = openfile($file);
-		foreach($shoplist as $lst)
+		foreach($cfgRepo->getShopCatalog($gamecfg) as $entry)
 		{
-			if(!empty($lst) && strpos($lst,',')!==false)
-			{
-				list($kind,$num,$price,$area,$item)=explode(',',$lst);
-				if(!in_array($item,$iarr)) $iarr[] = $item;
-			}
+			if(!empty($entry['itm']) && !in_array($entry['itm'],$iarr)) $iarr[] = $entry['itm'];
 		}
 		//获取所有合成列表中的合成结果
 		include_once config('mixitem',$gamecfg);
@@ -40,92 +37,43 @@ function print_itm_namelist()
 			if(!in_array($lst['result'][0],$iarr)) $iarr[] = $lst['result'][0];
 		}	
 		//获取同调结果
-		$file=config('synitem',$gamecfg);
-		$synlist = openfile($file);
-		foreach($synlist as $lst)
-			if(!empty($lst) && strpos($lst,',')!==false)
-			{
-				list($item)=explode(',',$lst);
-				if(!in_array($item,$iarr)) $iarr[] = $item;
-			}
+		foreach($cfgRepo->getSynchroRecipes($gamecfg) as $rec)
+		{
+			$in = $rec['result']['itm'];
+			if($in !== '' && !in_array($in,$iarr)) $iarr[] = $in;
+		}
 		//获取超量结果
-		$file=config('overlay',$gamecfg);
-		$ovllist = openfile($file);
-		foreach($ovllist as $lst)
-			if(!empty($lst) && strpos($lst,',')!==false)
+		foreach($cfgRepo->getOverlayRecipes($gamecfg) as $rec)
+		{
+			$in = $rec['result']['itm'];
+			if($in !== '' && !in_array($in,$iarr)) $iarr[] = $in;
+		}
+		//获取礼品盒/游戏王/浮云/开局道具
+		foreach(array('present','box','fy','stitem','stwep') as $poolId)
+		{
+			foreach($cfgRepo->getLootPool($poolId, $gamecfg) as $entry)
 			{
-				list($item)=explode(',',$lst);
-				if(!in_array($item,$iarr)) $iarr[] = $item;
+				if($entry['itm'] !== '' && !in_array($entry['itm'],$iarr)) $iarr[] = $entry['itm'];
 			}
-		//获取礼品盒
-		$file=config('present',$gamecfg);
-		$prslist = openfile($file);
-		foreach($prslist as $lst)
-			if(!empty($lst) && strpos($lst,',')!==false)
-			{
-				list($item)=explode(',',$lst);
-				if(!in_array($item,$iarr)) $iarr[] = $item;
-			}
-		//获取游戏王卡包
-		$file=config('box',$gamecfg);
-		$boxlist = openfile($file);
-		foreach($boxlist as $lst)
-			if(!empty($lst) && strpos($lst,',')!==false)
-			{
-				list($item)=explode(',',$lst);
-				if(!in_array($item,$iarr)) $iarr[] = $item;
-			}
-		//浮云
-		$file=config('fy',$gamecfg);
-		$list = openfile($file);
-		foreach($list as $lst)
-			if(!empty($lst) && strpos($lst,',')!==false)
-			{
-				list($item)=explode(',',$lst);
-				if(!in_array($item,$iarr)) $iarr[] = $item;
-			}
-		//开局道具
-		$file=config('stitem',$gamecfg);
-		$list = openfile($file);
-		foreach($list as $lst)
-			if(!empty($lst) && strpos($lst,',')!==false)
-			{
-				list($item)=explode(',',$lst);
-				if(!in_array($item,$iarr)) $iarr[] = $item;
-			}
-		$file=config('stwep',$gamecfg);
-		$blist = openfile($file);
-		foreach($list as $lst)
-			if(!empty($lst) && strpos($lst,',')!==false)
-			{
-				list($item)=explode(',',$lst);
-				if(!in_array($item,$iarr)) $iarr[] = $item;
-			}
+		}
 		//多重武器
-		$file=config('wepchange',$gamecfg);
-		$boxlist = openfile($file);
-		foreach($boxlist as $lst)
-			if(!empty($lst) && strpos($lst,',')!==false)
-			{
-				list($item,$item2)=explode(',',$lst);
-				if(!in_array($item,$iarr) && isset($item)) $iarr[] = $item;
-				if(!in_array($item2,$iarr) && isset($item2)) $iarr[] = $item2;
-			}
+		foreach($cfgRepo->getWeaponChanges($gamecfg) as $chg)
+		{
+			if($chg['from'] !== '' && !in_array($chg['from'],$iarr)) $iarr[] = $chg['from'];
+			if($chg['to'] !== '' && !in_array($chg['to'],$iarr)) $iarr[] = $chg['to'];
+		}
 		//福袋 鹅鹅鹅鹅鹅鹅鹅鹅鹅鹅鹅鹅鹅鹅
 		foreach(Array('00','O1','WC','WD','WF','WG','WK','WP','') as $rnm)
 		{
-			if(file_exists(config('random'.$rnm,$gamecfg)))
+			$poolId = 'random'.$rnm;
+			$tiers = $cfgRepo->getTieredLootPool($poolId, $gamecfg)['tiers'] ?? array();
+			foreach(Array('itmlow','itmmedium','itmhigh','antimeta') as $rlvl)
 			{
-				include_once config('random'.$rnm,$gamecfg);
-				foreach(Array('itmlow','itmmedium','itmhigh','antimeta') as $rlvl)
+				if(empty($tiers[$rlvl])) continue;
+				foreach($tiers[$rlvl] as $entry)
 				{
-					$item = explode("\r\n",$$rlvl);
-					foreach($item as $oi)
-					{
-						list($in) = explode(',',$oi);
-						if(!in_array($in,$iarr)) $iarr[] = $in;
-					}
-				}				
+					if($entry['itm'] !== '' && !in_array($entry['itm'],$iarr)) $iarr[] = $entry['itm'];
+				}
 			}
 		}
 		//NPC掉落

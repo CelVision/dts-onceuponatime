@@ -442,23 +442,29 @@ save_gameinfo();
 		$db->queries($sql);
 		//runquery($sql);
 		
-		$file = config('shopitem',$gamecfg);
-		$shoplist = openfile($file);
+		$cfgRepo = function_exists('engine_room')
+			? engine_room()->getConfigRepo()
+			: new \NMForce\PHPDTS\Engine\Config\ConfigRepository((int)$gamecfg);
+		$shopCatalog = $cfgRepo->getShopCatalog($gamecfg);
 		$qry = '';
-		foreach($shoplist as $lst){
-			if(!empty($lst) && strpos($lst,',')!==false){
-				$lst = explode(',',$lst);
-				if(empty($lst[8])) $lst[8] = '';
-				list($kind,$num,$price,$area,$item,$itmk,$itme,$itms,$itmsk)=$lst;
-				if($kind != 0){
-					$qry .= "('$kind','$num','$price','$area','$item','$itmk','$itme','$itms','$itmsk'),";
-				}
-			}			
+		foreach($shopCatalog as $entry){
+			if(!empty($entry['kind'])){
+				$kind = (int)$entry['kind'];
+				$num = (int)$entry['num'];
+				$price = (int)$entry['price'];
+				$area = (int)$entry['area'];
+				$item = $entry['itm'];
+				$itmk = $entry['itmk'];
+				$itme = $entry['itme'];
+				$itms = $entry['itms'];
+				$itmsk = $entry['itmsk'];
+				$qry .= "('$kind','$num','$price','$area','$item','$itmk','$itme','$itms','$itmsk'),";
+			}
 		}
 		if(!empty($qry)){
 			$qry = "INSERT INTO {$tablepre}shopitem (kind,num,price,area,item,itmk,itme,itms,itmsk) VALUES ".substr($qry, 0, -1);
+			$db->query($qry);
 		}
-		$db->query($qry);
 		
 	}
 }

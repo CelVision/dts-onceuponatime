@@ -171,7 +171,7 @@ CREATE TABLE bra_players (
   INDEX TYPE (type, sNo),
   INDEX NAME (name, type)
 	
-) ENGINE=MyISAM;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 
 

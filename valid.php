@@ -122,24 +122,30 @@ if($mode == 'enter') {
 	$itm[1] = '面包'; $itmk[1] = 'HH'; $itme[1] = 120; $itms[1] = 15;
 	$itm[2] = '矿泉水'; $itmk[2] = 'HS'; $itme[2] = 140; $itms[2] = 15;
 	//$itm[6] = '银白盒子'; $itmk[6] = 'p'; $itme[6] = 1; $itms[6] = 1; $itmsk[6] = 'ps';
-	include_once GAME_ROOT.'gamedata/cache/randomequip_1.php';
-	do { 
-		$itemflag = $food;
-		$itemflag = explode("\r\n",$itemflag);
-		$rand = rand(0,count($itemflag)-1);
-		list($itm[3],$itmk[3],$itme[3],$itms[3],$itmsk[3]) = explode(",",$itemflag[$rand]);
-	} while(!$itmk[3]);
+	$cfgRepo = engine_room()->getConfigRepo();
+	$equipTiers = $cfgRepo->getTieredLootPool('randomequip', $gamecfg)['tiers'] ?? array();
+	$foodPool = isset($equipTiers['food']) ? $equipTiers['food'] : array();
+	do {
+		$picked = !empty($foodPool) ? $foodPool[array_rand($foodPool)] : array('itm'=>'','itmk'=>'','itme'=>0,'itms'=>0,'itmsk'=>'');
+		$itm[3] = $picked['itm'];
+		$itmk[3] = $picked['itmk'];
+		$itme[3] = $picked['itme'];
+		$itms[3] = $picked['itms'];
+		$itmsk[3] = $picked['itmsk'];
+	} while(!$itmk[3] && !empty($foodPool));
 
 
-	include_once GAME_ROOT.'gamedata/cache/randomequip_1.php';
-	do { 
-		$itemflag = $weaplow;
-		$itemflag = explode("\r\n",$itemflag);
-		$rand = rand(0,count($itemflag)-1);
-		list($wep,$wepk,$wepe,$weps,$wepsk) = explode(",",$itemflag[$rand]);
-	} while(!$wepk);
+	$weapLowPool = isset($equipTiers['weaplow']) ? $equipTiers['weaplow'] : array();
+	do {
+		$pickedWep = !empty($weapLowPool) ? $weapLowPool[array_rand($weapLowPool)] : array('itm'=>'','itmk'=>'','itme'=>0,'itms'=>0,'itmsk'=>'');
+		$wep = $pickedWep['itm'];
+		$wepk = $pickedWep['itmk'];
+		$wepe = $pickedWep['itme'];
+		$weps = $pickedWep['itms'];
+		$wepsk = $pickedWep['itmsk'];
+	} while(!$wepk && !empty($weapLowPool));
 
-	$stitemlist = openfile(config('stitem',$gamecfg));
+	$stitemlist = $cfgRepo->getLootPool('stitem', $gamecfg);
 	do { 
 		$itm[6] = '道具补给包'; $itmk[6] = 'p1I'; $itme[6] = 1; $itms[6] = 1; $itmsk[6] = '';
 	} while(!$itmk[6]);
