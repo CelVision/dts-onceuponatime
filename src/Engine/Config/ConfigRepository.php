@@ -38,6 +38,9 @@ class ConfigRepository
     /** @var array<string, int> Mtime tracking for auto-invalidation when config files change */
     private static array $parsedDataMtime = [];
 
+    /** @var array<string, bool> Re-entrancy guard against circular forwarding includes */
+    private static array $activeIncludes = [];
+
     /** @var array<string, string> Mapping of legacy dataset names -> unified M4.6 JSON domains */
     private const LEGACY_TO_JSON_DOMAIN = [
         'box' => 'loot_pools',
@@ -220,7 +223,7 @@ class ConfigRepository
                     continue;
                 }
                 $items = [];
-                $lines = preg_split('/\R/', $rawBlob);
+                $lines = preg_split("/\r\n|\r|\n/", $rawBlob);
                 if (is_array($lines)) {
                     foreach ($lines as $ln) {
                         $trimmed = trim($ln);
@@ -537,19 +540,24 @@ class ConfigRepository
         if (isset($this->loadedVarsCache[$path])) {
             return $this->loadedVarsCache[$path];
         }
-        if ($path === '' || !file_exists($path)) {
+        if ($path === '' || !file_exists($path) || isset(self::$activeIncludes[$path])) {
             return [];
         }
 
-        $loader = static function (string $__configPath): array {
-            include $__configPath;
-            $vars = get_defined_vars();
-            unset($vars['__configPath']);
-            return $vars;
-        };
+        self::$activeIncludes[$path] = true;
+        try {
+            $loader = static function (string $__configPath): array {
+                include $__configPath;
+                $vars = get_defined_vars();
+                unset($vars['__configPath']);
+                return $vars;
+            };
 
-        $this->loadedVarsCache[$path] = $loader($path);
-        return $this->loadedVarsCache[$path];
+            $this->loadedVarsCache[$path] = $loader($path);
+            return $this->loadedVarsCache[$path];
+        } finally {
+            unset(self::$activeIncludes[$path]);
+        }
     }
 
     /**
@@ -632,7 +640,7 @@ class ConfigRepository
         if (!is_string($raw) || $raw === '') {
             return [];
         }
-        $lines = preg_split('/\R/', $raw);
+        $lines = preg_split("/\r\n|\r|\n/", $raw);
         if (!is_array($lines)) {
             return [];
         }

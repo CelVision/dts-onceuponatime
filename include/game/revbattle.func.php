@@ -25,28 +25,25 @@ namespace revbattle
 		# 检查是否存在战斗动作
 		if(empty($action) || empty($bid) || !in_array($action,$action_list))
 		{
-			$log .= "你没有遇到敌人，或已经离开战场！<br>";
+			engine_log()->warn("你没有遇到敌人，或已经离开战场！<br>", 'battle.invalid_target');
 			$action = ''; $bid = 0;
 			$mode = 'command';
 			return;
 		}
 		# 检查是否遇敌
 		$enemyid = $bid;
-		$result = $db->query ( "SELECT * FROM {$tablepre}players WHERE pid='$enemyid'");
-		if (!$db->num_rows($result)) 
+		$edata = fetch_playerdata_by_pid($enemyid);
+		if (!$edata) 
 		{
-			$log .= "对方不存在！<br>";
+			engine_log()->warn("对方不存在！<br>", 'battle.enemy_missing', array('enemyPid' => (int)$enemyid));
 			$action = ''; $bid = 0;
 			$mode = 'command';
 			return;
 		}
-		# 获取敌人数据
-		//$edata = $db->fetch_array($result);
-		$edata = fetch_playerdata_by_pid($enemyid);
 		# 检查敌人是否处于当前位置
 		if ($edata['pls'] != $pls) 
 		{
-			$log .= "<span class=\"yellow\">" . $edata ['name'] . "</span>已经离开了<span class=\"yellow\">'".$mapinfo['plsinfo'][$pls]."</span>。<br>";
+			engine_log()->warn("<span class=\"yellow\">" . $edata ['name'] . "</span>已经离开了<span class=\"yellow\">'".$mapinfo['plsinfo'][$pls]."</span>。<br>", 'battle.enemy_left', array('enemyPid' => (int)$enemyid));
 			$action = ''; $bid = 0;
 			$mode = 'command';
 			return;
@@ -54,7 +51,7 @@ namespace revbattle
 		# 检查敌人是否已死亡
 		if ($edata ['hp'] <= 0)
 		{
-			if($action != 'focus') $log .= "<span class=\"red\">" . $edata ['name'] . "</span>已经死亡，不能被攻击。<br>";
+			if($action != 'focus') engine_log()->warn("<span class=\"red\">" . $edata ['name'] . "</span>已经死亡，不能被攻击。<br>", 'battle.enemy_dead', array('enemyPid' => (int)$enemyid));
 			include_once GAME_ROOT . './include/game/battle.func.php';
 			$action = 'corpse'; $bid = $edata['pid'];
 			findcorpse($edata);

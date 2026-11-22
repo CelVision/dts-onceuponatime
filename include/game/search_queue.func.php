@@ -53,12 +53,13 @@ function gen_item_queue(&$data=NULL)
 	# shuffle 生成随机排列
 	shuffle($iids);
 
-	# 存入 clbpara
-	$raw['clbpara']['itmq'] = array(
+	# 存入 clbpara（通过 ClbParaBag 结构化视图写入，零拷贝回落 $raw['clbpara']）
+	$actor = engine_actor_repo()->hydrate($raw);
+	$actor->clb()->set('itmq', array(
 		'pls'    => (int)$pls,
 		'order'  => $iids,
 		'cursor' => 0,
-	);
+	));
 
 	return;
 }
@@ -116,7 +117,7 @@ function search_forward(&$data=NULL)
 	$moved = pre_move_search_events($raw,'search');
 	if($hp <= 0) return;
 
-	$log .= "{$actlog}，你向前搜索着周围的一切。。。<br>";
+	engine_log()->info("{$actlog}，你向前搜索着周围的一切。。。<br>", 'actor.search_log', array('direction' => 'forward', 'pls' => (int)$pls), isset($pid) ? (int)$pid : null);
 
 	# 探索事件结算
 	move_search_events($raw,'search');
@@ -169,7 +170,7 @@ function search_backward(&$data=NULL)
 	$moved = pre_move_search_events($raw,'search');
 	if($hp <= 0) return;
 
-	$log .= "{$actlog}，你向后搜索着周围的一切。。。<br>";
+	engine_log()->info("{$actlog}，你向后搜索着周围的一切。。。<br>", 'actor.search_log', array('direction' => 'backward', 'pls' => (int)$pls), isset($pid) ? (int)$pid : null);
 
 	# 探索事件结算
 	move_search_events($raw,'search');
@@ -594,7 +595,7 @@ function move_queue($moveto = 99,&$data=NULL)
 		if(!$hpls_flag) $pgroup = 0;
 		$pls = $moveto;
 		$moveto_info = $hpls_flag ? $hplsinfo[$pgroup][$pls] : $mapinfo['plsinfo'][$pls];
-		$log .= "{$actlog}，移动到了<span class=\"yellow\">{$moveto_info}</span>。<br>";
+		engine_log()->info("{$actlog}，移动到了<span class=\"yellow\">{$moveto_info}</span>。<br>", 'actor.move_log', array('from' => $oldPls, 'to' => (int)$pls), isset($pid) ? (int)$pid : null);
 	}
 	else
 	{

@@ -26,12 +26,11 @@ class ActorRepository
 
     /**
      * Wrap an associative player row inside an ActorState bound by reference.
+     * Note: wrapping in-memory arrays must NOT overwrite persisted DB baselines;
+     * baselines are captured strictly at DB fetch/save boundaries (`fetchRow*` / `save`).
      */
     public function hydrate(array &$row): ActorState
     {
-        if (isset($row['pid']) && (int)$row['pid'] > 0) {
-            $this->recordBaselineSnapshot((int)$row['pid'], $row);
-        }
         return new ActorState($row);
     }
 

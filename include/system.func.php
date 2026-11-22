@@ -128,6 +128,9 @@ function rs_game($mode = 0) {
 		$combonum = $deathlimit;
 		//重设游戏剧情开关
 		$gamevars = Array();
+		if (function_exists('engine_room')) {
+			engine_room()->setGameVars($gamevars);
+		}
 		
 	}
 	if ($mode & 2) {
@@ -356,7 +359,7 @@ save_gameinfo();
 				list($iarea,$inum,$iname,$ikind,$ieff,$ista,$iskind) = $item;
 				if(($iarea == $an)||($iarea == 99)) {
 					//破灭之诗使用后不再刷新无月之影的煤气罐
-					if($iname == '煤气罐' && $imap == 0 && !empty($gamevars['nocoal'])) continue;
+					if($iname == '煤气罐' && $imap == 0 && (function_exists('engine_room') ? engine_room()->vars()->getFlag('nocoal') : !empty($gamevars['nocoal']))) continue;
 					for($j = $inum; $j>0; $j--) {
 						if(strpos($ikind,'TO')===0){
 							$tqry .= "('$iname', '$ikind','$ieff','$ista','$iskind','$imap'),";
@@ -375,7 +378,8 @@ save_gameinfo();
 			if($gamecfg == 2) {
 				$sim_pool = array_diff(array_keys($mapinfo['plsinfo']), $noranddrop_pls);
 			} else {
-				$sim_pool = !empty($gamevars['sim_full_pls']['drop']) ? $gamevars['sim_full_pls']['drop'] : array_diff(array_keys($mapinfo['plsinfo']), $noranddrop_pls);
+				$simFull = function_exists('engine_room') ? engine_room()->vars()->get('sim_full_pls', array()) : ($gamevars['sim_full_pls'] ?? array());
+				$sim_pool = !empty($simFull['drop']) ? $simFull['drop'] : array_diff(array_keys($mapinfo['plsinfo']), $noranddrop_pls);
 			}
 			if(empty($sim_pool)) $sim_pool = array_keys($mapinfo['plsinfo']);
 			foreach($maps[99][0]['item'] as $item) {

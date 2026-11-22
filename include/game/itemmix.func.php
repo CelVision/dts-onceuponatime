@@ -19,12 +19,15 @@ function itemmix_rev($mlist, $itemselect=-1, &$data=NULL)
 	}
 	extract($data,EXTR_REFS);
 
+	$actor = engine_actor_repo()->hydrate($data);
 	# 合成队列合法性检查
 	if(!itemmix_place_check($mlist,$data)) return;
 	# 合成结果检查
 	$mix_res = itemmix_get_result($mlist,$data);
 	# 尝试进行合成操作时 合成操作计数+1
-	if(empty($clbpara['achvars']['immix'])) $clbpara['achvars']['immix'] = 1;
+	if(!$actor->clb()->getAchVar('immix')) {
+		$actor->clb()->incAchVar('immix', 1);
+	}
 	
 	$mixitemname = array();
 	foreach($mlist as $val) $mixitemname[] = ${'itm'.$val};
@@ -32,7 +35,7 @@ function itemmix_rev($mlist, $itemselect=-1, &$data=NULL)
 	$mixmask = calc_mixmask($mlist);
 	//没有合成选项
 	if(!$mix_res) {
-		$log .= "<span class=\"yellow\">{$itmstr}</span>不能合成！<br>";
+		engine_log()->warn("<span class=\"yellow\">{$itmstr}</span>不能合成！<br>", 'item.mix_fail', array('materials' => $mixitemname));
 		$mode = 'itemmix'; $itemcmd = 'itemmix';
 	} elseif(count($mix_res) > 1) {//合成选项2个以上
 		if($itemselect >= 0) {//有选择则合成

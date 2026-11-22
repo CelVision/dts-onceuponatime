@@ -335,7 +335,9 @@ namespace revattr
 
 		if($pa['type'] == 89 && $pa['name'] =='笼中鸟')
 		{
-			if($pa['statusa'] < 3)
+			// @see StatusSlotRegistry::ACTIVE_SLOTS['statusa'] (笼中鸟蜕变阶段 0..3)
+			$paStatus = new \NMForce\PHPDTS\Engine\State\StatusSlotRegistry($pa);
+			if($paStatus->getCombatStatusA() < 3)
 			{
 				$continue_flag = 0;
 				//70%几率吸收玩家HP值成为自己的HP和SP值，SP值上升到一定程度时变身，变身后各种数值直接膨胀。三段变身。
@@ -373,18 +375,19 @@ namespace revattr
 					$log .= "<span class=\"yellow\">“不过什么也没有发生！”</span><br>";
 				}
 			}
-			//处理直接变身 在$pa['statusa']加了个限定条件 不然无限变身了
-			if($pa['msp']> 5003 && $pa['statusa'] == 0){
+			//处理直接变身 在 StatusSlotRegistry::combat_status_a ($pa['statusa']) 加限定条件防止无限变身
+			$stage = $paStatus->getCombatStatusA();
+			if($pa['msp']> 5003 && $stage == 0){
 				$log .= "<span class=\"yellow\">“笼中鸟的枷锁被打破了一些。”</span><br>";
-				$pa['statusa'] = 1;
+				$paStatus->setCombatStatusA(1);
 				$pa['mhp'] = $pa['mhp'] * 5; $pa['hp'] = $pa['hp'] * 5; $pa['wf'] = $pa['wf'] * 5; $pa['att'] = $pa['att'] * 5; $pa['def'] = $pa['def'] * 5;
-			}elseif($pa['msp'] > 13377 && $pa['statusa'] == 1){
+			}elseif($pa['msp'] > 13377 && $stage == 1){
 				$log .= "<span class=\"yellow\">“笼中鸟的枷锁被打破了一些。”</span><br>";
-				$pa['statusa'] = 2;
+				$paStatus->setCombatStatusA(2);
 				$pa['mhp'] = $pa['mhp'] * 10; $pa['hp'] = $pa['hp'] * 10; $pa['wf'] = $pa['wf'] * 10; $pa['att'] = $pa['att'] * 10; $pa['def'] = $pa['def'] * 10;
-			}elseif($pa['msp'] > 33777 && $pa['statusa'] == 2){
+			}elseif($pa['msp'] > 33777 && $stage == 2){
 				$log .= "<span class=\"yellow\">“笼中鸟的枷锁被完全打破了！”</span><br>";
-				$pa['statusa'] = 3;
+				$paStatus->setCombatStatusA(3);
 				$pa['mhp'] = $pa['mhp'] * 30; $pa['hp'] = $pa['hp'] * 30; $pa['wf'] = $pa['wf'] * 30; $pa['att'] = $pa['att'] * 30; $pa['def'] = $pa['def'] * 30;
 				$pa['name'] = $pa['nm'] = "完全解放的鸟儿";
 			}

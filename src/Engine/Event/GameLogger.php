@@ -60,7 +60,7 @@ class GameLogger
         $html = $prefixHtml . '<span id="timer" class="yellow">' . $secStr . '</span>秒<br>';
         $this->record('timer', $html, $eventType, [
             'timerMs' => $safeMs,
-        ]);
+        ], null);
     }
 
     public function getHtml(): string

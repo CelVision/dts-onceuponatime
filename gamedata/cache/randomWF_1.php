@@ -1,38 +1,15 @@
 <?php
 if(!defined('IN_GAME')) exit('Access Denied');
-
-//灵系福袋 - WF
-//BORN FROM WISH 「幻想啼音」
-//(0-50)itmlow
-//(51-75)itmmedium
-//(76-98)itmhigh
-//(99-100)antimeta 
-
-$itmlow = <<<EOT
-地狱「炼狱气息」,WF,186,30,n,
-伞符「细雪的过客」,WF,162,40,i,
-水符「水色绒毯」,WF,115,60,,
-秋符「落叶的疾风」,WF,121,55,,
-鱼符「鱼的学校」,WF,95,78,,
-御经「无限念佛」,WF,72,111,w,
-铳符「月之铳」,WF,76,99,,
-EOT;
-
-$itmmedium = <<<EOT
-魔法「紫云之兆」,WF,187,60,nd,
-光符「净化之魔」,WF,354,40,ed,
-「信仰之针」,WF,288,80,pd,
-神签「犯规结界」,WF,404,80,d,
-月见酒「疯狂的九月」,WF,316,75,rwd,
-EOT;
-
-$itmhigh = <<<EOT
-「信仰之山」,WF,1987,256,Zuwr,
-「间断的噩梦」,WF,1532,188,Zikr,
-「运钝根的捕物帐」,WF,840,256,Zkf,
-EOT;
-
-$antimeta = <<<EOT
-随机数之神的摄理,WF,88888,888,ZRx,
-EOT;
+// @deprecated M4.6 Option B forwarding stub; canonical source: gamedata/config/loot_pools_1.json
+require_once GAME_ROOT . './include/engine.inc.php';
+$__cfgRepo = function_exists('engine_room') ? engine_room()->getConfigRepo() : new \NMForce\PHPDTS\Engine\Config\ConfigRepository(1);
+$__tiered = $__cfgRepo->getTieredLootPool('randomWF', isset($GLOBALS['gamecfg']) ? $GLOBALS['gamecfg'] : 1);
+foreach (($__tiered['tiers'] ?? array()) as $__tierName => $__items) {
+    $__lines = array();
+    foreach ($__items as $__entry) {
+        $__lines[] = $__entry['itm'] . ',' . $__entry['itmk'] . ',' . $__entry['itme'] . ',' . $__entry['itms'] . ',' . $__entry['itmsk'] . ',';
+    }
+    ${$__tierName} = implode("\r\n", $__lines);
+}
+unset($__cfgRepo, $__tiered, $__tierName, $__items, $__lines, $__entry);
 ?>

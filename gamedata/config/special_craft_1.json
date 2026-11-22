@@ -1,0 +1,663 @@
+{
+    "_schema_index": {
+        "version": "M4.6-v1",
+        "description": "Synchro, Overlay/XYZ, and Weapon Swap craft recipes (absorbed synitem_1, overlay_1, wepchange_1)",
+        "sections": {
+            "synitem": "result (ItemTuple), star (int target level), req_tuner (string required tuner name or \"-1\" for any), req_materials (string[] extra materials)",
+            "overlay": "result (ItemTuple), star (int required XYZ rank), material_count (int required material count)",
+            "wepchange": "from (source weapon name), to (target weapon name), itmk, itme, itms, itmsk (transformed stats when flag \"j\" is present)"
+        }
+    },
+    "synitem": [
+        {
+            "result": {
+                "itm": "星尘龙 ★8",
+                "itmk": "WC08",
+                "itme": 170,
+                "itms": 100,
+                "itmsk": "wMc"
+            },
+            "star": 8,
+            "req_tuner": "",
+            "req_materials": []
+        },
+        {
+            "result": {
+                "itm": "救世星龙 -仮",
+                "itmk": "WC",
+                "itme": 100,
+                "itms": "∞",
+                "itmsk": "cZ"
+            },
+            "star": 9,
+            "req_tuner": "救世龙 ★1+星尘龙 ★8",
+            "req_materials": []
+        },
+        {
+            "result": {
+                "itm": "救世魔龙 -仮",
+                "itmk": "WC",
+                "itme": 100,
+                "itms": "∞",
+                "itmsk": "cd"
+            },
+            "star": 9,
+            "req_tuner": "救世龙 ★1+红莲魔龙 ★8",
+            "req_materials": []
+        },
+        {
+            "result": {
+                "itm": "红莲魔龙 ★8 -仮",
+                "itmk": "WC",
+                "itme": 130,
+                "itms": "∞",
+                "itmsk": "cu"
+            },
+            "star": 8,
+            "req_tuner": "",
+            "req_materials": []
+        },
+        {
+            "result": {
+                "itm": "正义盟军 光明守望者 ★8 -仮",
+                "itmk": "WC",
+                "itme": 101,
+                "itms": "∞",
+                "itmsk": "Z"
+            },
+            "star": 8,
+            "req_tuner": "",
+            "req_materials": []
+        },
+        {
+            "result": {
+                "itm": "阿尔法大日 ★9",
+                "itmk": "WC09",
+                "itme": 33,
+                "itms": 99,
+                "itmsk": "ebrj"
+            },
+            "star": 9,
+            "req_tuner": "",
+            "req_materials": []
+        },
+        {
+            "result": {
+                "itm": "超念力枪手 ★9",
+                "itmk": "WC09",
+                "itme": 180,
+                "itms": "∞",
+                "itmsk": "NH"
+            },
+            "star": 9,
+            "req_tuner": "",
+            "req_materials": []
+        },
+        {
+            "result": {
+                "itm": "黑蔷薇龙 ★7",
+                "itmk": "WC07",
+                "itme": 180,
+                "itms": 70,
+                "itmsk": "u"
+            },
+            "star": 7,
+            "req_tuner": "",
+            "req_materials": []
+        },
+        {
+            "result": {
+                "itm": "机巧将军 无零 ★7",
+                "itmk": "WC07",
+                "itme": 252,
+                "itms": "∞",
+                "itmsk": "Z"
+            },
+            "star": 7,
+            "req_tuner": "",
+            "req_materials": []
+        },
+        {
+            "result": {
+                "itm": "流星龙 ★10 -仮",
+                "itmk": "WC",
+                "itme": 120,
+                "itms": "∞",
+                "itmsk": "c"
+            },
+            "star": 10,
+            "req_tuner": "",
+            "req_materials": []
+        }
+    ],
+    "overlay": [
+        {
+            "result": {
+                "itm": "No91.雷闪龙 ☆4",
+                "itmk": "WC",
+                "itme": 380,
+                "itms": "∞",
+                "itmsk": "Aar"
+            },
+            "star": 4,
+            "material_count": 5
+        },
+        {
+            "result": {
+                "itm": "No39.希望皇 霍普 ☆4",
+                "itmk": "WC",
+                "itme": 240,
+                "itms": "∞",
+                "itmsk": "A"
+            },
+            "star": 4,
+            "material_count": 2
+        },
+        {
+            "result": {
+                "itm": "英豪冠军 英弓王",
+                "itmk": "WB",
+                "itme": 210,
+                "itms": "∞",
+                "itmsk": "d"
+            },
+            "star": 4,
+            "material_count": 2
+        },
+        {
+            "result": {
+                "itm": "No9.天盖星 戴森球 ☆9",
+                "itmk": "WC",
+                "itme": 233,
+                "itms": "∞",
+                "itmsk": "ea"
+            },
+            "star": 9,
+            "material_count": 2
+        },
+        {
+            "result": {
+                "itm": "星圣 欧米伽星云 ☆4",
+                "itmk": "WC",
+                "itme": 251,
+                "itms": "∞",
+                "itmsk": "Mi"
+            },
+            "star": 4,
+            "material_count": 2
+        },
+        {
+            "result": {
+                "itm": "机甲忍者 刃心 ☆4",
+                "itmk": "WC",
+                "itme": 160,
+                "itms": "∞",
+                "itmsk": "cr"
+            },
+            "star": 4,
+            "material_count": 2
+        },
+        {
+            "result": {
+                "itm": "英豪冠军 草雉剑王",
+                "itmk": "WK",
+                "itme": 150,
+                "itms": 200,
+                "itmsk": "nc"
+            },
+            "star": 4,
+            "material_count": 3
+        },
+        {
+            "result": {
+                "itm": "始祖守护者 提拉斯 ☆5 -仮",
+                "itmk": "WC",
+                "itme": 200,
+                "itms": "∞",
+                "itmsk": ""
+            },
+            "star": 5,
+            "material_count": 2
+        },
+        {
+            "result": {
+                "itm": "NO7.幸运条纹人 ☆7",
+                "itmk": "WC",
+                "itme": 300,
+                "itms": "∞",
+                "itmsk": "rc"
+            },
+            "star": 7,
+            "material_count": 3
+        },
+        {
+            "result": {
+                "itm": "超次元机器人 银河破坏王 ☆10",
+                "itmk": "WC",
+                "itme": 800,
+                "itms": "∞",
+                "itmsk": "rdcm"
+            },
+            "star": 10,
+            "material_count": 3
+        }
+    ],
+    "wepchange": [
+        {
+            "from": "薛定谔的棒球棍",
+            "to": "薛定谔的狂战斧",
+            "itmk": "WK",
+            "itme": 3000,
+            "itms": 300,
+            "itmsk": "nj"
+        },
+        {
+            "from": "薛定谔的狂战斧",
+            "to": "薛定谔的喷火枪",
+            "itmk": "WG",
+            "itme": 3000,
+            "itms": 300,
+            "itmsk": "uj"
+        },
+        {
+            "from": "薛定谔的喷火枪",
+            "to": "薛定谔的火箭筒",
+            "itmk": "WJ",
+            "itme": 3000,
+            "itms": 300,
+            "itmsk": "Nj"
+        },
+        {
+            "from": "薛定谔的火箭筒",
+            "to": "薛定谔的超级球",
+            "itmk": "WC",
+            "itme": 3000,
+            "itms": "∞",
+            "itmsk": "rj"
+        },
+        {
+            "from": "薛定谔的超级球",
+            "to": "薛定谔的炸药包",
+            "itmk": "WD",
+            "itme": 3000,
+            "itms": "∞",
+            "itmsk": "dj"
+        },
+        {
+            "from": "薛定谔的炸药包",
+            "to": "薛定谔的狂想曲",
+            "itmk": "WF",
+            "itme": 3000,
+            "itms": "∞",
+            "itmsk": "wj"
+        },
+        {
+            "from": "薛定谔的狂想曲",
+            "to": "薛定谔的棒球棍",
+            "itmk": "WP",
+            "itme": 3000,
+            "itms": 300,
+            "itmsk": "cj"
+        },
+        {
+            "from": "SCAR-H",
+            "to": "SCAR-H Greande Launcher",
+            "itmk": "WJ",
+            "itme": 200,
+            "itms": 1,
+            "itmsk": "Ndj"
+        },
+        {
+            "from": "SCAR-H Greande Launcher",
+            "to": "SCAR-H",
+            "itmk": "WG",
+            "itme": 115,
+            "itms": 20,
+            "itmsk": "uj"
+        },
+        {
+            "from": "G36C",
+            "to": "G36C Shotgun",
+            "itmk": "WG",
+            "itme": 300,
+            "itms": 4,
+            "itmsk": "Nj"
+        },
+        {
+            "from": "G36C Shotgun",
+            "to": "G36C",
+            "itmk": "WG",
+            "itme": 110,
+            "itms": 30,
+            "itmsk": "rj"
+        },
+        {
+            "from": "QBZ95 Burst Fire",
+            "to": "QBZ95 Bayonet",
+            "itmk": "WK",
+            "itme": 360,
+            "itms": 10,
+            "itmsk": "nj"
+        },
+        {
+            "from": "QBZ95 Bayonet",
+            "to": "QBZ95",
+            "itmk": "WG",
+            "itme": 90,
+            "itms": 30,
+            "itmsk": "rj"
+        },
+        {
+            "from": "QBZ95",
+            "to": "QBZ95 Burst Fire",
+            "itmk": "WG",
+            "itme": 140,
+            "itms": 30,
+            "itmsk": "uj"
+        },
+        {
+            "from": "『巴雷特M82A1』",
+            "to": "『巴雷特M95』",
+            "itmk": "WJ",
+            "itme": 600,
+            "itms": "∞",
+            "itmsk": "cfj"
+        },
+        {
+            "from": "『巴雷特M95』",
+            "to": "『巴雷特M82A1』",
+            "itmk": "WJ",
+            "itme": 600,
+            "itms": "∞",
+            "itmsk": "Nnj"
+        },
+        {
+            "from": "篝酱的奇迹☆丝带～棍",
+            "to": "篝酱的奇迹☆丝带～刃",
+            "itmk": "WK",
+            "itme": 4200,
+            "itms": 300,
+            "itmsk": "cNj"
+        },
+        {
+            "from": "篝酱的奇迹☆丝带～炎",
+            "to": "篝酱的奇迹☆丝带～棍",
+            "itmk": "WP",
+            "itme": 4200,
+            "itms": 300,
+            "itmsk": "dej"
+        },
+        {
+            "from": "篝酱的奇迹☆丝带～刃",
+            "to": "篝酱的奇迹☆丝带～炎",
+            "itmk": "WF",
+            "itme": 4200,
+            "itms": 300,
+            "itmsk": "luj"
+        },
+        {
+            "from": "篝酱的奇迹☆胶带～棍",
+            "to": "篝酱的奇迹☆胶带～刃",
+            "itmk": "WK",
+            "itme": 42,
+            "itms": 300,
+            "itmsk": "cNj"
+        },
+        {
+            "from": "篝酱的奇迹☆胶带～炎",
+            "to": "篝酱的奇迹☆胶带～棍",
+            "itmk": "WP",
+            "itme": 42,
+            "itms": 300,
+            "itmsk": "dej"
+        },
+        {
+            "from": "篝酱的奇迹☆胶带～刃",
+            "to": "篝酱的奇迹☆胶带～炎",
+            "itmk": "WF",
+            "itme": 42,
+            "itms": 300,
+            "itmsk": "luj"
+        },
+        {
+            "from": "喷气式红杀铁剑",
+            "to": "重斩式红杀铁剑",
+            "itmk": "WKP",
+            "itme": 368,
+            "itms": 102,
+            "itmsk": "jdNu"
+        },
+        {
+            "from": "重斩式红杀铁剑",
+            "to": "精神系红杀铁剑",
+            "itmk": "WFK",
+            "itme": 368,
+            "itms": 102,
+            "itmsk": "jdNu"
+        },
+        {
+            "from": "精神系红杀铁剑",
+            "to": "喷气式红杀铁剑",
+            "itmk": "WGK",
+            "itme": 368,
+            "itms": 102,
+            "itmsk": "jdNu"
+        },
+        {
+            "from": "卡片汽车 D ★2",
+            "to": "游戏王两星素材",
+            "itmk": "WK02",
+            "itme": 1,
+            "itms": 1,
+            "itmsk": "J"
+        },
+        {
+            "from": "水灵使-艾莉娅 ★3",
+            "to": "游戏王三星素材",
+            "itmk": "WK03",
+            "itme": 1,
+            "itms": 2,
+            "itmsk": "J"
+        },
+        {
+            "from": "火灵使-希塔 ★3",
+            "to": "游戏王三星素材",
+            "itmk": "WK03",
+            "itme": 1,
+            "itms": 1,
+            "itmsk": "J"
+        },
+        {
+            "from": "风灵使-薇茵 ★3",
+            "to": "游戏王三星素材",
+            "itmk": "WK03",
+            "itme": 1,
+            "itms": 1,
+            "itmsk": "J"
+        },
+        {
+            "from": "暗灵使-达克 ★3",
+            "to": "游戏王三星素材",
+            "itmk": "WK03",
+            "itme": 1,
+            "itms": 1,
+            "itmsk": "J"
+        },
+        {
+            "from": "地灵使-奥丝 ★3",
+            "to": "游戏王三星素材",
+            "itmk": "WK03",
+            "itme": 1,
+            "itms": 1,
+            "itmsk": "J"
+        },
+        {
+            "from": "光灵使-莱娜 ★3",
+            "to": "游戏王三星素材",
+            "itmk": "WK03",
+            "itme": 1,
+            "itms": 1,
+            "itmsk": "J"
+        },
+        {
+            "from": "「栗子球」★1",
+            "to": "游戏王一星素材",
+            "itmk": "WK01",
+            "itme": 1,
+            "itms": 1,
+            "itmsk": "J"
+        },
+        {
+            "from": "梦魇马 ★2",
+            "to": "游戏王两星素材",
+            "itmk": "WK02",
+            "itme": 1,
+            "itms": 1,
+            "itmsk": "J"
+        },
+        {
+            "from": "「骷髅指挥」 ★4",
+            "to": "游戏王四星素材",
+            "itmk": "WK04",
+            "itme": 1,
+            "itms": 1,
+            "itmsk": "J"
+        },
+        {
+            "from": "「僵尸之主」 ★4",
+            "to": "游戏王四星素材",
+            "itmk": "WK04",
+            "itme": 1,
+            "itms": 1,
+            "itmsk": "J"
+        },
+        {
+            "from": "「僵尸之主」 ★4",
+            "to": "游戏王四星素材",
+            "itmk": "WK04",
+            "itme": 1,
+            "itms": 1,
+            "itmsk": "J"
+        },
+        {
+            "from": "「死灵之颜」 ★4",
+            "to": "游戏王四星素材",
+            "itmk": "WK04",
+            "itme": 1,
+            "itms": 1,
+            "itmsk": "J"
+        },
+        {
+            "from": "「吸血鬼领主」 ★5",
+            "to": "游戏王五星素材",
+            "itmk": "WK05",
+            "itme": 1,
+            "itms": 1,
+            "itmsk": "J"
+        },
+        {
+            "from": "凭依装着-艾莉娅 ★4",
+            "to": "游戏王四星素材",
+            "itmk": "WK04",
+            "itme": 1,
+            "itms": 1,
+            "itmsk": "J"
+        },
+        {
+            "from": "凭依装着-希塔 ★4",
+            "to": "游戏王四星素材",
+            "itmk": "WK04",
+            "itme": 1,
+            "itms": 1,
+            "itmsk": "J"
+        },
+        {
+            "from": "凭依装着-薇茵 ★4",
+            "to": "游戏王四星素材",
+            "itmk": "WK04",
+            "itme": 1,
+            "itms": 1,
+            "itmsk": "J"
+        },
+        {
+            "from": "凭依装着-达克 ★4",
+            "to": "游戏王四星素材",
+            "itmk": "WK04",
+            "itme": 1,
+            "itms": 1,
+            "itmsk": "J"
+        },
+        {
+            "from": "凭依装着-奥丝 ★4",
+            "to": "游戏王四星素材",
+            "itmk": "WK04",
+            "itme": 1,
+            "itms": 1,
+            "itmsk": "J"
+        },
+        {
+            "from": "凭依装着-莱娜 ★4",
+            "to": "游戏王四星素材",
+            "itmk": "WK04",
+            "itme": 1,
+            "itms": 1,
+            "itmsk": "J"
+        },
+        {
+            "from": "「电子龙」 ★5",
+            "to": "游戏王五星素材 ",
+            "itmk": "WK05",
+            "itme": 1,
+            "itms": 1,
+            "itmsk": "Jj"
+        },
+        {
+            "from": "游戏王五星素材 ",
+            "to": "「电子龙」 ★5",
+            "itmk": "X",
+            "itme": 1,
+            "itms": 1,
+            "itmsk": "j"
+        },
+        {
+            "from": "阿尔法大日 ★9",
+            "to": "游戏王九星素材 ",
+            "itmk": "WK09",
+            "itme": 1,
+            "itms": 1,
+            "itmsk": "J"
+        },
+        {
+            "from": "超念力枪手 ★9",
+            "to": "游戏王九星素材 ",
+            "itmk": "WK09",
+            "itme": 1,
+            "itms": 1,
+            "itmsk": "J"
+        },
+        {
+            "from": "流星龙 ★10",
+            "to": "游戏王十星素材 ",
+            "itmk": "WK10",
+            "itme": 1,
+            "itms": 1,
+            "itmsk": "J"
+        },
+        {
+            "from": "⬢达克赛德总统⬢",
+            "to": "⬡达克赛德总统⬡ ",
+            "itmk": "WC",
+            "itme": 120000,
+            "itms": "∞",
+            "itmsk": "Rxj"
+        },
+        {
+            "from": "⬡达克赛德总统⬡",
+            "to": "⬢达克赛德总统⬢ ",
+            "itmk": "WC",
+            "itme": 2000,
+            "itms": "∞",
+            "itmsk": "rcnNAj"
+        }
+    ]
+}

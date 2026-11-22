@@ -1948,8 +1948,11 @@ function itemuse($itmn,&$data=NULL) {
 				if($hflag) $log .= "有命运的尾迹、有因缘的蟠结；<br>";
 				if($flag) $log .= "有衬出影子的光、有糅在光里的影。<br>";
 				$log .= "<br>然后，你的<span class='sparkle'>{$sparkle}元素口袋{$sparkle}</span>飞了出去——<br><br>";
-				# 失去元素口袋
+				# 失去元素口袋 (@see StatusSlotRegistry::ACTIVE_SLOTS['clbstatusa'])
+				$itemActor = engine_actor_repo()->hydrate($data);
+				$itemActor->statusFlags()->setClubStatusA(1);
 				$clbstatusa = 1;
+				engine_emit('item.chaos_pocket_lost', 'actor', array('club' => (int)$club), isset($pid) ? (int)$pid : null);
 				# 追加判定
 				if ($tflag and $hflag and $flag==true){
 				# 直接获得gameover

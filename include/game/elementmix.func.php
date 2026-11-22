@@ -422,9 +422,10 @@
 			return;
 		}
 
-		if($clbstatusa)
+		$actor = engine_actor_repo()->hydrate($data);
+		if($actor->statusFlags()->getClubStatusA())
 		{
-			$log .= "你习惯性摸了摸腰间，但那里已经没有元素口袋了……呼，至少元素们还没有离开你。<br>";
+			engine_log()->warn("你习惯性摸了摸腰间，但那里已经没有元素口袋了……呼，至少元素们还没有离开你。<br>", 'elementmix.pocket_lost');
 			return;
 		}
 

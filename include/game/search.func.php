@@ -37,39 +37,14 @@ function move($moveto = 99,&$data=NULL)
 	}
 	extract($data,EXTR_REFS);
 
-	if($pls == $moveto)
+	if(!check_can_move($pls, $pgroup, $moveto, '相同地点，不需要移动。<br>'))
 	{
-		$log .= '相同地点，不需要移动。<br>';
 		return;
 	}
-
-	if(!isset($mapinfo['plsinfo'][$pls]) && isset($hplsinfo[$pgroup]))
-	{
-		//玩家位于隐藏地点组内，不能通过常规移动方式回到标准地点，也不能移动到其他隐藏地点组
-		if(!array_key_exists($moveto,$hplsinfo[$pgroup]))
-		{
-			$log .= "地图上没有{$hplsinfo[$pgroup][$moveto]}啊？<br>";
-			return;
-		}
-		$hpls_flag = true;
-	}
-	else
-	{
-		//玩家位于标准地点组内（快速模式图id非连续，合法性以plsinfo键集为准）
-		if((!array_key_exists($moveto,$mapinfo['plsinfo']))||($moveto == 'main')||($moveto < 0 ))
-		{
-			$log .= '请选择正确的移动地点。<br>';
-			return;
-		} 
-		elseif(array_search($moveto,$arealist) <= $areanum && !$hack)
-		{
-			$log .= $mapinfo['plsinfo'][$moveto].'是禁区，还是离远点吧！<br>';
-			return;
-		}
-		$hpls_flag = false;
-	}
+	$hpls_flag = (!isset($mapinfo['plsinfo'][$pls]) && isset($hplsinfo[$pgroup]));
 
 	# 计算并扣除移动所需SP/HP
+	$oldPls = (int)$pls;
 	$flag = calc_move_search_sp_cost($data,'move');
 	if(!$flag) return;
 
@@ -82,7 +57,7 @@ function move($moveto = 99,&$data=NULL)
 		if(!$hpls_flag) $pgroup = 0;
 		$pls = $moveto;
 		$moveto_info = $hpls_flag ? $hplsinfo[$pgroup][$pls] : $mapinfo['plsinfo'][$pls];
-		$log .= "{$actlog}，移动到了<span class=\"yellow\">{$moveto_info}</span>。<br>";
+		engine_log()->info("{$actlog}，移动到了<span class=\"yellow\">{$moveto_info}</span>。<br>", 'actor.move_log', array('from' => $oldPls, 'to' => (int)$pls), isset($pid) ? (int)$pid : null);
 	}
 	
 	$log .= $mapinfo['areainfo'][$pls].'<br>';	
