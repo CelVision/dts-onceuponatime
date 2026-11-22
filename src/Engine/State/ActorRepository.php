@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace NMForce\PHPDTS\Engine\State;
 
 use NMForce\PHPDTS\Engine\Kernel\GameKernel;
+use NMForce\PHPDTS\Engine\Persistence\PlayerRowCodec;
 
 /**
  * Repository for loading, hydrating, and persisting player and NPC records within a RoomContext.
@@ -49,6 +50,7 @@ class ActorRepository
             return null;
         }
         $data = $dbConn->fetch_array($result);
+        $data = PlayerRowCodec::decodeRow($data);
         if (function_exists('check_player_misc_states')) {
             \check_player_misc_states($data);
         }
@@ -82,6 +84,7 @@ class ActorRepository
             return null;
         }
         $data = $dbConn->fetch_array($result);
+        $data = PlayerRowCodec::decodeRow($data);
         if (function_exists('check_player_misc_states')) {
             \check_player_misc_states($data);
         }
@@ -132,7 +135,15 @@ class ActorRepository
             }
         }
 
-        if (function_exists('player_format_with_db_structure')) {
+        $tableName = "{$tablepre}players";
+        $schemaMode = PlayerRowCodec::detectTableMode($dbConn, $tableName);
+
+        if ($schemaMode === PlayerRowCodec::MODE_V4_CLEAN) {
+            if (function_exists('reload_equip_items')) {
+                \reload_equip_items($data);
+            }
+            $ndata = $data;
+        } elseif (function_exists('player_format_with_db_structure')) {
             $ndata = \player_format_with_db_structure($data);
         } else {
             $ndata = $data;
@@ -140,30 +151,139 @@ class ActorRepository
 
         $canonicalCurrent = $this->canonicalizeForDiff($data, $ndata);
         $snapKey = $tablepre . ':' . $pid;
+
         if (isset($this->baselineSnapshots[$snapKey])) {
             $baseline = $this->baselineSnapshots[$snapKey];
-            $updatePayload = [];
+            $canonicalDiff = [];
             foreach ($ndata as $col => $formattedVal) {
                 if ($col === 'pid') {
                     continue;
                 }
                 $curCanon = $canonicalCurrent[$col] ?? '';
                 if (!array_key_exists($col, $baseline) || $curCanon !== $baseline[$col]) {
-                    $updatePayload[$col] = $formattedVal;
+                    $canonicalDiff[$col] = $formattedVal;
                 }
             }
-            if (empty($updatePayload)) {
+            if (empty($canonicalDiff)) {
                 $this->lastSavedColumnCount = 0;
                 return;
             }
-            $this->lastSavedColumnCount = count($updatePayload);
-            $dbConn->array_update("{$tablepre}players", $updatePayload, "pid='$pid'");
+            $this->lastSavedColumnCount = count($canonicalDiff);
+            if ($schemaMode === PlayerRowCodec::MODE_V4_CLEAN) {
+                $mergedCanonical = array_merge($data, ['clbpara' => $data['clbpara'] ?? []]);
+                $v4Payload = PlayerRowCodec::encodeDiffToV4($canonicalDiff, $mergedCanonical);
+                $v4Escaped = $this->escapeForDb($dbConn, $v4Payload);
+                $dbConn->array_update($tableName, $v4Escaped, "pid='$pid'");
+            } else {
+                $dbConn->array_update($tableName, $canonicalDiff, "pid='$pid'");
+            }
         } else {
-            $this->lastSavedColumnCount = count($ndata);
-            $dbConn->array_update("{$tablepre}players", $ndata, "pid='$pid'");
+            if ($schemaMode === PlayerRowCodec::MODE_V4_CLEAN) {
+                $v4Full = PlayerRowCodec::encodeToV4($data, true);
+                unset($v4Full['pid']);
+                $this->lastSavedColumnCount = count($v4Full);
+                $v4Escaped = $this->escapeForDb($dbConn, $v4Full);
+                $dbConn->array_update($tableName, $v4Escaped, "pid='$pid'");
+            } else {
+                $this->lastSavedColumnCount = count($ndata);
+                $dbConn->array_update($tableName, $ndata, "pid='$pid'");
+            }
         }
 
         $this->baselineSnapshots[$snapKey] = $canonicalCurrent;
+    }
+
+    /**
+     * Schema-agnostic bulk patch updating matching players across both `v3_compat` and `v4_clean` tables.
+     * Eliminates direct SQL writes to folded slot/equip columns (`wep`, `itms0..6`, `artk`, etc.).
+     *
+     * @param string               $whereSql
+     * @param array<string, mixed> $canonicalFields
+     * @param object|null          $db
+     * @return int Affected player row count
+     */
+    public function batchPatchWhere(string $whereSql, array $canonicalFields, $db = null): int
+    {
+        if (empty($canonicalFields)) {
+            return 0;
+        }
+        $dbConn = $db !== null ? $db : ($this->room->get('db') ?? ($GLOBALS['db'] ?? null));
+        if ($dbConn === null) {
+            return 0;
+        }
+        $tableName = "{$this->room->getTablePrefix()}players";
+        $schemaMode = PlayerRowCodec::detectTableMode($dbConn, $tableName);
+
+        // Fast direct SQL path only on v3_compat or InMemoryDbDriver when caller didn't need JSON packing
+        if ($schemaMode !== PlayerRowCodec::MODE_V4_CLEAN) {
+            $res = $dbConn->query("SELECT pid FROM {$tableName} WHERE {$whereSql}");
+            $pids = [];
+            while ($r = $dbConn->fetch_array($res)) {
+                if (!is_array($r) || !isset($r['pid'])) {
+                    break;
+                }
+                $pids[] = (int)$r['pid'];
+            }
+            if (empty($pids)) {
+                return 0;
+            }
+            $escaped = $this->escapeForDb($dbConn, $canonicalFields);
+            $dbConn->array_update($tableName, $escaped, $whereSql);
+            foreach ($pids as $pid) {
+                $this->invalidateSnapshot($pid);
+            }
+            return count($pids);
+        }
+
+        $res = $dbConn->query("SELECT * FROM {$tableName} WHERE {$whereSql}");
+        $rows = [];
+        while ($r = $dbConn->fetch_array($res)) {
+            if (!is_array($r) || !isset($r['pid'])) {
+                break;
+            }
+            $rows[] = PlayerRowCodec::decodeRow($r);
+        }
+        foreach ($rows as $row) {
+            $updated = $row;
+            foreach ($canonicalFields as $k => $v) {
+                $updated[$k] = $v;
+            }
+            $v4Diff = PlayerRowCodec::encodeDiffToV4($canonicalFields, $updated);
+            if (!empty($v4Diff)) {
+                $v4Escaped = $this->escapeForDb($dbConn, $v4Diff);
+                $dbConn->array_update($tableName, $v4Escaped, "pid='" . (int)$row['pid'] . "'");
+            }
+            $this->invalidateSnapshot((int)$row['pid']);
+        }
+        return count($rows);
+    }
+
+    /**
+     * @param mixed                $dbConn
+     * @param array<string, mixed> $row
+     * @return array<string, mixed>
+     */
+    private function escapeForDb($dbConn, array $row): array
+    {
+        if (!($dbConn instanceof \dbstuff)) {
+            return $row;
+        }
+        $out = [];
+        foreach ($row as $k => $v) {
+            if (is_array($v)) {
+                $v = (string)json_encode($v, JSON_UNESCAPED_UNICODE);
+            }
+            if (is_bool($v)) {
+                $out[$k] = $v ? 1 : 0;
+            } elseif (is_null($v)) {
+                $out[$k] = '';
+            } elseif (is_int($v) || is_float($v)) {
+                $out[$k] = $v;
+            } else {
+                $out[$k] = addslashes((string)$v);
+            }
+        }
+        return $out;
     }
 
     public function getLastSavedColumnCount(): int

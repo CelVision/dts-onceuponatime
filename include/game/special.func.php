@@ -139,7 +139,11 @@ function oneonone($sb,$sf){
 	$a2=$edata['artk'];
 	if (($a1==$sf)&&($a2=='XY')){
 		$artk='XX';
-		$db->query ( "UPDATE {$tablepre}players SET artk='XX' WHERE `name` ='$sb' AND type=0 ");
+		if (function_exists('engine_actor_repo')) {
+			engine_actor_repo()->batchPatchWhere("`name`='$sb' AND type=0", array('artk' => 'XX'), $db);
+		} else {
+			$db->query ( "UPDATE {$tablepre}players SET artk='XX' WHERE `name` ='$sb' AND type=0 ");
+		}
 		$taunt='约战成立！';
 		$db->query("INSERT INTO {$tablepre}chat (type,`time`,send,msg) VALUES ('4','$now','$name','$taunt')");
 	}

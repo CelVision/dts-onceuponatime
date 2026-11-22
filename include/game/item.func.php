@@ -1768,8 +1768,18 @@ function itemuse($itmn,&$data=NULL) {
 		} elseif ($itm == '凸眼鱼') {
 			//global $db, $tablepre, $name,$now,$corpseprotect;
 			$tm = $now - $corpseprotect;//尸体保护
-			$db->query ( "UPDATE {$tablepre}players SET weps='0',wep2s='0',arbs='0',arhs='0',aras='0',arfs='0',arts='0',itms0='0',itms1='0',itms2='0',itms3='0',itms4='0',itms5='0',itms6='0',money='0' WHERE hp <= 0 AND endtime <= $tm" );
-			$cnum = $db->affected_rows ();
+			$clearPatch = array(
+				'weps' => '0', 'wep2s' => '0', 'arbs' => '0', 'arhs' => '0',
+				'aras' => '0', 'arfs' => '0', 'arts' => '0',
+				'itms0' => '0', 'itms1' => '0', 'itms2' => '0', 'itms3' => '0',
+				'itms4' => '0', 'itms5' => '0', 'itms6' => '0', 'money' => '0',
+			);
+			$cnum = function_exists('engine_actor_repo')
+				? engine_actor_repo()->batchPatchWhere("hp <= 0 AND endtime <= $tm", $clearPatch, $db)
+				: (function() use ($db, $tablepre, $tm) {
+					$db->query("UPDATE {$tablepre}players SET weps='0',wep2s='0',arbs='0',arhs='0',aras='0',arfs='0',arts='0',itms0='0',itms1='0',itms2='0',itms3='0',itms4='0',itms5='0',itms6='0',money='0' WHERE hp <= 0 AND endtime <= $tm");
+					return $db->affected_rows();
+				})();
 			addnews ( $now, 'corpseclear', $name, $cnum ,$nick);
 			$log .= "使用了<span class=\"yellow\">$itm</span>。<br>突然刮起了一阵怪风，吹走了地上的{$cnum}具尸体！<br>";
 			$itms --; $isk = $cnum;
@@ -2983,7 +2993,16 @@ function itemuse($itmn,&$data=NULL) {
 			include_once GAME_ROOT . './include/state.func.php';
 			death ( 'sdestruct', '', 0, $itm );
 			# But wait, since you exploded, you can't leave a body!
-			$db->query ( "UPDATE {$tablepre}players SET weps='0',arbs='0',arhs='0',aras='0',arfs='0',arts='0',itms0='0',itms1='0',itms2='0',itms3='0',itms4='0',itms5='0',itms6='0',money='0' WHERE pid = {$pid} " );
+			$sdestructPatch = array(
+				'weps' => '0', 'arbs' => '0', 'arhs' => '0', 'aras' => '0', 'arfs' => '0', 'arts' => '0',
+				'itms0' => '0', 'itms1' => '0', 'itms2' => '0', 'itms3' => '0', 'itms4' => '0', 'itms5' => '0', 'itms6' => '0',
+				'money' => '0',
+			);
+			if (function_exists('engine_actor_repo')) {
+				engine_actor_repo()->batchPatchWhere("pid = " . (int)$pid, $sdestructPatch, $db);
+			} else {
+				$db->query ( "UPDATE {$tablepre}players SET weps='0',arbs='0',arhs='0',aras='0',arfs='0',arts='0',itms0='0',itms1='0',itms2='0',itms3='0',itms4='0',itms5='0',itms6='0',money='0' WHERE pid = {$pid} " );
+			}
 		} elseif($itm == '【我太帅啦！】') {
 			# Joke Item, fill the user's bag with garbage items.
 			$log .= "按下这个按钮后，你突然有了一种神奇的想表现自己的欲望，<br>

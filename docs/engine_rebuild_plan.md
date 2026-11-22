@@ -371,17 +371,17 @@ src/
 - [x] **M4.2**：对局实体与地面物/陷阱全内存化，实现单房间串行队列无锁结算（`RoomInstance` / `InMemoryDbDriver` / `BattleCommandQueue` / `BattleActionRunner` + `WsServer` 上行 `cmd` 指令直通与 5s 异步快照持久化）。
 
 ### 阶段 4.5：领域模型规范化、遗留低效表达清理与高效数据库管理（M4.5）
-- [ ] **M4.5.1**：落地兼容门面与双向引用视图（`ClbParaBag` 6 子域、`GameVarsBag` 3 生命周期域、`ItemSlotView`、`StatusSlotRegistry`），保持与旧 `$pdata` / `$GLOBALS` 100% 互通。
-- [ ] **M4.5.2**：落地 `GameLogger`（`engine_log()`）语义反馈器与核心路径 `$log .=` 双轨解耦（同步产出兼容 HTML 与结构化 `DomainEvent`，收口内联 `<script>`）。
-- [ ] **M4.5.3**：按“Batch A 探索 → Batch B 装备背包 → Batch C 战斗技能 → Batch D 成就与世界状态”四批次缓步替换旧表达（每批全绿回归）。
-- [ ] **M4.5.4**：落地 `RoomInstance` / `ActorRepository` 列级 Dirty Diff 增量持久化，并对齐更新 `gamedata/sql/` 权威基准脚本（InnoDB + `utf8mb4`）。
-- [ ] **M4.5.5**：落地 `PlayerRowCodec` 双模适配器与 Schema v4 迁移脚本（`players` 表 161 列 → 46 列高内聚结构，零停机切换）。
+- [x] **M4.5.1**：落地兼容门面与双向引用视图（`ClbParaBag` 6 子域、`GameVarsBag` 3 生命周期域、`ItemSlotView`、`StatusSlotRegistry`），保持与旧 `$pdata` / `$GLOBALS` 100% 互通。
+- [x] **M4.5.2**：落地 `GameLogger`（`engine_log()`）语义反馈器与核心路径 `$log .=` 双轨解耦（同步产出兼容 HTML 与结构化 `DomainEvent`，收口内联 `<script>`）。
+- [x] **M4.5.3**：按“Batch A 探索 → Batch B 装备背包 → Batch C 战斗技能 → Batch D 成就与世界状态”四批次缓步替换旧表达（每批全绿回归）。
+- [x] **M4.5.4**：落地 `RoomInstance` / `ActorRepository` 列级 Dirty Diff 增量持久化，并对齐更新 `gamedata/sql/` 权威基准脚本（InnoDB + `utf8mb4`）。
+- [x] **M4.5.5**：落地 `PlayerRowCodec` 双模适配器与 Schema v4 迁移脚本（`players` 表 161 列 → 46 列高内聚结构，零停机切换）。
 
 ### 阶段 4.6：`gamedata/cache/` 游戏配置表标准化与统一加载架构（M4.6）
-- [ ] **M4.6.1**：扩展 `ConfigRepository` 统一配置读取器（`getLootPool` / `getTieredLootPool` / `getShopCatalog` / `getSynchroRecipes` / `getOverlayRecipes` / `getWeaponChanges`），支持 `gamedata/config/*.json` 优先与旧 CSV/`<<<EOT` 兼容兜底，并内置常驻进程缓存。
-- [ ] **M4.6.2**：将 `item.func.php`、`club37.func.php`、`valid.php`、`system.func.php`、`itemmain.func.php`、`special.func.php`、`itemplace.func.php`、`resources.func.php` 及 `help*.php` 切换至统一读取器，彻底修复 Stage 4 常驻进程 `include_once` 二次开箱变量丢失 Bug。
-- [ ] **M4.6.3**：在 `gamedata/config/` 生成 3 张含 `_schema_index` 注释的聚合 JSON 总表（`loot_pools_1.json`、`shop_catalog_1.json`、`special_craft_1.json`）及索引手册 `README_SCHEMA.md`；先采用**方案 B**将 21 个旧文件改造为带数据类型注释的薄兼容转发桩，并在 `localhost` 完成 `tests/test_engine_stage4_6_cache_config.php` 与全链路实机验证。
-- [ ] **M4.6.4**：在 `localhost` 全量验证无误并确认无任何隐式依赖后，切换为**方案 A**正式删除 `gamedata/cache/` 下 21 个过渡碎片桩文件，使 `gamedata/config/*.json` 成为唯一权威游戏数值源。
+- [x] **M4.6.1**：扩展 `ConfigRepository` 统一配置读取器（`getLootPool` / `getTieredLootPool` / `getShopCatalog` / `getSynchroRecipes` / `getOverlayRecipes` / `getWeaponChanges`），支持 `gamedata/config/*.json` 优先与旧 CSV/`<<<EOT` 兼容兜底，并内置常驻进程缓存。
+- [x] **M4.6.2**：将 `item.func.php`、`club37.func.php`、`valid.php`、`system.func.php`、`itemmain.func.php`、`special.func.php`、`itemplace.func.php`、`resources.func.php`、`devtools/printitm.func.php` 及 `help*.php` 切换至统一读取器，彻底修复 Stage 4 常驻进程 `include_once` 二次开箱变量丢失 Bug。
+- [x] **M4.6.3**：在 `gamedata/config/` 生成 3 张含 `_schema_index` 注释的聚合 JSON 总表（`loot_pools_1.json`、`shop_catalog_1.json`、`special_craft_1.json`）及索引手册 `README_SCHEMA.md`；先采用**方案 B**将 21 个旧文件改造为带数据类型注释的薄兼容转发桩，并在 `localhost` 完成 `tests/test_engine_stage4_6_cache_config.php` 与全链路实机验证。
+- [x] **M4.6.4**：在 `localhost` 全量验证无误并确认无任何隐式依赖后，切换为**方案 A**正式删除 `gamedata/cache/` 下 21 个过渡碎片桩文件，使 `gamedata/config/*.json` 成为唯一权威游戏数值源。
 
 ### 阶段五：即时互动图形战场（M5）
 - [ ] **M5.1**：`ActorState` 与局部地图扩展 2D 空间坐标与碰撞规则。
@@ -442,5 +442,18 @@ src/
   - 抽离 [command.php](file:///c:/inetpub/wwwroot/command.php) 主体业务至共享执行器 [command_runner.inc.php](file:///c:/inetpub/wwwroot/include/game/command_runner.inc.php)，并落地单房间 FIFO 队列 [BattleCommandQueue.php](file:///c:/inetpub/wwwroot/src/Engine/Battle/BattleCommandQueue.php) 与全局符号隔离执行器 [BattleActionRunner.php](file:///c:/inetpub/wwwroot/src/Engine/Battle/BattleActionRunner.php)，实现同一房间指令严格串行零竞态结算。
   - 在 [WsServer.php](file:///c:/inetpub/wwwroot/src/Engine/Gateway/WsServer.php) 与 [game20130526.js](file:///c:/inetpub/wwwroot/include/game20130526.js) 接入 `type: "cmd"` → `"cmd_result"` 全双工 WS 通道（内置 4s 超时与断线自动回退 HTTP `command.php` 降级机制）、5s 周期/局末/关服自动快照写回、以及与 1Hz `RoomTimer` 和外部 HTTP 指令的刷新重加载联动。
 - **验证与联调**：新增 [test_engine_stage4_memory.php](file:///c:/inetpub/wwwroot/tests/test_engine_stage4_memory.php)，覆盖契约序列化、纯内存零 SQL 驱动、双玩家拾取同一物品串行竞态消除、`move`/`search` 内存执行、增量脏写回与 WS `cmd` 回环闭环，全部 13 套测试与 IIS 冒烟通过。
+
+### 2026-11-23 — 阶段 4.5 与 阶段 4.6 完成（M4.5.1–M4.5.5 + M4.6.1–M4.6.4）
+- **M4.6（配置表 JSON 标准化与 Option B → Option A 切换）**：
+  - 扩展 [ConfigRepository.php](file:///c:/inetpub/wwwroot/src/Engine/Config/ConfigRepository.php)（`getLootPool`、`getTieredLootPool`、`drawRandomItem`、`getShopCatalog`、`getSynchroRecipes`、`getOverlayRecipes`、`getWeaponChanges`、`getDataSourceMtime`），内置进程缓存、UTF-8 多字节换行安全拆分（避免 `\R` 无 `/u` 误拆 UTF-8 `0x85` 字节）及重入保护。
+  - 将 [item.func.php](file:///c:/inetpub/wwwroot/include/game/item.func.php)、[club37.func.php](file:///c:/inetpub/wwwroot/include/game/club37.func.php)、[valid.php](file:///c:/inetpub/wwwroot/valid.php)、[system.func.php](file:///c:/inetpub/wwwroot/include/system.func.php)、[itemmain.func.php](file:///c:/inetpub/wwwroot/include/game/itemmain.func.php)、[special.func.php](file:///c:/inetpub/wwwroot/include/game/special.func.php)、[resources.func.php](file:///c:/inetpub/wwwroot/include/resources.func.php)、[itemplace.func.php](file:///c:/inetpub/wwwroot/include/game/itemplace.func.php)、[printitm.func.php](file:///c:/inetpub/wwwroot/include/devtools/printitm.func.php)、[help.php](file:///c:/inetpub/wwwroot/help.php) 与 [helpmix.php](file:///c:/inetpub/wwwroot/helpmix.php) 全部迁移至 `ConfigRepository`，修复 Stage 4 常驻网关二次开袋局部变量丢失 bug。
+  - 落地 `gamedata/config/` 3 张含 `_schema_index` 注释的聚合 JSON（[loot_pools_1.json](file:///c:/inetpub/wwwroot/gamedata/config/loot_pools_1.json)、[shop_catalog_1.json](file:///c:/inetpub/wwwroot/gamedata/config/shop_catalog_1.json)、[special_craft_1.json](file:///c:/inetpub/wwwroot/gamedata/config/special_craft_1.json)）与 [README_SCHEMA.md](file:///c:/inetpub/wwwroot/gamedata/config/README_SCHEMA.md)；经方案 B 在 `localhost` 全量验通后切换为方案 A，正式删除 `gamedata/cache/` 下 21 个旧过渡文件。
+- **M4.5.1–M4.5.3（领域门面、双轨日志与四批次渐进清理）**：
+  - 落地双向零拷贝门面 [ClbParaBag.php](file:///c:/inetpub/wwwroot/src/Engine/State/ClbParaBag.php)（6 子域）、[GameVarsBag.php](file:///c:/inetpub/wwwroot/src/Engine/State/GameVarsBag.php)（3 生命周期）、[ItemSlotView.php](file:///c:/inetpub/wwwroot/src/Engine/State/ItemSlotView.php) 与 [StatusSlotRegistry.php](file:///c:/inetpub/wwwroot/src/Engine/State/StatusSlotRegistry.php)（显式映射 5 活跃 status 槽位并标记 22 零引用废弃列 `@deprecated`），挂载至 `ActorState` / `RoomContext`。
+  - 落地双轨 [GameLogger.php](file:///c:/inetpub/wwwroot/src/Engine/Event/GameLogger.php) 与 `engine_log()`，收口 `command_runner.inc.php` 眩晕内联 `<script>` 计时器至 `ActionResult::$timerMs`，并按 Batch A–D 完成 `search_queue` / `search` / `elementmix` / `itemmix` / `dice` / `revattr_extra` / `revbattle` / `item` / `system` 语义改造。
+- **M4.5.4–M4.5.5（列级 Dirty Diff、SQL 对齐与 Schema v4 双模演进）**：
+  - 升级 [RoomInstance.php](file:///c:/inetpub/wwwroot/src/Engine/Battle/RoomInstance.php) 与 [ActorRepository.php](file:///c:/inetpub/wwwroot/src/Engine/State/ActorRepository.php) 实现列级 Dirty Diff 增量更新（仅落盘变更列）与 Schema 无关批改助手 `batchPatchWhere()`；同步重构 [club37.func.php](file:///c:/inetpub/wwwroot/include/game/club37.func.php)、[song.inc.php](file:///c:/inetpub/wwwroot/include/game/song.inc.php)、[special.func.php](file:///c:/inetpub/wwwroot/include/game/special.func.php) 与 [item.func.php](file:///c:/inetpub/wwwroot/include/game/item.func.php) 中的 5 处非标量 `players` 原生 `UPDATE`。
+  - 对齐更新 [players.sql](file:///c:/inetpub/wwwroot/gamedata/sql/players.sql)、[reset.sql](file:///c:/inetpub/wwwroot/gamedata/sql/reset.sql)、[shopitem.sql](file:///c:/inetpub/wwwroot/gamedata/sql/shopitem.sql) 与 [all.sql](file:///c:/inetpub/wwwroot/gamedata/sql/all.sql) 至 `InnoDB + utf8mb4` 权威基准；落地 [PlayerRowCodec.php](file:///c:/inetpub/wwwroot/src/Engine/Persistence/PlayerRowCodec.php)、[players_v4.sql](file:///c:/inetpub/wwwroot/gamedata/sql/players_v4.sql)（40 标量列 + 6 JSON 列）与 [migrate_v3_to_v4.sql](file:///c:/inetpub/wwwroot/gamedata/sql/migrate_v3_to_v4.sql)，并在本机 MySQL 5.7.44 临时 v4 表上验证通过。
+- **验证与存档**：新增 [test_engine_stage4_5_normalization.php](file:///c:/inetpub/wwwroot/tests/test_engine_stage4_5_normalization.php) 与 [test_engine_stage4_6_cache_config.php](file:///c:/inetpub/wwwroot/tests/test_engine_stage4_6_cache_config.php)，15 套全量测试与 IIS 全入口冒烟全通（0 BOM，0 语法错误）。
 
 > **下一里程碑**：进入 **阶段五（M5：2D 空间坐标与即时互动图形战场）**。

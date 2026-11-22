@@ -92,11 +92,12 @@
 					
 		$db->query("INSERT INTO {$tablepre}chat (type,`time`,send,recv,msg) VALUES ('0','$now','$name','{$mapinfo['plsinfo'][$pls]}','♪♪la la la la♪♪...')");
 		
-		//$result = $db->query("select * from {$tablepre}players where pls='$pls' and hp>0 and type=0");
-		$db->query ( "UPDATE {$tablepre}players SET wep='鸡肉' WHERE `pls` ={$pls} AND hp>0 AND type=0 ");
-		$db->query ( "UPDATE {$tablepre}players SET wepk='wc' WHERE `pls` ={$pls} AND hp>0 AND type=0 ");
-		$db->query ( "UPDATE {$tablepre}players SET weps=wepes=55 WHERE `pls` ={$pls} AND hp>0 AND type=0 ");
-		$db->query ( "UPDATE {$tablepre}players SET wepsk='z' WHERE `pls` ={$pls} AND hp>0 AND type=0 ");
+		$chickenWep = array('wep' => '鸡肉', 'wepk' => 'wc', 'wepe' => 55, 'weps' => 55, 'wepsk' => 'z');
+		if (function_exists('engine_actor_repo')) {
+			engine_actor_repo()->batchPatchWhere("`pls`={$pls} AND hp>0 AND type=0", $chickenWep, $db);
+		} else {
+			$db->query ( "UPDATE {$tablepre}players SET wep='鸡肉',wepk='wc',weps=55,wepe=55,wepsk='z' WHERE `pls` ={$pls} AND hp>0 AND type=0 ");
+		}
 		addnoise($sn,'__',$now,$pls,0,0,$sn);
 		addnews($now,'song',$name,$mapinfo['plsinfo'][$pls],$noiseinfo[$sn],$nick);
 		return;

@@ -1255,7 +1255,12 @@ function c37_trigger_random_song(&$data, $sk_name)
 		$log .= "♪翼失いながらも優しくて♪<br>♪今は静かに眠る这个手の中で♪<br>♪ありがとう　感謝の言葉♪<br>♪あなたは教えてくれたよ　鶏肉♪<br>";
 		if (!empty($db)) {
 			$db->query("INSERT INTO {$tablepre}chat (type,`time`,send,recv,msg) VALUES ('0','$now','{$data['name']}','{$pls_name}','♪♪la la la la♪♪...')");
-			$db->query("UPDATE {$tablepre}players SET wep='鸡肉',wepk='wc',weps=55,wepe=55,wepsk='z' WHERE `pls`={$pls} AND hp>0 AND type=0");
+			$chickenWep = array('wep' => '鸡肉', 'wepk' => 'wc', 'wepe' => 55, 'weps' => 55, 'wepsk' => 'z');
+			if (function_exists('engine_actor_repo')) {
+				engine_actor_repo()->batchPatchWhere("`pls`={$pls} AND hp>0 AND type=0", $chickenWep, $db);
+			} else {
+				$db->query("UPDATE {$tablepre}players SET wep='鸡肉',wepk='wc',weps=55,wepe=55,wepsk='z' WHERE `pls`={$pls} AND hp>0 AND type=0");
+			}
 		}
 		$data['wep'] = '鸡肉';
 		$data['wepk'] = 'wc';

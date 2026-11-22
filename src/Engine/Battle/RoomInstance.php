@@ -4,6 +4,7 @@ namespace NMForce\PHPDTS\Engine\Battle;
 
 use NMForce\PHPDTS\Engine\Battle\Contract\InitRoomPayload;
 use NMForce\PHPDTS\Engine\Battle\Contract\SettleMatchPayload;
+use NMForce\PHPDTS\Engine\Persistence\PlayerRowCodec;
 
 /**
  * In-memory authoritative state container for a single active room (M4.2).
@@ -189,7 +190,7 @@ class RoomInstance
         $resPlayers = $realDb->query("SELECT * FROM {$tablePrefix}players");
         if ($resPlayers) {
             while ($row = $realDb->fetch_array($resPlayers)) {
-                $players[] = $row;
+                $players[] = PlayerRowCodec::decodeRow($row);
             }
         }
 
@@ -926,6 +927,7 @@ class RoomInstance
         if (empty($dirtyMap)) {
             return 0;
         }
+        $isV4PlayerTable = ($pkCol === 'pid' && PlayerRowCodec::detectTableMode($realDb, $tableName) === PlayerRowCodec::MODE_V4_CLEAN);
         $count = 0;
         foreach (array_keys($dirtyMap) as $id) {
             if (!isset($rows[$id])) {
@@ -941,11 +943,17 @@ class RoomInstance
                     unset($dirtyMap[$id]);
                     continue;
                 }
-                $upd = $this->escapeRowForDb($realDb, $baseRow);
+                $writeRaw = $isV4PlayerTable ? PlayerRowCodec::encodeDiffToV4($baseRow, $rows[$id]) : $baseRow;
+                if (empty($writeRaw)) {
+                    unset($dirtyMap[$id]);
+                    continue;
+                }
+                $upd = $this->escapeRowForDb($realDb, $writeRaw);
                 $realDb->array_update($tableName, $upd, "{$pkCol} = " . (int)$id);
                 $columnsUpdated += count($upd);
             } else {
-                $row = $this->escapeRowForDb($realDb, $rows[$id]);
+                $writeRaw = $isV4PlayerTable ? PlayerRowCodec::encodeToV4($rows[$id], true) : $rows[$id];
+                $row = $this->escapeRowForDb($realDb, $writeRaw);
                 $realDb->array_insert($tableName, $row, 1, $pkCol);
                 $persistedMap[$id] = true;
                 $columnsUpdated += count($row);

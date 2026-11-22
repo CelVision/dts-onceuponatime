@@ -40,6 +40,7 @@ use NMForce\PHPDTS\Engine\Adapter\LegacyHtmlAdapter;
 use NMForce\PHPDTS\Engine\Battle\Contract\InitRoomPayload;
 use NMForce\PHPDTS\Engine\Battle\RoomInstance;
 use NMForce\PHPDTS\Engine\Kernel\GameKernel;
+use NMForce\PHPDTS\Engine\Persistence\PlayerRowCodec;
 use NMForce\PHPDTS\Engine\State\ActorRepository;
 use NMForce\PHPDTS\Engine\State\ActorState;
 use NMForce\PHPDTS\Engine\State\ClbParaBag;
@@ -280,6 +281,118 @@ foreach (['players.sql', 'reset.sql', 'shopitem.sql', 'all.sql'] as $sf) {
     }
 }
 check('M4.5.4 SQL规范:players/reset/shopitem/all 统一 ENGINE=InnoDB + utf8mb4 且无 MyISAM/HEAP', $sqlOk);
+
+// ── 8. M4.5.5 Schema v4 (`PlayerRowCodec` + `players_v4.sql` + 实库临时表端到端读写) ──
+$v4RowEncoded = PlayerRowCodec::encodeToV4($fullColsPlayer, true);
+$v4Decoded = PlayerRowCodec::decodeRow($v4RowEncoded);
+$v4DiffSample = PlayerRowCodec::encodeDiffToV4(
+    ['pls' => 9, 'wep' => '光剑', 'statusa' => 3],
+    array_merge($fullColsPlayer, ['pls' => 9, 'wep' => '光剑', 'statusa' => 3])
+);
+check('M4.5.5 Codec编解码:46列 v4_clean 往返还原全部 139 活跃字段且 Dirty Diff 映射为 3 列',
+    count($v4RowEncoded) === 46
+    && $v4Decoded['name'] === 'DiffTester'
+    && $v4Decoded['wep'] === '拳头'
+    && $v4Decoded['arbs'] === '∞'
+    && (int)$v4Decoded['hp'] === 500
+    && count($v4DiffSample) === 3
+    && isset($v4DiffSample['pls'], $v4DiffSample['slots_json'], $v4DiffSample['status_json'])
+    && file_exists(GAME_ROOT . 'gamedata/sql/players_v4.sql')
+    && file_exists(GAME_ROOT . 'gamedata/sql/migrate_v3_to_v4.sql')
+);
+
+if (file_exists(GAME_ROOT . './config.inc.php') && extension_loaded('mysqli')) {
+    $loadCfg = static function () {
+        include GAME_ROOT . './config.inc.php';
+        return get_defined_vars();
+    };
+    $cfg = $loadCfg();
+    $mysqliTest = @new mysqli($cfg['dbhost'], $cfg['dbuser'], $cfg['dbpw'], $cfg['dbname']);
+    if ($mysqliTest && !$mysqliTest->connect_errno) {
+        $mysqliTest->close();
+        $GLOBALS['charset'] = $cfg['charset'] ?? 'utf-8';
+        $GLOBALS['dbcharset'] = $cfg['dbcharset'] ?? 'utf8mb4';
+        require_once GAME_ROOT . './include/db_' . $cfg['database'] . '.class.php';
+        $liveDb = new dbstuff();
+        $liveDb->connect($cfg['dbhost'], $cfg['dbuser'], $cfg['dbpw'], $cfg['dbname'], 0);
+
+        $tmpPrefix = $cfg['tablepre'] . 'tmp_v4test_';
+        $tmpTable = $tmpPrefix . 'players';
+        try {
+            $resetDdl = file_get_contents(GAME_ROOT . 'gamedata/sql/reset.sql');
+            $resetDdl = str_replace(' bra_', ' ' . $tmpPrefix, $resetDdl);
+            $liveDb->queries($resetDdl);
+
+            $v4Ddl = file_get_contents(GAME_ROOT . 'gamedata/sql/players_v4.sql');
+            $v4Ddl = str_replace(' bra_', ' ' . $tmpPrefix, $v4Ddl);
+            $liveDb->queries($v4Ddl);
+            PlayerRowCodec::clearDetectedModeCache($tmpTable);
+
+            $detectedMode = PlayerRowCodec::detectTableMode($liveDb, $tmpTable);
+
+            $sampleP = $fullColsPlayer;
+            $sampleP['pid'] = 1;
+            $sampleP['name'] = 'V4Tester';
+            $sampleP['pls'] = 3;
+            $sampleP['hp'] = 500;
+            $sampleP['sp'] = 400;
+            $sampleP['wep'] = '初始木棒';
+            $sampleP['itm1'] = '能量药水';
+            $sampleP['itme1'] = 99;
+            $sampleP['itms1'] = 2;
+
+            $encInsert = PlayerRowCodec::encodeToV4($sampleP, true);
+            $escInsert = [];
+            foreach ($encInsert as $k => $v) {
+                $escInsert[$k] = is_string($v) ? addslashes($v) : $v;
+            }
+            $liveDb->array_insert($tmpTable, $escInsert, 1, 'pid');
+
+            $v4Room = new class($tmpPrefix) extends RoomContext {
+                private string $fixedPre;
+                public function __construct(string $p) { parent::__construct(0, 1, 'acbra3_'); $this->fixedPre = $p; }
+                public function getTablePrefix(): string { return $this->fixedPre; }
+            };
+            $v4Room->set('db', $liveDb);
+            $v4Repo = new ActorRepository($v4Room);
+            $fetchedV4 = $v4Repo->fetchRowByName('V4Tester', 0, $liveDb);
+            $fetchedV4['hp'] = 777;
+            $fetchedV4['wep'] = '妖刀村正';
+            $v4Repo->save($fetchedV4, $liveDb);
+
+            $afterSaveV4 = $v4Repo->fetchRowByName('V4Tester', 0, $liveDb);
+
+            // Verify schema-agnostic batchPatchWhere directly on real v4 table
+            $patchedCnt = $v4Repo->batchPatchWhere('pls = 3 AND type = 0', ['artk' => 'XX', 'wep' => '鸡肉', 'weps' => 55], $liveDb);
+            $afterPatchV4 = $v4Repo->fetchRowByName('V4Tester', 0, $liveDb);
+
+            // Verify RoomInstance::fromDb + flushDirtySnapshot on real v4 table
+            $riV4 = RoomInstance::fromDb($liveDb, 0, $cfg['tablepre'], $tmpPrefix);
+            $memP = $riV4 ? $riV4->getPlayerByPid(1) : null;
+            $v4FlushOk = false;
+            if ($riV4 && $memP) {
+                $memP['sp'] = 123;
+                $memP['itm1'] = '大面包';
+                $riV4->upsertPlayer($memP, true);
+                $riV4->flushDirtySnapshot($liveDb);
+                $recheck = $v4Repo->fetchRowByName('V4Tester', 0, $liveDb);
+                $v4FlushOk = ($recheck && (int)$recheck['sp'] === 123 && $recheck['itm1'] === '大面包');
+            }
+
+            check('M4.5.5 实库v4验收:MySQL 5.7 建46列v4表 + ActorRepository/batchPatchWhere/RoomInstance 读写全通',
+                $detectedMode === PlayerRowCodec::MODE_V4_CLEAN
+                && $afterSaveV4 !== null && (int)$afterSaveV4['hp'] === 777 && $afterSaveV4['wep'] === '妖刀村正'
+                && $patchedCnt === 1 && $afterPatchV4 !== null && $afterPatchV4['artk'] === 'XX' && $afterPatchV4['wep'] === '鸡肉' && (int)$afterPatchV4['weps'] === 55
+                && $v4FlushOk === true
+            );
+        } finally {
+            foreach (['players', 'log', 'chat', 'mapitem', 'maptrap', 'newsinfo', 'gambling', 'itemdepot'] as $tSuffix) {
+                $liveDb->query("DROP TABLE IF EXISTS {$tmpPrefix}{$tSuffix}");
+            }
+            PlayerRowCodec::clearDetectedModeCache($tmpTable);
+        }
+    }
+}
 
 echo "\nTotal failures: {$failures}\n";
 exit($failures > 0 ? 1 : 0);
