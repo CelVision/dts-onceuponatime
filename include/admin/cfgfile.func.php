@@ -148,3 +148,179 @@ function admin_npcdict_edit_table($d) {
 	$t .= '<tr><th>社团技能参数</th><td colspan="5"><textarea name="str_clubskillpara" cols="90" rows="2">'.htmlspecialchars($csp).'</textarea>（JSON格式，留空表示不修改）</td></tr>';
 	return $t;
 }
+
+// ── M4.6 JSON 数值配置管理助手（jsoncfgmng 使用，底层委派 JsonConfigEditor）──
+
+function admin_json_domain_registry() {
+	return \NMForce\PHPDTS\Engine\Config\JsonConfigEditor::domainRegistry();
+}
+
+function admin_json_schema_columns($schemaName) {
+	return \NMForce\PHPDTS\Engine\Config\JsonConfigEditor::schemaColumns((string)$schemaName);
+}
+
+function admin_json_normalize_scalar($raw, $type, $allowInf = false) {
+	return \NMForce\PHPDTS\Engine\Config\JsonConfigEditor::normalizeScalar($raw, (string)$type, (bool)$allowInf);
+}
+
+function admin_json_read_row_flat($schemaName, $row) {
+	return \NMForce\PHPDTS\Engine\Config\JsonConfigEditor::flattenRow((string)$schemaName, is_array($row) ? $row : Array());
+}
+
+function admin_json_write_row_struct($schemaName, $flat, $origRow = null) {
+	return \NMForce\PHPDTS\Engine\Config\JsonConfigEditor::buildStructuredRow((string)$schemaName, $flat, is_array($origRow) ? $origRow : null);
+}
+
+function admin_json_row_matches($schemaName, $row, $kw) {
+	if($kw === '') return true;
+	$flat = admin_json_read_row_flat($schemaName, $row);
+	foreach($flat as $v) {
+		if(stripos((string)$v, $kw) !== false) return true;
+	}
+	return false;
+}
+
+function admin_json_table_header($schemaName, $allowDel = true) {
+	$cols = admin_json_schema_columns($schemaName);
+	$h = '<tr><th width="40">#</th>';
+	foreach($cols as $c) {
+		$h .= '<th>'.htmlspecialchars($c['label']).'</th>';
+	}
+	if($allowDel) {
+		$h .= '<th width="36">删</th>';
+	}
+	$h .= '</tr>';
+	return $h;
+}
+
+function admin_json_table_rows($schemaName, $rows, $indices, $allowDel = true) {
+	$cols = admin_json_schema_columns($schemaName);
+	$html = '';
+	foreach($indices as $idx) {
+		if(!isset($rows[$idx]) || !is_array($rows[$idx])) continue;
+		$flat = admin_json_read_row_flat($schemaName, $rows[$idx]);
+		$html .= '<tr><td class="grey" style="text-align:center;">'.$idx.'</td>';
+		foreach($cols as $c) {
+			$k = $c['key'];
+			$val = isset($flat[$k]) ? $flat[$k] : '';
+			$sz = intval($c['size']);
+			$ro = !empty($c['readonly']) ? ' readonly="readonly" style="background:#222;color:#bbb;"' : '';
+			$html .= '<td><input size="'.$sz.'" type="text" name="row_'.$idx.'_'.$k.'" value="'.htmlspecialchars((string)$val).'"'.$ro.'></td>';
+		}
+		if($allowDel) {
+			$html .= '<td style="text-align:center;"><input type="checkbox" name="rowdel_'.$idx.'" value="1"></td>';
+		}
+		$html .= '</tr>';
+	}
+	return $html;
+}
+
+function admin_json_pagebtns($page, $total, $pagelen) {
+	$pages = $total > 0 ? (int)ceil($total / $pagelen) : 1;
+	$b = '<span class="yellow">第'.($page + 1).'/'.$pages.'页（匹配 '.$total.' 条）</span> ';
+	if($page > 0) {
+		$b .= '<input type="submit" value="上一页" onclick="$(\'command\').value=\'page_'.($page - 1).'\'"> ';
+	}
+	if(($page + 1) * $pagelen < $total) {
+		$b .= '<input type="submit" value="下一页" onclick="$(\'command\').value=\'page_'.($page + 1).'\'">';
+	}
+	return $b;
+}
+
+function admin_json_row_submitted($schemaName, $idx, $post) {
+	$cols = admin_json_schema_columns($schemaName);
+	foreach($cols as $c) {
+		if(empty($c['readonly']) && isset($post["row_{$idx}_{$c['key']}"])) return true;
+	}
+	return false;
+}
+
+function admin_json_parse_row($schemaName, $idx, $post, $origRow = null) {
+	$cols = admin_json_schema_columns($schemaName);
+	$flat = Array();
+	$origFlat = is_array($origRow) ? admin_json_read_row_flat($schemaName, $origRow) : Array();
+	foreach($cols as $c) {
+		$k = $c['key'];
+		$field = "row_{$idx}_{$k}";
+		if(!empty($c['readonly']) && isset($origFlat[$k])) {
+			$flat[$k] = $origFlat[$k];
+		} elseif(isset($post[$field])) {
+			$flat[$k] = admin_cfg_decode($post[$field]);
+		} elseif(isset($origFlat[$k])) {
+			$flat[$k] = $origFlat[$k];
+		} else {
+			$flat[$k] = '';
+		}
+	}
+	return admin_json_write_row_struct($schemaName, $flat, $origRow);
+}
+
+function admin_json_row_is_empty($schemaName, $row) {
+	return \NMForce\PHPDTS\Engine\Config\JsonConfigEditor::isRowEmpty((string)$schemaName, is_array($row) ? $row : Array());
+}
+
+function admin_json_read_scalar($data, $spec) {
+	if(!empty($spec['path']) && is_array($spec['path'])) {
+		$cur = $data;
+		foreach($spec['path'] as $seg) {
+			if(!is_array($cur) || !array_key_exists($seg, $cur)) return '';
+			$cur = $cur[$seg];
+		}
+		$val = $cur;
+	} else {
+		$val = isset($data[$spec['key']]) ? $data[$spec['key']] : '';
+	}
+	if($spec['type'] === 'list') {
+		return is_array($val) ? implode(',', $val) : (string)$val;
+	}
+	return (string)$val;
+}
+
+function admin_json_write_scalar(&$data, $spec, $rawVal) {
+	if($spec['type'] === 'list') {
+		$arr = Array();
+		foreach(explode(',', (string)$rawVal) as $part) {
+			$part = trim($part);
+			if($part !== '') $arr[] = $part;
+		}
+		$parsed = $arr;
+	} else {
+		$parsed = admin_json_normalize_scalar($rawVal, $spec['type']);
+	}
+	if(!empty($spec['path']) && is_array($spec['path'])) {
+		$ref = &$data;
+		foreach($spec['path'] as $seg) {
+			if(!isset($ref[$seg]) || !is_array($ref[$seg])) $ref[$seg] = Array();
+			$ref = &$ref[$seg];
+		}
+		$changed = ($ref !== $parsed);
+		$ref = $parsed;
+		return $changed;
+	}
+	$old = isset($data[$spec['key']]) ? $data[$spec['key']] : null;
+	$changed = ($old !== $parsed);
+	$data[$spec['key']] = $parsed;
+	return $changed;
+}
+
+function regenerate_json_config_file($file, $data) {
+	$encoded = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+	if($encoded === false) {
+		return false;
+	}
+	admin_cfg_backup($file);
+	$encoded .= "\n";
+	$bytes = file_put_contents($file, $encoded, LOCK_EX);
+	if($bytes === false) {
+		return false;
+	}
+	clearstatcache(true, $file);
+	if(function_exists('engine_config')) {
+		engine_config()->invalidateCache();
+	}
+	return true;
+}
+
+function admin_json_resolve_subpool(&$data, $domain, $subpool) {
+	return \NMForce\PHPDTS\Engine\Config\JsonConfigEditor::resolveSubpool($data, (string)$domain, (string)$subpool);
+}

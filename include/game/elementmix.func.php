@@ -12,7 +12,7 @@
 	function emix_init_elements_tags($eid,$etype,$ekey,$data)
 	{
 		global $log,$mode,$typeinfo,$elements_info,$gamecfg,$gamevars,$iteminfo,$itemspkinfo;
-		include config('elementmix',$gamecfg);
+		extract(engine_config()->getElementMixConfig($gamecfg));
 		extract($data,EXTR_REFS);
 		$tagdesc = $etype == 'dom' ? '[主]' : '[次]';
 		if(!empty($clbpara['elements']['tags'][$eid][$etype][$ekey]))
@@ -37,7 +37,7 @@
 	function emix_init_elements_info($data)
 	{
 		global $elements_info,$r_elements_info,$gamecfg,$gamevars,$iteminfo,$itemspkinfo;
-		include config('elementmix',$gamecfg);
+		extract(engine_config()->getElementMixConfig($gamecfg));
 		extract($data,EXTR_REFS);
 		include_once GAME_ROOT.'./include/game/itemplace.func.php';
 		if(!empty($clbpara['elements']['info']['d']))
@@ -133,7 +133,7 @@
 	function quick_add_mix_elements($data)
 	{
 		global $elements_info,$r_elements_info,$gamecfg,$gamevars,$iteminfo,$itemspkinfo;
-		include config('elementmix',$gamecfg);
+		extract(engine_config()->getElementMixConfig($gamecfg));
 		extract($data,EXTR_REFS);
 		include_once GAME_ROOT.'./include/game/itemplace.func.php';
 		if(!empty($clbpara['elements']['info']['d']))
@@ -182,7 +182,7 @@
 		global $now,$log,$mode,$typeinfo,$elements_info,$gamecfg,$gamevars,$exp;
 		global $db,$tablepre;
 
-		include config('elementmix',$gamecfg);
+		extract(engine_config()->getElementMixConfig($gamecfg));
 		if(!isset($data))
 		{
 			global $pdata;
@@ -324,7 +324,7 @@
 	function split_item_to_elements($iid=NULL)
 	{
 		global $log,$mode,$typeinfo,$elements_info,$gamecfg,$gamevars,$exp;
-		include config('elementmix',$gamecfg);
+		extract(engine_config()->getElementMixConfig($gamecfg));
 		if(!isset($data))
 		{
 			global $pdata;
@@ -489,7 +489,7 @@
 	function element_mix($emlist,$emnums,$domkey,$eitmemax = 100,$eitmesr = 55)
 	{
 		global $now,$log,$iteminfo,$itemspkinfo,$elements_info,$gamecfg;
-		include config('elementmix',$gamecfg);
+		extract(engine_config()->getElementMixConfig($gamecfg));
 
 		if(!isset($data))
 		{

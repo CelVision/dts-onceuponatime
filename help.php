@@ -7,10 +7,9 @@ require './include/game.func.php';
 include_once GAME_ROOT.'./include/game/itemplace.func.php';
 
 $cfgRepo = engine_room()->getConfigRepo();
-$mixfile = config('mixitem',$gamecfg);
 $mapitemfile = config('gameresource',$gamecfg);
 $vnmixfile = config('vnmixitem',$gamecfg);
-include $mixfile;
+$mixinfo = $cfgRepo->getMixRecipes($gamecfg);
 include $vnmixfile;
 $writefile = GAME_ROOT.TPLDIR.'/mixhelp.htm';
 
@@ -55,7 +54,7 @@ $ty12[1]=24;
 $ty25a[1] = Array(25,'asub'); #佣兵NPC
 
 $writeMtime = file_exists($writefile) ? (int)filemtime($writefile) : 0;
-if(filemtime($vnmixfile) > $writeMtime || filemtime($mixfile) > $writeMtime || $cfgRepo->getDataSourceMtime('shopitem',$gamecfg) > $writeMtime || filemtime($mapitemfile) > $writeMtime || $cfgRepo->getDataSourceMtime('synitem',$gamecfg) > $writeMtime || $cfgRepo->getDataSourceMtime('overlay',$gamecfg) > $writeMtime || $cfgRepo->getDataSourceMtime('present',$gamecfg) > $writeMtime || $cfgRepo->getDataSourceMtime('box',$gamecfg) > $writeMtime){
+if(filemtime($vnmixfile) > $writeMtime || $cfgRepo->getDataSourceMtime('mixitem',$gamecfg) > $writeMtime || $cfgRepo->getDataSourceMtime('shopitem',$gamecfg) > $writeMtime || filemtime($mapitemfile) > $writeMtime || $cfgRepo->getDataSourceMtime('synitem',$gamecfg) > $writeMtime || $cfgRepo->getDataSourceMtime('overlay',$gamecfg) > $writeMtime || $cfgRepo->getDataSourceMtime('present',$gamecfg) > $writeMtime || $cfgRepo->getDataSourceMtime('box',$gamecfg) > $writeMtime){
 	$mixitem = array();
 	foreach($mixinfo as $mix){
 		if($mix['class'] !== 'hidden')

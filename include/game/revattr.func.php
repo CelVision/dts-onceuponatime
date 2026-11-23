@@ -775,7 +775,7 @@ namespace revattr
 	function get_base_att_modifier(&$pa,&$pd,$active,$base_att,$tooltip=0)
 	{
 		global $weather,$log,$gamecfg;
-		include config('combatcfg',$gamecfg);
+		extract(engine_config()->getCombatConfig($gamecfg));
 		# 计算天气、姿态、策略、地点对pa攻击力的修正
 		$base_atk_per = 100;
 		//天气修正
@@ -889,7 +889,7 @@ namespace revattr
 	function get_base_def_modifier(&$pa,&$pd,$active,$total_def,$tooltip=0)
 	{
 		global $weather,$log,$gamecfg;
-		include config('combatcfg',$gamecfg);
+		extract(engine_config()->getCombatConfig($gamecfg));
 		# 计算天气、姿态、策略、地点对pd防御力的修正
 		$base_def_per = 100;
 		//天气修正

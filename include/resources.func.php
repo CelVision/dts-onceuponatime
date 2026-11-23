@@ -23,11 +23,11 @@ function get_equip_list($mode=0)
 	return $equip_list;
 }
 
-# mixitem_1.php; vnmixitem_1.php;
+# mixitem_1.json; vnmixitem_1.php;
 function get_mixinfo()
 {
 	global $gamecfg,$gamevars;
-	include config("mixitem",$gamecfg);
+	$mixinfo = engine_config()->getMixRecipes($gamecfg);
 
 	# 向合成列表中加入玩家自定义合成
 	if(file_exists(config("vnmixitem",$gamecfg)))
@@ -85,16 +85,14 @@ function get_achlist($a=NULL)
 	return $ach_list;
 }
 
-# setitems_1.php
+# setitems_1.json
 function get_set_items()
 {
-	include config('setitems',1);
-	return $set_items;
+	return engine_config()->getSetItems();
 }
 function get_set_items_info()
 {
-	include config('setitems',1);
-	return $set_items_info;
+	return engine_config()->getSetItemsInfo();
 }
 
 

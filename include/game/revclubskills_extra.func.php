@@ -303,7 +303,7 @@
 		# 事件：驱血
 		if($event == 'creation')
 		{
-			include GAME_ROOT.'./gamedata/club21cfg.php';
+			extract(engine_config()->getClub21Config());
 			$new_itmsk = get_skillpara($sk,'choice',$clbpara);
 			$sp_rate = get_skillvars($sk,'sp_rate');
 			$skillpoint_value = get_skillvars($sk,'skillpoint_value');

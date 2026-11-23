@@ -2407,7 +2407,7 @@ NPC也会发出重击和必杀技，请随时小心。</p>
 			<span>备注</span>
 			</TD>
 		</TR>
-		<!--{eval include config('combatcfg',$gamecfg);}-->
+		<!--{eval extract(engine_config()->getCombatConfig($gamecfg));}-->
 		<!--{loop $wthinfo $wi $wn}-->
 		<TR>
 			<TD class="b2" height=20px>

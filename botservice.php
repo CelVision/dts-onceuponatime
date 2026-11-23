@@ -3,7 +3,7 @@
 define('CURSCRIPT', 'botservice');
 require './include/common.inc.php';
 require GAME_ROOT.'./include/game.func.php';
-require config('combatcfg',$gamecfg);
+extract(engine_config((int)$gamecfg)->getCombatConfig($gamecfg));
 
 $result = $db->query("SELECT * FROM {$tablepre}players WHERE name = '$cuser' AND type = 0");
 

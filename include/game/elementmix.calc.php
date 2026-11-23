@@ -23,7 +23,7 @@
 	function split_to_elements_filter($i)
 	{
 		global $log,$elements_info,$gamecfg;
-		include config('elementmix',$gamecfg);
+		extract(engine_config()->getElementMixConfig($gamecfg));
 		if($i)
 		{
 			//过滤不能分解的道具种类
@@ -49,7 +49,7 @@
 	function esplit_vip_things($ev_arr,$edata,&$data,$spt='corpse')
 	{
 		global $log,$elements_info,$gamecfg,$gamevars,$typeinfo,$exp;
-		include config('elementmix',$gamecfg);
+		extract(engine_config()->getElementMixConfig($gamecfg));
 		if(!isset($data))
 		{
 			global $pdata;
@@ -123,7 +123,7 @@
 	function esplit_get_values_by_iarr($iarr,$ev_arr,&$data)
 	{
 		global $log,$mode,$typeinfo,$elements_info,$gamecfg,$gamevars,$exp;
-		include config('elementmix',$gamecfg);
+		extract(engine_config()->getElementMixConfig($gamecfg));
 		if(!isset($data))
 		{
 			global $pdata;
@@ -207,7 +207,7 @@
 	{
 		global $log,$elements_info,$gamecfg,$nosta;
 
-		include config('elementmix',$gamecfg);
+		extract(engine_config()->getElementMixConfig($gamecfg));
 		if(!isset($data))
 		{
 			global $pdata;
@@ -238,7 +238,7 @@
 		global $log,$elements_info,$gamecfg;
 		global $ex_base_dmg,$ex_wep_dmg,$ex_max_dmg;
 
-		include config('elementmix',$gamecfg);
+		extract(engine_config()->getElementMixConfig($gamecfg));
 		if(!isset($data))
 		{
 			global $pdata;
@@ -275,7 +275,7 @@
 	function emix_check_fix_result($emlist,$emnums,&$data)
 	{
 		global $now,$log,$gamecfg,$gamevars,$elements_info;
-		include config('elementmix',$gamecfg);
+		extract(engine_config()->getElementMixConfig($gamecfg));
 		if(!isset($data))
 		{
 			global $pdata;
@@ -381,7 +381,7 @@
 	function emix_get_domtags($emlist,$emnums,$domkey,&$data)
 	{
 		global $log,$elements_info,$gamecfg;
-		include config('elementmix',$gamecfg);
+		extract(engine_config()->getElementMixConfig($gamecfg));
 		$tags = Array();
 		# 获取主元素的主特征
 		foreach($domkey as $key)
@@ -405,7 +405,7 @@
 	function emix_spawn_itmk($dom_tags,$emix_flag=NULL)
 	{
 		global $log,$elements_info,$gamecfg;
-		include config('elementmix',$gamecfg);
+		extract(engine_config()->getElementMixConfig($gamecfg));
 
 		$emix_itmk = ''; $obbs_fix = 0;
 		//根据合成表现修正概率
@@ -445,7 +445,7 @@
 	function emix_calc_maxenum(&$data=NULL)
 	{
 		global $gamecfg,$exp;
-		include config('elementmix',$gamecfg);
+		extract(engine_config()->getElementMixConfig($gamecfg));
 		if(!isset($data))
 		{
 			global $pdata;
@@ -462,7 +462,7 @@
 	function emix_spawn_itmes(&$emlist,&$emnums,$domkey,$eitmemax,$eitmesr,&$total_enum,$emix_itmk,&$data,$emix_flag=NULL)
 	{
 		global $log,$elements_info,$gamecfg,$exp;
-		include config('elementmix',$gamecfg);
+		extract(engine_config()->getElementMixConfig($gamecfg));
 		if(!isset($data))
 		{
 			global $pdata;
@@ -538,7 +538,7 @@
 	function emix_get_subtags($emlist,$emnums,$emix_itme,$emix_itmk,&$data,$emix_flag=NULL)
 	{
 		global $log,$elements_info,$gamecfg;
-		include config('elementmix',$gamecfg);
+		extract(engine_config()->getElementMixConfig($gamecfg));
 		if(!isset($data))
 		{
 			global $pdata;
@@ -580,7 +580,7 @@
 	function emix_spawn_itmsk($subtags,$itmk,&$data,$emix_flag=NULL)
 	{
 		global $log,$elements_info,$gamecfg,$gamevars,$exp;
-		include config('elementmix',$gamecfg);
+		extract(engine_config()->getElementMixConfig($gamecfg));
 		if(!isset($data))
 		{
 			global $pdata;
@@ -666,7 +666,7 @@
 	function emix_spawn_itmname($emlist,$emnums,$domkey,$emix_itmk,$emix_itme,$emix_itms,$emix_itmsk,&$data,$emix_flag=NULL)
 	{
 		global $log,$elements_info,$gamecfg;
-		include config('elementmix',$gamecfg);
+		extract(engine_config()->getElementMixConfig($gamecfg));
 		if(!isset($data))
 		{
 			global $pdata;
@@ -727,7 +727,7 @@
 	function esp_spawn_rand_emixfixres()
 	{
 		global $elements_info,$gamecfg,$gamevars;
-		include config('elementmix',$gamecfg);
+		extract(engine_config()->getElementMixConfig($gamecfg));
 		# 如果未生成随机的属性组合条件，先生成属性组合条件
 		$gamevars['rand_emixfixres'] = Array();
 		foreach($rand_emix_fixlist as $ekey => $elist)
@@ -751,7 +751,7 @@
 	function esp_spawn_rand_emixsubres()
 	{
 		global $elements_info,$gamecfg,$gamevars;
-		include config('elementmix',$gamecfg);
+		extract(engine_config()->getElementMixConfig($gamecfg));
 		# 如果未生成随机的属性组合条件，先生成属性组合条件
 		$gamevars['rand_emixsubres'] = Array();
 		foreach($random_submix_list as $mainkey => $slist)

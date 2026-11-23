@@ -67,10 +67,10 @@ if(!empty($room_resolved_id) && file_exists(GAME_ROOT.'./gamedata/cache/gamereso
 
 require config('resources',$gamecfg);
 require config('gamecfg',$gamecfg);
-require config('combatcfg',$gamecfg);
+extract(engine_config((int)$gamecfg)->getCombatConfig($gamecfg));
 require config('clubskills',$gamecfg);
 require config('dialogue',$gamecfg);
-require config('audio',$gamecfg);
+extract(engine_config((int)$gamecfg)->getAudioConfig($gamecfg));
 require config('tooltip',$gamecfg);
 require config('titles',$gamecfg);
 

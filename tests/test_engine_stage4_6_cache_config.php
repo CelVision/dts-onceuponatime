@@ -22,7 +22,7 @@ require GAME_ROOT . './gamedata/cache/gameresource_1.php';
 require GAME_ROOT . './gamedata/cache/resources_1.php';
 require GAME_ROOT . './gamedata/cache/titles_1.php';
 require GAME_ROOT . './gamedata/cache/gamecfg_1.php';
-require GAME_ROOT . './gamedata/cache/combatcfg_1.php';
+extract(engine_config(1)->getCombatConfig(1));
 require GAME_ROOT . './include/game/revclubskills.func.php';
 require GAME_ROOT . './gamedata/cache/clubskills_1.php';
 require GAME_ROOT . './include/game.func.php';
@@ -52,11 +52,17 @@ function check($name, $cond) {
     }
 }
 
-// ── 1. JSON 数据域文件存在性与 _schema_index 校验 ──
+// ── 1. JSON 数据域文件存在性与 _schema_index 校验（全 9 域）──
 $jsonFiles = [
     GAME_ROOT . 'gamedata/config/loot_pools_1.json',
     GAME_ROOT . 'gamedata/config/shop_catalog_1.json',
     GAME_ROOT . 'gamedata/config/special_craft_1.json',
+    GAME_ROOT . 'gamedata/config/mixitem_1.json',
+    GAME_ROOT . 'gamedata/config/setitems_1.json',
+    GAME_ROOT . 'gamedata/config/audio_1.json',
+    GAME_ROOT . 'gamedata/config/club21_1.json',
+    GAME_ROOT . 'gamedata/config/elementmix_1.json',
+    GAME_ROOT . 'gamedata/config/combatcfg_1.json',
 ];
 $allJsonOk = true;
 foreach ($jsonFiles as $jf) {
@@ -66,7 +72,7 @@ foreach ($jsonFiles as $jf) {
         $allJsonOk = false;
     }
 }
-check('M4.6结构:3个域 JSON 文件存在且含 _schema_index 元数据索引', $allJsonOk && file_exists(GAME_ROOT . 'gamedata/config/README_SCHEMA.md'));
+check('M4.6结构:全部9个域 JSON 文件存在且含 _schema_index 元数据索引', $allJsonOk && file_exists(GAME_ROOT . 'gamedata/config/README_SCHEMA.md'));
 
 // ── 2. ConfigRepository 解析条数全量等价验证 ──
 $repo = new ConfigRepository(1, 0, GAME_ROOT);
@@ -113,19 +119,47 @@ check('M4.6回退:gamecfg=2 自动回退至 _1.json 且 getDataSourceMtime > 0',
     && strpos($repoMode2->resolveDataFile('randomWP', 2), 'loot_pools_1.json') !== false
 );
 
-// ── 3. Option B stubs check (if present on disk before Option A cleanup) ──
-if (file_exists(GAME_ROOT . 'gamedata/cache/randomWP_1.php')) {
-    $stubLoader = static function ($path) {
-        include $path;
-        return compact('itmlow', 'itmmedium', 'itmhigh', 'antimeta');
-    };
-    $stubVars = $stubLoader(GAME_ROOT . 'gamedata/cache/randomWP_1.php');
-    check('M4.6过渡:Option B stub include_once 动态转发仍可还原 $itmlow/$antimeta',
-        !empty($stubVars['itmlow']) && !empty($stubVars['antimeta'])
-    );
-} else {
-    check('M4.6终态:Option A 已移除全部 21 个旧 stub 文件', true);
+// ── 3. Option A 清理与全 9 域纯规则数据读写校验 ──
+$removedLegacy = [
+    'box', 'present', 'fy', 'stitem', 'stwep', 'shopitem', 'synitem', 'overlay', 'wepchange',
+    'randomitem', 'randomequip', 'randomFS', 'randomFSW', 'random00', 'randomO1',
+    'randomWP', 'randomWK', 'randomWG', 'randomWC', 'randomWD', 'randomWF',
+    'mixitem', 'setitems', 'audio', 'elementmix', 'combatcfg',
+];
+$leftCount = 0;
+foreach ($removedLegacy as $ln) {
+    if (file_exists(GAME_ROOT . "gamedata/cache/{$ln}_1.php")) {
+        $leftCount++;
+    }
 }
+if (file_exists(GAME_ROOT . 'gamedata/club21cfg.php')) {
+    $leftCount++;
+}
+check('M4.6终态:Option A 已移除全部27个旧配置/stub文件', $leftCount === 0);
+
+$mixRecipes = $repo->getMixRecipes(1);
+$setItems = $repo->getSetItems(1);
+$setInfo = $repo->getSetItemsInfo(1);
+$audioCfg = $repo->getAudioConfig(1);
+$club21Cfg = $repo->getClub21Config(1);
+$emixCfg = $repo->getElementMixConfig(1);
+$combatCfg = $repo->getCombatConfig(1);
+check(
+    'M4.6纯规则域:mixitem(351)/setitems(6x9)/audio(26曲)/club21(53词条)/elementmix(31键)/combatcfg(57键)读取完整',
+    count($mixRecipes) === 351
+    && count($setItems) === 6 && count($setInfo) === 9
+    && count($audioCfg['bgmlist'] ?? []) === 26 && !empty($audioCfg['regular_bgm'])
+    && count($club21Cfg['itmsk_extract_rate'] ?? []) === 53
+    && count($emixCfg) === 31
+    && count($combatCfg) === 57
+    && count($repo->loadVariables('combatcfg', 1)) === 57
+);
+
+$GLOBALS['gamevars'] = [];
+check(
+    'M4.6调用:get_mixinfo / get_set_items / get_set_items_info 已切至 JSON 读取',
+    count(get_mixinfo()) === 351 && isset(get_set_items()['wep']) && isset(get_set_items_info()['jc']['name'])
+);
 
 // ── 4. 调用端功能验证：get_syncmixinfo / get_overlaymixinfo / weaponswap / itemplace ──
 $GLOBALS['gamecfg'] = 1;

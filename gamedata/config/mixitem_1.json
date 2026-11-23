@@ -1,0 +1,5147 @@
+{
+    "_schema_index": {
+        "version": "M4.6-v2",
+        "description": "Normal item synthesis recipes (absorbed gamedata/cache/mixitem_1.php)",
+        "recipe_fields": {
+            "class": "string: Recipe category (wp/wk/wg/wc/wd/wf/wmu/w/h/pokemon/fseed/ocg/key/cube/item/titles/hidden)",
+            "stuff": "string[]: Required input item names",
+            "result": "ItemTuple {itm, itmk, itme, itms, itmsk}",
+            "karma1": "optional string|int: karma lower bound",
+            "karma2": "optional string|int: karma upper bound"
+        }
+    },
+    "recipes": [
+        {
+            "class": "h",
+            "stuff": [
+                "杂炊",
+                "松茸"
+            ],
+            "result": {
+                "itm": "松茸御饭",
+                "itmk": "HS",
+                "itme": 120,
+                "itms": 10,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "h",
+            "stuff": [
+                "咖喱",
+                "面包"
+            ],
+            "result": {
+                "itm": "咖喱面包",
+                "itmk": "HH",
+                "itme": 140,
+                "itms": 2,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "h",
+            "stuff": [
+                "牛奶",
+                "立顿茶包",
+                "糯米丸子"
+            ],
+            "result": {
+                "itm": "珍珠奶茶",
+                "itmk": "HB",
+                "itme": 200,
+                "itms": 12,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "h",
+            "stuff": [
+                "早苗面包",
+                "像围棋子一样的饼干",
+                "浓厚粘稠果汁",
+                "桔黄色的果酱"
+            ],
+            "result": {
+                "itm": "KEY系儿童套餐",
+                "itmk": "HB",
+                "itme": 333,
+                "itms": 33,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "h",
+            "stuff": [
+                "针筒",
+                "疗伤药"
+            ],
+            "result": {
+                "itm": "治疗针",
+                "itmk": "HH",
+                "itme": 200,
+                "itms": 5,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "h",
+            "stuff": [
+                "精神制剂",
+                "解毒剂"
+            ],
+            "result": {
+                "itm": "体力回复药",
+                "itmk": "HS",
+                "itme": 200,
+                "itms": 5,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "h",
+            "stuff": [
+                "面包",
+                "矿泉水",
+                "锅？"
+            ],
+            "result": {
+                "itm": "☆法式长棍面包☆",
+                "itmk": "HB",
+                "itme": 100,
+                "itms": 3,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "h",
+            "stuff": [
+                "治疗针",
+                "体力回复药",
+                "蒸馏水"
+            ],
+            "result": {
+                "itm": "特级恢复药",
+                "itmk": "HB",
+                "itme": 120,
+                "itms": 2,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "h",
+            "stuff": [
+                "甜生姜",
+                "地雷酥糖"
+            ],
+            "result": {
+                "itm": "曾经的荣光-橙黄",
+                "itmk": "HB",
+                "itme": 50,
+                "itms": 2,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "h",
+            "stuff": [
+                "曾经的荣光-橙黄",
+                "面包"
+            ],
+            "result": {
+                "itm": "更改菜谱后的不甜酱包",
+                "itmk": "PB",
+                "itme": 300,
+                "itms": 8,
+                "itmsk": "20"
+            }
+        },
+        {
+            "class": "wc",
+            "stuff": [
+                "汽油",
+                "空瓶"
+            ],
+            "result": {
+                "itm": "☆火焰瓶☆",
+                "itmk": "WC",
+                "itme": 80,
+                "itms": 50,
+                "itmsk": "ud"
+            }
+        },
+        {
+            "class": "wc",
+            "stuff": [
+                "喷雾器罐",
+                "毒药"
+            ],
+            "result": {
+                "itm": "☆毒气弹☆",
+                "itmk": "WC",
+                "itme": 80,
+                "itms": 50,
+                "itmsk": "pd"
+            }
+        },
+        {
+            "class": "wc",
+            "stuff": [
+                "灯油",
+                "钉"
+            ],
+            "result": {
+                "itm": "☆仙女棒☆",
+                "itmk": "WC",
+                "itme": 20,
+                "itms": 60,
+                "itmsk": "rd"
+            }
+        },
+        {
+            "class": "wc",
+            "stuff": [
+                "红色方块",
+                "走失的猫咪",
+                "铁甲蛹壳"
+            ],
+            "result": {
+                "itm": "●雄猫红甲虫●",
+                "itmk": "WC",
+                "itme": 88,
+                "itms": 600,
+                "itmsk": "rwuM"
+            }
+        },
+        {
+            "class": "wc",
+            "stuff": [
+                "原型武器C",
+                "电磁护盾",
+                "花天牛"
+            ],
+            "result": {
+                "itm": "●驱电马车●",
+                "itmk": "WC",
+                "itme": 180,
+                "itms": 300,
+                "itmsk": "ec"
+            }
+        },
+        {
+            "class": "wc",
+            "stuff": [
+                "美味水",
+                "KEY系儿童套餐",
+                "独角虫角"
+            ],
+            "result": {
+                "itm": "●好味之键●",
+                "itmk": "HB",
+                "itme": 655,
+                "itms": 120,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "wc",
+            "stuff": [
+                "白色的羽毛",
+                "白色的羽毛",
+                "空气护盾",
+                "『特尔斯的龙旋风型』"
+            ],
+            "result": {
+                "itm": "𖥅圣洁沙鹰𖥅",
+                "itmk": "WC",
+                "itme": 180,
+                "itms": 240,
+                "itmsk": "rn"
+            }
+        },
+        {
+            "class": "wc",
+            "stuff": [
+                "●雄猫红甲虫●",
+                "●驱电马车●",
+                "●好味之键●"
+            ],
+            "result": {
+                "itm": "𖥅帝皇凯撒𖥅",
+                "itmk": "WC",
+                "itme": 380,
+                "itms": 240,
+                "itmsk": "rcHNn"
+            }
+        },
+        {
+            "class": "wc",
+            "stuff": [
+                "𖥅帝皇凯撒𖥅",
+                "𖥅圣洁沙鹰𖥅"
+            ],
+            "result": {
+                "itm": "⬠白泽甲虫⬠",
+                "itmk": "WC",
+                "itme": 500,
+                "itms": "∞",
+                "itmsk": "rcnAaZ"
+            }
+        },
+        {
+            "class": "wc",
+            "stuff": [
+                "○白泽甲虫○",
+                "☆爆裂模式☆",
+                "黑色方块",
+                "☆★☆大打击☆★☆"
+            ],
+            "result": {
+                "itm": "⬢达克赛德总统⬢",
+                "itmk": "WC",
+                "itme": 2000,
+                "itms": "∞",
+                "itmsk": "rcnNAj"
+            }
+        },
+        {
+            "class": "wc",
+            "stuff": [
+                "幻之使魔",
+                "永恒之桶"
+            ],
+            "result": {
+                "itm": "灵魂的结晶",
+                "itmk": "WC",
+                "itme": 180,
+                "itms": 240,
+                "itmsk": "rn"
+            }
+        },
+        {
+            "class": "wc",
+            "stuff": [
+                "幻符【杀人玩偶】",
+                "★时停怀表★",
+                "永恒飞刃"
+            ],
+            "result": {
+                "itm": "幻葬『夜雾幻影杀人鬼』",
+                "itmk": "WC",
+                "itme": 300,
+                "itms": "∞",
+                "itmsk": "Zkrny"
+            }
+        },
+        {
+            "class": "wk",
+            "stuff": [
+                "针筒",
+                "毒药"
+            ],
+            "result": {
+                "itm": "毒针",
+                "itmk": "WK",
+                "itme": 32,
+                "itms": 20,
+                "itmsk": "p"
+            }
+        },
+        {
+            "class": "wk",
+            "stuff": [
+                "毒针",
+                "毒针"
+            ],
+            "result": {
+                "itm": "D.毒针",
+                "itmk": "WK",
+                "itme": 64,
+                "itms": 40,
+                "itmsk": "pp"
+            }
+        },
+        {
+            "class": "wk",
+            "stuff": [
+                "D.毒针",
+                "D.毒针",
+                "D.毒针"
+            ],
+            "result": {
+                "itm": "D.D.D",
+                "itmk": "WK",
+                "itme": 192,
+                "itms": 120,
+                "itmsk": "pppN"
+            }
+        },
+        {
+            "class": "wk",
+            "stuff": [
+                "西瓜",
+                "水果刀",
+                "磨刀石"
+            ],
+            "result": {
+                "itm": "西瓜刀",
+                "itmk": "WK",
+                "itme": 99,
+                "itms": "∞",
+                "itmsk": "Nnc"
+            }
+        },
+        {
+            "class": "wk",
+            "stuff": [
+                "白色的羽毛",
+                "白色的羽毛",
+                "白色的羽毛",
+                "白色的羽毛",
+                "白色的羽毛"
+            ],
+            "result": {
+                "itm": "纯白片翼",
+                "itmk": "WK",
+                "itme": 300,
+                "itms": 200,
+                "itmsk": "ia"
+            }
+        },
+        {
+            "class": "wk",
+            "stuff": [
+                "白色的羽毛",
+                "闪耀的羽毛",
+                "彩虹光芒的羽毛",
+                "翼人的羽毛"
+            ],
+            "result": {
+                "itm": "悲叹片翼",
+                "itmk": "WK",
+                "itme": 3200,
+                "itms": 200,
+                "itmsk": "ai"
+            }
+        },
+        {
+            "class": "wk",
+            "stuff": [
+                "白色的羽毛",
+                "凤凰之羽",
+                "露琪亚之羽",
+                "绿宝石方块"
+            ],
+            "result": {
+                "itm": "精灵片翼",
+                "itmk": "WK",
+                "itme": 300,
+                "itms": 200,
+                "itmsk": "uid"
+            }
+        },
+        {
+            "class": "wk",
+            "stuff": [
+                "『祝福宝石』",
+                "『风魔激光刃』"
+            ],
+            "result": {
+                "itm": "Azurewrath",
+                "itmk": "WK",
+                "itme": 50,
+                "itms": 9999,
+                "itmsk": "Nrci"
+            }
+        },
+        {
+            "class": "wk",
+            "stuff": [
+                "绿色方块",
+                "绿色方块"
+            ],
+            "result": {
+                "itm": "沾满绿锈的铜刀",
+                "itmk": "WK",
+                "itme": 52,
+                "itms": 52,
+                "itmsk": "p"
+            }
+        },
+        {
+            "class": "wk",
+            "stuff": [
+                "沾满绿锈的铜刀",
+                "『祝福宝石』"
+            ],
+            "result": {
+                "itm": "妖刀【飞叶】",
+                "itmk": "WK",
+                "itme": 52,
+                "itms": 52,
+                "itmsk": "Xrp"
+            }
+        },
+        {
+            "class": "wk",
+            "stuff": [
+                "妖刀【飞叶】",
+                "★全地图唯一的野生高伤阔剑地雷★"
+            ],
+            "result": {
+                "itm": "影刀【秋岚】",
+                "itmk": "WK",
+                "itme": 522,
+                "itms": 522,
+                "itmsk": "Zrpyn"
+            }
+        },
+        {
+            "class": "wk",
+            "stuff": [
+                "冰封的『Oathkeeper』",
+                "火把"
+            ],
+            "result": {
+                "itm": "『Oathkeeper』",
+                "itmk": "WK",
+                "itme": 300,
+                "itms": 10,
+                "itmsk": "u"
+            }
+        },
+        {
+            "class": "wk",
+            "stuff": [
+                "冰封的『Oathkeeper』",
+                "解冻药水"
+            ],
+            "result": {
+                "itm": "『Oathkeeper』",
+                "itmk": "WK",
+                "itme": 300,
+                "itms": 10,
+                "itmsk": "u"
+            }
+        },
+        {
+            "class": "wk",
+            "stuff": [
+                "冰封的『Oblivion』",
+                "火把"
+            ],
+            "result": {
+                "itm": "『Oblivion』",
+                "itmk": "WK",
+                "itme": 120,
+                "itms": 10,
+                "itmsk": "i"
+            }
+        },
+        {
+            "class": "wk",
+            "stuff": [
+                "冰封的『Oblivion』",
+                "解冻药水"
+            ],
+            "result": {
+                "itm": "『Oblivion』",
+                "itmk": "WK",
+                "itme": 120,
+                "itms": 10,
+                "itmsk": "i"
+            }
+        },
+        {
+            "class": "wk",
+            "stuff": [
+                "『Oathkeeper』",
+                "『Oblivion』"
+            ],
+            "result": {
+                "itm": "『Two Become One』",
+                "itmk": "WK",
+                "itme": 240,
+                "itms": 20,
+                "itmsk": "ui"
+            }
+        },
+        {
+            "class": "wk",
+            "stuff": [
+                "悲叹之种",
+                "《寻星流奥义书》",
+                "D.D.D",
+                "『Two Become One』"
+            ],
+            "result": {
+                "itm": "『Last Remote』",
+                "itmk": "WK",
+                "itme": 10000,
+                "itms": 1000,
+                "itmsk": "ZNrfk"
+            }
+        },
+        {
+            "class": "wk",
+            "stuff": [
+                "长矛",
+                "美工刀"
+            ],
+            "result": {
+                "itm": "护手剑",
+                "itmk": "WK",
+                "itme": 50,
+                "itms": 45,
+                "itmsk": "NK"
+            }
+        },
+        {
+            "class": "wk",
+            "stuff": [
+                "护手剑",
+                "毒药"
+            ],
+            "result": {
+                "itm": "浸毒刺剑",
+                "itmk": "WK",
+                "itme": 50,
+                "itms": 45,
+                "itmsk": "NKp"
+            }
+        },
+        {
+            "class": "wk",
+            "stuff": [
+                "浸毒刺剑",
+                "妖精的羽翼",
+                "『祝福宝石』"
+            ],
+            "result": {
+                "itm": "☆公主细剑☆",
+                "itmk": "WK",
+                "itme": 225,
+                "itms": 80,
+                "itmsk": "Nnp"
+            }
+        },
+        {
+            "class": "wk",
+            "stuff": [
+                "☆公主细剑☆",
+                "★荆棘王冠★",
+                "真 - 幻想戏服"
+            ],
+            "result": {
+                "itm": "★女王细剑★",
+                "itmk": "WK",
+                "itme": 655,
+                "itms": 255,
+                "itmsk": "HNnpc"
+            }
+        },
+        {
+            "class": "wk",
+            "stuff": [
+                "★女王细剑★",
+                "神之操控",
+                "职人的拿手",
+                "传说的绒边手套",
+                "安雅人体冰雕"
+            ],
+            "result": {
+                "itm": "「女王蔷薇」",
+                "itmk": "WK",
+                "itme": 1926,
+                "itms": "∞",
+                "itmsk": "HNnrpc"
+            }
+        },
+        {
+            "class": "wk",
+            "stuff": [
+                "「女王蔷薇」",
+                "■DeathNote■",
+                "悲叹之种",
+                "魔法蜂针"
+            ],
+            "result": {
+                "itm": "「皇家蔷薇」",
+                "itmk": "WK",
+                "itme": 17740,
+                "itms": "∞",
+                "itmsk": "Nnrpcv"
+            }
+        },
+        {
+            "class": "wk",
+            "stuff": [
+                "「皇家蔷薇」",
+                "龙虎旗帜",
+                "红（＊）"
+            ],
+            "result": {
+                "itm": "「猩红蔷薇」",
+                "itmk": "WK",
+                "itme": 179310,
+                "itms": "∞",
+                "itmsk": "BNnrfcV"
+            }
+        },
+        {
+            "class": "wp",
+            "stuff": [
+                "电击鞭",
+                "原型武器P",
+                "实验装甲A"
+            ],
+            "result": {
+                "itm": "『T-LINK念动冲拳』",
+                "itmk": "WP",
+                "itme": 180,
+                "itms": "∞",
+                "itmsk": "eN"
+            }
+        },
+        {
+            "class": "wp",
+            "stuff": [
+                "☆电击器☆",
+                "原型武器P",
+                "实验装甲A"
+            ],
+            "result": {
+                "itm": "『T-LINK念动冲拳』",
+                "itmk": "WP",
+                "itme": 240,
+                "itms": "∞",
+                "itmsk": "eN"
+            }
+        },
+        {
+            "class": "wp",
+            "stuff": [
+                "『T-LINK念动冲拳』",
+                "增幅设备",
+                "☆爆裂模式☆"
+            ],
+            "result": {
+                "itm": "『T-LINK天上天下念动连击拳』",
+                "itmk": "WP",
+                "itme": 450,
+                "itms": "∞",
+                "itmsk": "ZernN"
+            }
+        },
+        {
+            "class": "wp",
+            "stuff": [
+                "【北斗百裂拳】",
+                "《北斗神拳》"
+            ],
+            "result": {
+                "itm": "【北斗有情破颜拳】",
+                "itmk": "WP",
+                "itme": 390,
+                "itms": "∞",
+                "itmsk": "drny"
+            }
+        },
+        {
+            "class": "wp",
+            "stuff": [
+                "☆金属拳套☆",
+                "压缩气罐"
+            ],
+            "result": {
+                "itm": "☆简易火箭飞拳☆",
+                "itmk": "WP",
+                "itme": 160,
+                "itms": "∞",
+                "itmsk": "cd"
+            }
+        },
+        {
+            "class": "wp",
+            "stuff": [
+                "☆简易火箭飞拳☆",
+                "电磁发射装置"
+            ],
+            "result": {
+                "itm": "★火箭飞拳★",
+                "itmk": "WP",
+                "itme": 400,
+                "itms": "∞",
+                "itmsk": "cdN"
+            }
+        },
+        {
+            "class": "wp",
+            "stuff": [
+                "《哲♂学》",
+                "小棍棒",
+                "增幅设备"
+            ],
+            "result": {
+                "itm": "森之妖精的棍棒",
+                "itmk": "WP",
+                "itme": 200,
+                "itms": 60,
+                "itmsk": "re"
+            }
+        },
+        {
+            "class": "wp",
+            "stuff": [
+                "冰沙",
+                "小棍棒",
+                "御神签"
+            ],
+            "result": {
+                "itm": "冰棍棒",
+                "itmk": "WP",
+                "itme": 19,
+                "itms": 39,
+                "itmsk": "ir"
+            }
+        },
+        {
+            "class": "wp",
+            "stuff": [
+                "御币",
+                "【风神的神德】",
+                "☆守矢神签☆"
+            ],
+            "result": {
+                "itm": "☆守矢风祝的御币☆",
+                "itmk": "WP",
+                "itme": 128,
+                "itms": 28,
+                "itmsk": "yrew"
+            }
+        },
+        {
+            "class": "wp",
+            "stuff": [
+                "小棍棒",
+                "白色方块",
+                "黑色方块",
+                "悲叹之种",
+                "悲叹之种"
+            ],
+            "result": {
+                "itm": "★悔悟之棍棒★",
+                "itmk": "WP",
+                "itme": 777,
+                "itms": "∞",
+                "itmsk": "Zydkz"
+            }
+        },
+        {
+            "class": "wp",
+            "stuff": [
+                "☆法式长棍面包☆",
+                "水"
+            ],
+            "result": {
+                "itm": "法式面包棍棒",
+                "itmk": "WP",
+                "itme": 120,
+                "itms": 25,
+                "itmsk": "NRz"
+            }
+        },
+        {
+            "class": "wp",
+            "stuff": [
+                "棍棒",
+                "岩石",
+                "钉",
+                "毒药"
+            ],
+            "result": {
+                "itm": "绽花毒藤",
+                "itmk": "WKP",
+                "itme": 180,
+                "itms": 150,
+                "itmsk": "Np"
+            }
+        },
+        {
+            "class": "wp",
+            "stuff": [
+                "向日葵",
+                "月光碎片",
+                "铁链",
+                "超级重锤"
+            ],
+            "result": {
+                "itm": "太极",
+                "itmk": "WP",
+                "itme": 180,
+                "itms": 150,
+                "itmsk": "Nwc"
+            }
+        },
+        {
+            "class": "wp",
+            "stuff": [
+                "红宝石方块",
+                "★制御棒★",
+                "『延展御柱』",
+                "夜雀歌谱"
+            ],
+            "result": {
+                "itm": "晨星链刃",
+                "itmk": "WKP",
+                "itme": 827,
+                "itms": 260,
+                "itmsk": "rdfc"
+            }
+        },
+        {
+            "class": "wp",
+            "stuff": [
+                "岩石",
+                "火把",
+                "★阔剑地雷★"
+            ],
+            "result": {
+                "itm": "阳炎之怒",
+                "itmk": "WP",
+                "itme": 188,
+                "itms": 30,
+                "itmsk": "du"
+            }
+        },
+        {
+            "class": "wp",
+            "stuff": [
+                "阳炎之怒",
+                "雏人形",
+                "『祝福宝石』"
+            ],
+            "result": {
+                "itm": "风滚草",
+                "itmk": "WP",
+                "itme": 156,
+                "itms": 77,
+                "itmsk": "rcd"
+            }
+        },
+        {
+            "class": "wp",
+            "stuff": [
+                "风滚草",
+                "晨星链刃",
+                "太极",
+                "海胆链球"
+            ],
+            "result": {
+                "itm": "龙魂破",
+                "itmk": "WKP",
+                "itme": 6600,
+                "itms": 2200,
+                "itmsk": "ZrdfN"
+            }
+        },
+        {
+            "class": "wg",
+            "stuff": [
+                "火把",
+                "红宝石方块"
+            ],
+            "result": {
+                "itm": "『红石电路』",
+                "itmk": "X",
+                "itme": 1,
+                "itms": 1,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "wg",
+            "stuff": [
+                "★阔剑地雷★",
+                "地雷",
+                "『红石电路』"
+            ],
+            "result": {
+                "itm": "『红石光束炮』",
+                "itmk": "WG",
+                "itme": 280,
+                "itms": 280,
+                "itmsk": "yfdo"
+            }
+        },
+        {
+            "class": "wg",
+            "stuff": [
+                "老式火枪",
+                "原型武器G",
+                "定时炸弹",
+                "某种电子零件"
+            ],
+            "result": {
+                "itm": "★发条式突击步枪★",
+                "itmk": "WG",
+                "itme": 150,
+                "itms": 100,
+                "itmsk": "r"
+            }
+        },
+        {
+            "class": "wg",
+            "stuff": [
+                "原型武器G",
+                "鲨鱼鳍"
+            ],
+            "result": {
+                "itm": "『迷你鲨』",
+                "itmk": "WG",
+                "itme": 72,
+                "itms": 120,
+                "itmsk": "rc"
+            }
+        },
+        {
+            "class": "wg",
+            "stuff": [
+                "『迷你鲨』",
+                "攻击之源",
+                "某种电子零件",
+                "触手的力量"
+            ],
+            "result": {
+                "itm": "『巨兽鲨』",
+                "itmk": "WG",
+                "itme": 344,
+                "itms": 240,
+                "itmsk": "rc"
+            }
+        },
+        {
+            "class": "wg",
+            "stuff": [
+                "『巨兽鲨』",
+                "悲叹之种",
+                "礼品盒"
+            ],
+            "result": {
+                "itm": "『链式机枪』",
+                "itmk": "WG",
+                "itme": 431,
+                "itms": 175,
+                "itmsk": "ZNnrc"
+            }
+        },
+        {
+            "class": "wg",
+            "stuff": [
+                "喷雾器罐",
+                "打火机"
+            ],
+            "result": {
+                "itm": "★简易火焰放射器★",
+                "itmk": "WG",
+                "itme": 150,
+                "itms": 80,
+                "itmsk": "u"
+            }
+        },
+        {
+            "class": "wg",
+            "stuff": [
+                "★阔剑地雷★",
+                "电磁发射装置",
+                "某种电子零件"
+            ],
+            "result": {
+                "itm": "【定向阔剑发射器】",
+                "itmk": "WG",
+                "itme": 810,
+                "itms": 3,
+                "itmsk": "dNoy"
+            }
+        },
+        {
+            "class": "wg",
+            "stuff": [
+                "★阔剑地雷★",
+                "【定向阔剑发射器】"
+            ],
+            "result": {
+                "itm": "【定向阔剑发射器】",
+                "itmk": "WG",
+                "itme": 810,
+                "itms": 3,
+                "itmsk": "dNoy"
+            }
+        },
+        {
+            "class": "wg",
+            "stuff": [
+                "★M-200狙击步枪★",
+                "电磁发射装置"
+            ],
+            "result": {
+                "itm": "【磁轨狙击步枪】",
+                "itmk": "WJ",
+                "itme": 240,
+                "itms": 12,
+                "itmsk": "eno"
+            }
+        },
+        {
+            "class": "wg",
+            "stuff": [
+                "『高性能环形激光』",
+                "『高性能黑洞激光』",
+                "『高性能双重激光』"
+            ],
+            "result": {
+                "itm": "☆金色闪光☆",
+                "itmk": "WJ",
+                "itme": 700,
+                "itms": 1,
+                "itmsk": "NS"
+            }
+        },
+        {
+            "class": "wg",
+            "stuff": [
+                "恐龙玩偶",
+                "天使玩偶",
+                "团子玩偶"
+            ],
+            "result": {
+                "itm": "观铃的嘎哦嘎哦恐龙喷火分队",
+                "itmk": "WG",
+                "itme": 333,
+                "itms": 10,
+                "itmsk": "ufr"
+            }
+        },
+        {
+            "class": "wg",
+            "stuff": [
+                "水濑 名雪的半身像",
+                "立华 奏的半身像",
+                "冷冻光束枪"
+            ],
+            "result": {
+                "itm": "佐佑理学姐的塑料水枪",
+                "itmk": "WG",
+                "itme": 333,
+                "itms": 10,
+                "itmsk": "ikr"
+            }
+        },
+        {
+            "class": "wg",
+            "stuff": [
+                "『高性能环形激光』",
+                "增幅设备",
+                "巨大透镜"
+            ],
+            "result": {
+                "itm": "【质子撞击炮】",
+                "itmk": "WG",
+                "itme": 450,
+                "itms": 200,
+                "itmsk": "udo"
+            }
+        },
+        {
+            "class": "wg",
+            "stuff": [
+                "『高性能黑洞激光』",
+                "增幅设备",
+                "巨大透镜"
+            ],
+            "result": {
+                "itm": "【重力冲击炮】",
+                "itmk": "WG",
+                "itme": 450,
+                "itms": 200,
+                "itmsk": "Ndo"
+            }
+        },
+        {
+            "class": "wg",
+            "stuff": [
+                "『高性能双重激光』",
+                "增幅设备",
+                "巨大透镜"
+            ],
+            "result": {
+                "itm": "【最终鬼畜兵器】",
+                "itmk": "WG",
+                "itme": 640,
+                "itms": 200,
+                "itmsk": "uNdo"
+            }
+        },
+        {
+            "class": "wg",
+            "stuff": [
+                "【最终鬼畜兵器】",
+                "『奥丁巨核装备』",
+                "非法枪械部件"
+            ],
+            "result": {
+                "itm": "【霜火协奏曲】",
+                "itmk": "WG",
+                "itme": 1024,
+                "itms": 256,
+                "itmsk": "Zuwdr"
+            }
+        },
+        {
+            "class": "wd",
+            "stuff": [
+                "轻油",
+                "肥料"
+            ],
+            "result": {
+                "itm": "火药",
+                "itmk": "X",
+                "itme": 1,
+                "itms": 1,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "wd",
+            "stuff": [
+                "信管",
+                "火药"
+            ],
+            "result": {
+                "itm": "★炸药★",
+                "itmk": "WD",
+                "itme": 160,
+                "itms": 60,
+                "itmsk": "d"
+            }
+        },
+        {
+            "class": "wd",
+            "stuff": [
+                "导火线",
+                "火药"
+            ],
+            "result": {
+                "itm": "★炸药★",
+                "itmk": "WD",
+                "itme": 160,
+                "itms": 60,
+                "itmsk": "d"
+            }
+        },
+        {
+            "class": "wd",
+            "stuff": [
+                "水",
+                "地雷"
+            ],
+            "result": {
+                "itm": "水鸳鸯",
+                "itmk": "WD",
+                "itme": 50,
+                "itms": 36,
+                "itmsk": "d"
+            }
+        },
+        {
+            "class": "wd",
+            "stuff": [
+                "★炸药★",
+                "水鸳鸯"
+            ],
+            "result": {
+                "itm": "★C4★",
+                "itmk": "WD",
+                "itme": 250,
+                "itms": 60,
+                "itmsk": "dddy"
+            }
+        },
+        {
+            "class": "wd",
+            "stuff": [
+                "探测器电池",
+                "打火机"
+            ],
+            "result": {
+                "itm": "☆自爆电池☆",
+                "itmk": "WD",
+                "itme": 140,
+                "itms": 32,
+                "itmsk": "d"
+            }
+        },
+        {
+            "class": "wd",
+            "stuff": [
+                "☆自爆电池☆",
+                "电磁IED",
+                "脉冲防线"
+            ],
+            "result": {
+                "itm": "脉冲蓄电池",
+                "itmk": "WD",
+                "itme": 140,
+                "itms": 60,
+                "itmsk": "ed"
+            }
+        },
+        {
+            "class": "wd",
+            "stuff": [
+                "☆自爆电池☆",
+                "辐射IED",
+                "『破坏之杖』"
+            ],
+            "result": {
+                "itm": "辐射蓄电池",
+                "itmk": "WD",
+                "itme": 178,
+                "itms": 100,
+                "itmsk": "pd"
+            }
+        },
+        {
+            "class": "wd",
+            "stuff": [
+                "伏特加",
+                "一杯八分满的啤酒"
+            ],
+            "result": {
+                "itm": "深水炸弹『depth charge』",
+                "itmk": "WD",
+                "itme": 133,
+                "itms": 45,
+                "itmsk": "d"
+            }
+        },
+        {
+            "class": "wd",
+            "stuff": [
+                "深水炸弹『depth charge』",
+                "火药"
+            ],
+            "result": {
+                "itm": "莫洛托夫鸡尾酒",
+                "itmk": "WD",
+                "itme": 150,
+                "itms": 40,
+                "itmsk": "ud"
+            }
+        },
+        {
+            "class": "wd",
+            "stuff": [
+                "咖啡酒",
+                "百利甜",
+                "伏特加"
+            ],
+            "result": {
+                "itm": "奇怪的三色饮料",
+                "itmk": "HB",
+                "itme": 133,
+                "itms": 2,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "wd",
+            "stuff": [
+                "奇怪的三色饮料",
+                "打火机",
+                "杯子"
+            ],
+            "result": {
+                "itm": "B-52轰炸机",
+                "itmk": "WD",
+                "itme": 160,
+                "itms": 35,
+                "itmsk": "ud"
+            }
+        },
+        {
+            "class": "wd",
+            "stuff": [
+                "密封的酒瓶",
+                "★阔剑地雷★",
+                "莫洛托夫鸡尾酒"
+            ],
+            "result": {
+                "itm": "烈焰风暴",
+                "itmk": "WD",
+                "itme": 92,
+                "itms": 300,
+                "itmsk": "urdZ"
+            }
+        },
+        {
+            "class": "wd",
+            "stuff": [
+                "密封的酒瓶",
+                "★阔剑地雷★",
+                "B-52轰炸机"
+            ],
+            "result": {
+                "itm": "烈焰风暴",
+                "itmk": "WD",
+                "itme": 92,
+                "itms": 250,
+                "itmsk": "urdZ"
+            }
+        },
+        {
+            "class": "wd",
+            "stuff": [
+                "伏特加",
+                "柠檬汁",
+                "红石榴汁"
+            ],
+            "result": {
+                "itm": "【烈焰红唇】",
+                "itmk": "HB",
+                "itme": 233,
+                "itms": 2,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "wd",
+            "stuff": [
+                "【烈焰红唇】",
+                "密封的酒瓶"
+            ],
+            "result": {
+                "itm": "★血腥玛丽★Bloody Mary",
+                "itmk": "WD",
+                "itme": 310,
+                "itms": 150,
+                "itmsk": "dw"
+            }
+        },
+        {
+            "class": "wd",
+            "stuff": [
+                "伏特加",
+                "牛肉汤",
+                "バカ⑨制冰块"
+            ],
+            "result": {
+                "itm": "【燃烧的鸡尾酒】",
+                "itmk": "HB",
+                "itme": 233,
+                "itms": 2,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "wd",
+            "stuff": [
+                "【燃烧的鸡尾酒】",
+                "密封的酒瓶"
+            ],
+            "result": {
+                "itm": "★公牛子弹★Bull Shot",
+                "itmk": "WD",
+                "itme": 210,
+                "itms": 300,
+                "itmsk": "dr"
+            }
+        },
+        {
+            "class": "wd",
+            "stuff": [
+                "★血腥玛丽★Bloody Mary",
+                "★公牛子弹★Bull Shot",
+                "密封的酒瓶"
+            ],
+            "result": {
+                "itm": "★血腥公牛★Bloody Bull",
+                "itmk": "WD",
+                "itme": 520,
+                "itms": 450,
+                "itmsk": "dwry"
+            }
+        },
+        {
+            "class": "wd",
+            "stuff": [
+                "☆自爆电池☆",
+                "★时停怀表★"
+            ],
+            "result": {
+                "itm": "寒冰炸弹",
+                "itmk": "WD",
+                "itme": 260,
+                "itms": 45,
+                "itmsk": "i"
+            }
+        },
+        {
+            "class": "wd",
+            "stuff": [
+                "『祝福宝石』",
+                "★瓶装幽灵★",
+                "某种电子零件"
+            ],
+            "result": {
+                "itm": "★幽灵冲击★",
+                "itmk": "WD",
+                "itme": 320,
+                "itms": 200,
+                "itmsk": "Nn"
+            }
+        },
+        {
+            "class": "wd",
+            "stuff": [
+                "★幽灵冲击★",
+                "《魔女的魔导书》",
+                "笔记本电脑"
+            ],
+            "result": {
+                "itm": "奥术飞弹",
+                "itmk": "WD",
+                "itme": 400,
+                "itms": 300,
+                "itmsk": "Nnr"
+            }
+        },
+        {
+            "class": "wd",
+            "stuff": [
+                "寒冰炸弹",
+                "奥术飞弹",
+                "烈焰风暴"
+            ],
+            "result": {
+                "itm": "★BIUBIUBIU★",
+                "itmk": "WD",
+                "itme": 600,
+                "itms": 400,
+                "itmsk": "ZnNdry"
+            }
+        },
+        {
+            "class": "wd",
+            "stuff": [
+                "脉冲蓄电池",
+                "增幅设备",
+                "高压线圈"
+            ],
+            "result": {
+                "itm": "【高斯脉冲】",
+                "itmk": "WD",
+                "itme": 160,
+                "itms": 60,
+                "itmsk": "eeedN"
+            }
+        },
+        {
+            "class": "wd",
+            "stuff": [
+                "辐射蓄电池",
+                "巨大透镜",
+                "某种机械设备"
+            ],
+            "result": {
+                "itm": "【伦琴辐射】",
+                "itmk": "WD",
+                "itme": 270,
+                "itms": 60,
+                "itmsk": "pppd"
+            }
+        },
+        {
+            "class": "wd",
+            "stuff": [
+                "【高斯脉冲】",
+                "【伦琴辐射】",
+                "★C4★"
+            ],
+            "result": {
+                "itm": "【辐能风暴】",
+                "itmk": "WD",
+                "itme": 440,
+                "itms": 240,
+                "itmsk": "ppeeddNyZ"
+            }
+        },
+        {
+            "class": "wmu",
+            "stuff": [
+                "《计算机硬件概论》",
+                "《MIPS汇编导论》",
+                "《初探游戏引擎》"
+            ],
+            "result": {
+                "itm": "《深入游戏引擎》",
+                "itmk": "WCP",
+                "itme": 361,
+                "itms": 60,
+                "itmsk": "ed"
+            }
+        },
+        {
+            "class": "wmu",
+            "stuff": [
+                "★Monster Energy★",
+                "★Canada Dry★",
+                "★Eska Sparking Water★"
+            ],
+            "result": {
+                "itm": "★Ultimate Mix★",
+                "itmk": "WCF",
+                "itme": 223,
+                "itms": 52,
+                "itmsk": "fkZ"
+            }
+        },
+        {
+            "class": "w",
+            "stuff": [
+                "数据……碎片",
+                "电子马克笔",
+                "天然属性也是很可怕的！"
+            ],
+            "result": {
+                "itm": "黑色夺魂曲",
+                "itmk": "DB",
+                "itme": 57,
+                "itms": 77,
+                "itmsk": "ZBb"
+            }
+        },
+        {
+            "class": "w",
+            "stuff": [
+                "『午夜钟声』",
+                "『午夜钟声』",
+                "『午夜钟声』"
+            ],
+            "result": {
+                "itm": "电子马克笔",
+                "itmk": "DA",
+                "itme": 53,
+                "itms": 75,
+                "itmsk": "Z"
+            }
+        },
+        {
+            "class": "item",
+            "stuff": [
+                "打火机",
+                "地雷"
+            ],
+            "result": {
+                "itm": "驱云弹（？）",
+                "itmk": "EW",
+                "itme": 1,
+                "itms": 1,
+                "itmsk": "0"
+            }
+        },
+        {
+            "class": "item",
+            "stuff": [
+                "生命探测器",
+                "增幅设备"
+            ],
+            "result": {
+                "itm": "广域生命探测器",
+                "itmk": "ER",
+                "itme": 1,
+                "itms": 1,
+                "itmsk": "2"
+            }
+        },
+        {
+            "class": "item",
+            "stuff": [
+                "早苗面包",
+                "仙贝面包",
+                "咖喱面包",
+                "红豆面包"
+            ],
+            "result": {
+                "itm": "天然呆四面的奖赏",
+                "itmk": "Z",
+                "itme": 1,
+                "itms": 1,
+                "itmsk": "z"
+            }
+        },
+        {
+            "class": "item",
+            "stuff": [
+                "安雅人体冰雕",
+                "火把"
+            ],
+            "result": {
+                "itm": "武器师安雅的奖赏",
+                "itmk": "Y",
+                "itme": 1,
+                "itms": 1,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "item",
+            "stuff": [
+                "安雅人体冰雕",
+                "解冻药水"
+            ],
+            "result": {
+                "itm": "武器师安雅的奖赏",
+                "itmk": "Y",
+                "itme": 1,
+                "itms": 1,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "item",
+            "stuff": [
+                "手机",
+                "笔记本电脑"
+            ],
+            "result": {
+                "itm": "移动PC",
+                "itmk": "EE",
+                "itme": 1,
+                "itms": 1,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "item",
+            "stuff": [
+                "高压线圈",
+                "原型武器G",
+                "原型武器C",
+                "某种机械设备"
+            ],
+            "result": {
+                "itm": "电磁发射装置",
+                "itmk": "X",
+                "itme": 1,
+                "itms": 1,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "item",
+            "stuff": [
+                "数据……碎片",
+                "全息幻象的自律回路"
+            ],
+            "result": {
+                "itm": "调制解调器",
+                "itmk": "Y",
+                "itme": 1,
+                "itms": 1,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "item",
+            "stuff": [
+                "社员专用的ID卡",
+                "社员专用的ID卡",
+                "社员专用的ID卡"
+            ],
+            "result": {
+                "itm": "游戏解除钥匙",
+                "itmk": "Y",
+                "itme": 1,
+                "itms": 1,
+                "itmsk": "v"
+            }
+        },
+        {
+            "class": "item",
+            "stuff": [
+                "冰炎钥匙·炎",
+                "冰炎钥匙·冰"
+            ],
+            "result": {
+                "itm": "游戏解除钥匙",
+                "itmk": "Y",
+                "itme": 1,
+                "itms": 1,
+                "itmsk": "Zv"
+            }
+        },
+        {
+            "class": "item",
+            "stuff": [
+                "★荆棘式电子地雷★",
+                "★阔剑地雷★",
+                "★全图不唯一的野生巨大香蕉★"
+            ],
+            "result": {
+                "itm": "★一发逆转神话★",
+                "itmk": "TNc",
+                "itme": 1,
+                "itms": 1,
+                "itmsk": "x"
+            }
+        },
+        {
+            "class": "item",
+            "stuff": [
+                "水",
+                "黑色雏菊",
+                "白色方块"
+            ],
+            "result": {
+                "itm": "风祭河水",
+                "itmk": "Y",
+                "itme": 1,
+                "itms": 1,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "item",
+            "stuff": [
+                "水",
+                "黑色方块",
+                "白色雏菊"
+            ],
+            "result": {
+                "itm": "仪水镜",
+                "itmk": "Y",
+                "itme": 1,
+                "itms": 1,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "item",
+            "stuff": [
+                "风祭河水",
+                "仪水镜",
+                "白色雏菊",
+                "黑色雏菊"
+            ],
+            "result": {
+                "itm": "八咫镜",
+                "itmk": "DH",
+                "itme": 1,
+                "itms": 1,
+                "itmsk": "b"
+            }
+        },
+        {
+            "class": "item",
+            "stuff": [
+                "乌黑的脸",
+                "乌黑的脸",
+                "乌黑的脸",
+                "乌黑的脸",
+                "乌黑的脸"
+            ],
+            "result": {
+                "itm": "😂我太酷啦！😂",
+                "itmk": "Y",
+                "itme": 1,
+                "itms": 1,
+                "itmsk": "xX"
+            }
+        },
+        {
+            "class": "item",
+            "stuff": [
+                "【我太帅啦！】",
+                "【我太棒啦！】",
+                "【我太牛啦！】",
+                "【我太强啦！】"
+            ],
+            "result": {
+                "itm": "「我头四」",
+                "itmk": "TNe",
+                "itme": 300,
+                "itms": 1,
+                "itmsk": "eipuz"
+            }
+        },
+        {
+            "class": "item",
+            "stuff": [
+                "【我太帅啦！】",
+                "【我太棒啦！】",
+                "【我太牛啦！】",
+                "【我太强啦！】",
+                "神秘条件"
+            ],
+            "result": {
+                "itm": "破则战术「我头四」",
+                "itmk": "TNd",
+                "itme": 1,
+                "itms": 1,
+                "itmsk": "xX"
+            }
+        },
+        {
+            "class": "pokemon",
+            "stuff": [
+                "《小黄的草帽》",
+                "《小黄的钓鱼竿》",
+                "《小黄的行军靴》"
+            ],
+            "result": {
+                "itm": "《小黄的精灵球》",
+                "itmk": "WC",
+                "itme": 386,
+                "itms": "∞",
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "pokemon",
+            "stuff": [
+                "《小黄的精灵球》",
+                "《小黄的收服特训》"
+            ],
+            "result": {
+                "itm": "《小黄的超级球》",
+                "itmk": "WC",
+                "itme": 386,
+                "itms": "∞",
+                "itmsk": "Zir"
+            }
+        },
+        {
+            "class": "pokemon",
+            "stuff": [
+                "白色的羽毛",
+                "金色方块"
+            ],
+            "result": {
+                "itm": "凤凰之羽",
+                "itmk": "WK",
+                "itme": 20,
+                "itms": 200,
+                "itmsk": "u"
+            }
+        },
+        {
+            "class": "pokemon",
+            "stuff": [
+                "白色的羽毛",
+                "银色方块"
+            ],
+            "result": {
+                "itm": "露琪亚之羽",
+                "itmk": "WK",
+                "itme": 50,
+                "itms": 200,
+                "itmsk": "i"
+            }
+        },
+        {
+            "class": "pokemon",
+            "stuff": [
+                "《小黄的收服特训》",
+                "《小黄的超级球》",
+                "《小黄的常磐之力》"
+            ],
+            "result": {
+                "itm": "《小黄的大师球》",
+                "itmk": "WC",
+                "itme": 493,
+                "itms": "∞",
+                "itmsk": "Zrd"
+            }
+        },
+        {
+            "class": "pokemon",
+            "stuff": [
+                "凤凰之羽",
+                "《小黄的超级球》",
+                "《小黄的常磐之力》"
+            ],
+            "result": {
+                "itm": "《小黄的大师球》",
+                "itmk": "WC",
+                "itme": 493,
+                "itms": "∞",
+                "itmsk": "ucrd"
+            }
+        },
+        {
+            "class": "pokemon",
+            "stuff": [
+                "露琪亚之羽",
+                "《小黄的超级球》",
+                "《小黄的常磐之力》"
+            ],
+            "result": {
+                "itm": "《小黄的大师球》",
+                "itmk": "WC",
+                "itme": 493,
+                "itms": "∞",
+                "itmsk": "icrd"
+            }
+        },
+        {
+            "class": "pokemon",
+            "stuff": [
+                "凤凰之羽",
+                "露琪亚之羽",
+                "《小黄的超级球》",
+                "《小黄的常磐之力》"
+            ],
+            "result": {
+                "itm": "《小黄的大师球》",
+                "itmk": "WC",
+                "itme": 493,
+                "itms": "∞",
+                "itmsk": "Zcrd"
+            }
+        },
+        {
+            "class": "key",
+            "stuff": [
+                "月宫 亚由的半身像",
+                "神尾 观铃的半身像",
+                "古河 渚的半身像"
+            ],
+            "result": {
+                "itm": "四季流转的咏叹调",
+                "itmk": "WP",
+                "itme": 750,
+                "itms": 1,
+                "itmsk": "N"
+            }
+        },
+        {
+            "class": "key",
+            "stuff": [
+                "天泽 郁末的半身像",
+                "长森 瑞佳的半身像",
+                "枣 铃的半身像"
+            ],
+            "result": {
+                "itm": "旁观轮回的覆唱诗",
+                "itmk": "WK",
+                "itme": 750,
+                "itms": 1,
+                "itmsk": "n"
+            }
+        },
+        {
+            "class": "key",
+            "stuff": [
+                "神北 小毬的半身像",
+                "一之濑 琴美的半身像",
+                "SSS团长的半身像"
+            ],
+            "result": {
+                "itm": "天然属性也是很可怕的！",
+                "itmk": "WD",
+                "itme": 160,
+                "itms": 46,
+                "itmsk": "zd"
+            }
+        },
+        {
+            "class": "key",
+            "stuff": [
+                "天然属性也是很可怕的！",
+                "篝酱的奇迹☆胶带～刃"
+            ],
+            "result": {
+                "itm": "【KEY系巴嘎弹】",
+                "itmk": "WD",
+                "itme": 1800,
+                "itms": 5,
+                "itmsk": "Rz"
+            }
+        },
+        {
+            "class": "key",
+            "stuff": [
+                "【KEY系巴嘎弹】",
+                "红色的丝带"
+            ],
+            "result": {
+                "itm": "【KEY系超级巴嘎弹】",
+                "itmk": "WD",
+                "itme": 1800,
+                "itms": 5,
+                "itmsk": "zd"
+            }
+        },
+        {
+            "class": "key",
+            "stuff": [
+                "四季流转的咏叹调",
+                "旁观轮回的覆唱诗"
+            ],
+            "result": {
+                "itm": "【KEY系催泪弹】",
+                "itmk": "WD",
+                "itme": 7200,
+                "itms": 5,
+                "itmsk": "zd"
+            }
+        },
+        {
+            "class": "key",
+            "stuff": [
+                "手机",
+                "二重战斗匕首",
+                "《ACFUN大逃杀攻略》",
+                "『寻星勇者』"
+            ],
+            "result": {
+                "itm": "【KEY系未来弹】",
+                "itmk": "WP",
+                "itme": 860,
+                "itms": 5,
+                "itmsk": "zd"
+            }
+        },
+        {
+            "class": "key",
+            "stuff": [
+                "提示纸条K",
+                "提示纸条E",
+                "提示纸条Y",
+                "提示纸条D"
+            ],
+            "result": {
+                "itm": "【KEY系生命弹】",
+                "itmk": "WG",
+                "itme": 860,
+                "itms": 5,
+                "itmsk": "zdr"
+            }
+        },
+        {
+            "class": "key",
+            "stuff": [
+                "【KEY系未来弹】",
+                "【恋歌】",
+                "破灭未来的残光",
+                "来自未来的奇迹"
+            ],
+            "result": {
+                "itm": "【春雨夏海，秋叶冬雪】",
+                "itmk": "DB",
+                "itme": 600,
+                "itms": 600,
+                "itmsk": "ZBb"
+            }
+        },
+        {
+            "class": "key",
+            "stuff": [
+                "水",
+                "黑色雏菊",
+                "白色雏菊",
+                "树叶"
+            ],
+            "result": {
+                "itm": "生命之源",
+                "itmk": "Z",
+                "itme": 1200,
+                "itms": 1,
+                "itmsk": "z"
+            }
+        },
+        {
+            "class": "key",
+            "stuff": [
+                "生命之源",
+                "黑色方块",
+                "白色雏菊"
+            ],
+            "result": {
+                "itm": "红色的丝带",
+                "itmk": "DB",
+                "itme": 1200,
+                "itms": 1,
+                "itmsk": "Aa"
+            }
+        },
+        {
+            "class": "key",
+            "stuff": [
+                "生命之源",
+                "黑色雏菊",
+                "白色方块"
+            ],
+            "result": {
+                "itm": "红色的丝带",
+                "itmk": "DA",
+                "itme": 1200,
+                "itms": 1,
+                "itmsk": "Aa"
+            }
+        },
+        {
+            "class": "key",
+            "stuff": [
+                "生命之源",
+                "黑色方块",
+                "白色方块"
+            ],
+            "result": {
+                "itm": "红色的丝带",
+                "itmk": "WP",
+                "itme": 1200,
+                "itms": 1,
+                "itmsk": "u"
+            }
+        },
+        {
+            "class": "key",
+            "stuff": [
+                "生命之源",
+                "黑色雏菊",
+                "白色雏菊"
+            ],
+            "result": {
+                "itm": "红色的丝带",
+                "itmk": "WK",
+                "itme": 1200,
+                "itms": 1,
+                "itmsk": "N"
+            }
+        },
+        {
+            "class": "key",
+            "stuff": [
+                "红色的丝带",
+                "红色的丝带",
+                "生命之源"
+            ],
+            "result": {
+                "itm": "【KEY系燃烧弹】",
+                "itmk": "WF",
+                "itme": 4800,
+                "itms": 2,
+                "itmsk": "Nuz"
+            }
+        },
+        {
+            "class": "key",
+            "stuff": [
+                "生命之源",
+                "对魔物用卵石"
+            ],
+            "result": {
+                "itm": "舍身成就之羁绊",
+                "itmk": "WCF",
+                "itme": 233,
+                "itms": 20,
+                "itmsk": "Z"
+            }
+        },
+        {
+            "class": "key",
+            "stuff": [
+                "生命之源",
+                "二重战斗匕首"
+            ],
+            "result": {
+                "itm": "微小日常之爱恋",
+                "itmk": "WGK",
+                "itme": 233,
+                "itms": 20,
+                "itmsk": "Z"
+            }
+        },
+        {
+            "class": "key",
+            "stuff": [
+                "生命之源",
+                "巨大路灯柱"
+            ],
+            "result": {
+                "itm": "无尽散花之涅磐",
+                "itmk": "WKP",
+                "itme": 233,
+                "itms": 20,
+                "itmsk": "Z"
+            }
+        },
+        {
+            "class": "key",
+            "stuff": [
+                "生命之源",
+                "黑魔法-权利"
+            ],
+            "result": {
+                "itm": "无法推卸的命运",
+                "itmk": "WDG",
+                "itme": 233,
+                "itms": 20,
+                "itmsk": "Z"
+            }
+        },
+        {
+            "class": "key",
+            "stuff": [
+                "生命之源",
+                "『9mm鲁格枪』"
+            ],
+            "result": {
+                "itm": "破灭未来的残光",
+                "itmk": "WFK",
+                "itme": 233,
+                "itms": 20,
+                "itmsk": "Z"
+            }
+        },
+        {
+            "class": "key",
+            "stuff": [
+                "生命之源",
+                "红色的丝带"
+            ],
+            "result": {
+                "itm": "来自未来的奇迹",
+                "itmk": "WCP",
+                "itme": 233,
+                "itms": 20,
+                "itmsk": "Z"
+            }
+        },
+        {
+            "class": "key",
+            "stuff": [
+                "生命之源",
+                "微小日常之爱恋"
+            ],
+            "result": {
+                "itm": "【恋歌】",
+                "itmk": "ss",
+                "itme": 98,
+                "itms": 98,
+                "itmsk": "Z"
+            }
+        },
+        {
+            "class": "key",
+            "stuff": [
+                "红色的丝带",
+                "红色的丝带",
+                "红色的丝带",
+                "红色的丝带",
+                "红色的丝带"
+            ],
+            "result": {
+                "itm": "篝酱的奇迹☆丝带～刃",
+                "itmk": "WK",
+                "itme": 4200,
+                "itms": 100,
+                "itmsk": "cjN"
+            }
+        },
+        {
+            "class": "key",
+            "stuff": [
+                "黑色雏菊",
+                "白色雏菊"
+            ],
+            "result": {
+                "itm": "篝酱的奇迹☆胶带～刃",
+                "itmk": "WK",
+                "itme": 42,
+                "itms": 100,
+                "itmsk": "cjN"
+            }
+        },
+        {
+            "class": "hidden",
+            "stuff": [
+                "银色盒子",
+                "移动PC"
+            ],
+            "result": {
+                "itm": "越狱后的银色盒子",
+                "itmk": "Z",
+                "itme": 1,
+                "itms": 1,
+                "itmsk": "Z"
+            }
+        },
+        {
+            "class": "hidden",
+            "stuff": [
+                "银色盒子",
+                "笔记本电脑"
+            ],
+            "result": {
+                "itm": "越狱后的银色盒子",
+                "itmk": "Z",
+                "itme": 1,
+                "itms": 1,
+                "itmsk": "Z"
+            }
+        },
+        {
+            "class": "key",
+            "stuff": [
+                "■秋刀鱼罐头■",
+                "■银白口哨■",
+                "越狱后的银色盒子"
+            ],
+            "result": {
+                "itm": "群青多面体",
+                "itmk": "Z",
+                "itme": 1,
+                "itms": 1,
+                "itmsk": "Z"
+            }
+        },
+        {
+            "class": "key",
+            "stuff": [
+                "■彩色玻璃珠■",
+                "■奇怪的袋子■",
+                "越狱后的银色盒子"
+            ],
+            "result": {
+                "itm": "群青多面体",
+                "itmk": "Z",
+                "itme": 1,
+                "itms": 1,
+                "itmsk": "Z"
+            }
+        },
+        {
+            "class": "key",
+            "stuff": [
+                "■机械花束■",
+                "■巨大灯泡■",
+                "越狱后的银色盒子"
+            ],
+            "result": {
+                "itm": "群青多面体",
+                "itmk": "Z",
+                "itme": 1,
+                "itms": 1,
+                "itmsk": "Z"
+            }
+        },
+        {
+            "class": "key",
+            "stuff": [
+                "■速溶咖啡■",
+                "Untainted Glory",
+                "越狱后的银色盒子"
+            ],
+            "result": {
+                "itm": "群青多面体",
+                "itmk": "Z",
+                "itme": 1,
+                "itms": 1,
+                "itmsk": "Z"
+            }
+        },
+        {
+            "class": "cube",
+            "stuff": [
+                "绿色方块",
+                "银色方块"
+            ],
+            "result": {
+                "itm": "炙热的绶带",
+                "itmk": "DH",
+                "itme": 180,
+                "itms": 80,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "cube",
+            "stuff": [
+                "红色方块",
+                "黄色方块"
+            ],
+            "result": {
+                "itm": "坚强戒指",
+                "itmk": "DA",
+                "itme": 180,
+                "itms": 80,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "cube",
+            "stuff": [
+                "金色方块",
+                "水晶方块"
+            ],
+            "result": {
+                "itm": "活力之靴",
+                "itmk": "DF",
+                "itme": 180,
+                "itms": 80,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "cube",
+            "stuff": [
+                "红色方块",
+                "银色方块"
+            ],
+            "result": {
+                "itm": "红宝石方块",
+                "itmk": "X",
+                "itme": 1,
+                "itms": 1,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "cube",
+            "stuff": [
+                "金色方块",
+                "绿色方块"
+            ],
+            "result": {
+                "itm": "蓝宝石方块",
+                "itmk": "X",
+                "itme": 1,
+                "itms": 1,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "cube",
+            "stuff": [
+                "蓝色方块",
+                "黄色方块"
+            ],
+            "result": {
+                "itm": "绿宝石方块",
+                "itmk": "X",
+                "itme": 1,
+                "itms": 1,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "cube",
+            "stuff": [
+                "红宝石方块",
+                "蓝宝石方块"
+            ],
+            "result": {
+                "itm": "绿宝石方块",
+                "itmk": "X",
+                "itme": 1,
+                "itms": 2,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "cube",
+            "stuff": [
+                "绿宝石方块",
+                "黄色方块"
+            ],
+            "result": {
+                "itm": "黄色的宝石枪",
+                "itmk": "WG",
+                "itme": 240,
+                "itms": 180,
+                "itmsk": "ez"
+            }
+        },
+        {
+            "class": "cube",
+            "stuff": [
+                "绿宝石方块",
+                "红色方块"
+            ],
+            "result": {
+                "itm": "红色的宝石刀",
+                "itmk": "WK",
+                "itme": 240,
+                "itms": 180,
+                "itmsk": "uz"
+            }
+        },
+        {
+            "class": "cube",
+            "stuff": [
+                "绿宝石方块",
+                "蓝色方块"
+            ],
+            "result": {
+                "itm": "蓝色的宝石锤",
+                "itmk": "WP",
+                "itme": 240,
+                "itms": 180,
+                "itmsk": "iz"
+            }
+        },
+        {
+            "class": "cube",
+            "stuff": [
+                "绿宝石方块",
+                "绿色方块"
+            ],
+            "result": {
+                "itm": "绿色的宝石镖",
+                "itmk": "WC",
+                "itme": 240,
+                "itms": 180,
+                "itmsk": "pz"
+            }
+        },
+        {
+            "class": "cube",
+            "stuff": [
+                "绿宝石方块",
+                "金色方块"
+            ],
+            "result": {
+                "itm": "金色的宝石炸弹",
+                "itmk": "WD",
+                "itme": 240,
+                "itms": 180,
+                "itmsk": "dz"
+            }
+        },
+        {
+            "class": "cube",
+            "stuff": [
+                "绿宝石方块",
+                "银色方块"
+            ],
+            "result": {
+                "itm": "银色的宝石符卡",
+                "itmk": "WF",
+                "itme": 240,
+                "itms": 180,
+                "itmsk": "wz"
+            }
+        },
+        {
+            "class": "cube",
+            "stuff": [
+                "红色的宝石刀",
+                "悲叹之种"
+            ],
+            "result": {
+                "itm": "★恐惧的黑色安息日★",
+                "itmk": "WK",
+                "itme": 240,
+                "itms": 320,
+                "itmsk": "rudz"
+            }
+        },
+        {
+            "class": "cube",
+            "stuff": [
+                "银色的宝石符卡",
+                "悲叹之种"
+            ],
+            "result": {
+                "itm": "★失落的银色镇魂歌★",
+                "itmk": "WF",
+                "itme": 240,
+                "itms": 320,
+                "itmsk": "rwdz"
+            }
+        },
+        {
+            "class": "cube",
+            "stuff": [
+                "绿宝石方块",
+                "水晶方块"
+            ],
+            "result": {
+                "itm": "水晶宝石盾",
+                "itmk": "DA",
+                "itme": 240,
+                "itms": 180,
+                "itmsk": "PC"
+            }
+        },
+        {
+            "class": "cube",
+            "stuff": [
+                "绿宝石方块",
+                "红宝石方块"
+            ],
+            "result": {
+                "itm": "珍珠头盔",
+                "itmk": "DH",
+                "itme": 360,
+                "itms": 180,
+                "itmsk": "KDa"
+            }
+        },
+        {
+            "class": "cube",
+            "stuff": [
+                "绿宝石方块",
+                "蓝宝石方块"
+            ],
+            "result": {
+                "itm": "钻石靴子",
+                "itmk": "DF",
+                "itme": 360,
+                "itms": 180,
+                "itmsk": "GFa"
+            }
+        },
+        {
+            "class": "cube",
+            "stuff": [
+                "红宝石方块",
+                "红色方块"
+            ],
+            "result": {
+                "itm": "深红色的项链",
+                "itmk": "A",
+                "itme": 240,
+                "itms": 180,
+                "itmsk": "aM"
+            }
+        },
+        {
+            "class": "cube",
+            "stuff": [
+                "蓝宝石方块",
+                "蓝色方块"
+            ],
+            "result": {
+                "itm": "蔚蓝色的项链",
+                "itmk": "A",
+                "itme": 240,
+                "itms": 180,
+                "itmsk": "Hc"
+            }
+        },
+        {
+            "class": "cube",
+            "stuff": [
+                "红宝石方块",
+                "黑色方块"
+            ],
+            "result": {
+                "itm": "终极红宝石之秘药",
+                "itmk": "HB",
+                "itme": 386,
+                "itms": 76,
+                "itmsk": "z"
+            }
+        },
+        {
+            "class": "cube",
+            "stuff": [
+                "蓝宝石方块",
+                "白色方块"
+            ],
+            "result": {
+                "itm": "始源蓝宝石之秘药",
+                "itmk": "MV",
+                "itme": 76,
+                "itms": 2,
+                "itmsk": "z"
+            }
+        },
+        {
+            "class": "cube",
+            "stuff": [
+                "黄色方块",
+                "黄色方块",
+                "黄色方块"
+            ],
+            "result": {
+                "itm": "★高压电击★",
+                "itmk": "WD",
+                "itme": 122,
+                "itms": 251,
+                "itmsk": "redz"
+            }
+        },
+        {
+            "class": "cube",
+            "stuff": [
+                "红色方块",
+                "红色方块",
+                "红色方块"
+            ],
+            "result": {
+                "itm": "★烈焰冲撞★",
+                "itmk": "WP",
+                "itme": 122,
+                "itms": 122,
+                "itmsk": "ruz"
+            }
+        },
+        {
+            "class": "cube",
+            "stuff": [
+                "绿色方块",
+                "绿色方块",
+                "绿色方块"
+            ],
+            "result": {
+                "itm": "★飞叶快刀★",
+                "itmk": "WK",
+                "itme": 122,
+                "itms": 122,
+                "itmsk": "Zrpz"
+            }
+        },
+        {
+            "class": "cube",
+            "stuff": [
+                "蓝色方块",
+                "蓝色方块",
+                "蓝色方块"
+            ],
+            "result": {
+                "itm": "★急冻光线★",
+                "itmk": "WG",
+                "itme": 122,
+                "itms": 251,
+                "itmsk": "ricz"
+            }
+        },
+        {
+            "class": "cube",
+            "stuff": [
+                "金色方块",
+                "金色方块",
+                "金色方块"
+            ],
+            "result": {
+                "itm": "★齿轮飞碟★",
+                "itmk": "WC",
+                "itme": 122,
+                "itms": 386,
+                "itmsk": "rdz"
+            }
+        },
+        {
+            "class": "cube",
+            "stuff": [
+                "银色方块",
+                "银色方块",
+                "银色方块"
+            ],
+            "result": {
+                "itm": "★精神破坏★",
+                "itmk": "WF",
+                "itme": 122,
+                "itms": 122,
+                "itmsk": "rwz"
+            }
+        },
+        {
+            "class": "cube",
+            "stuff": [
+                "水晶方块",
+                "水晶方块",
+                "水晶方块"
+            ],
+            "result": {
+                "itm": "★灭亡之歌★",
+                "itmk": "TN",
+                "itme": 960,
+                "itms": 2,
+                "itmsk": "z"
+            }
+        },
+        {
+            "class": "cube",
+            "stuff": [
+                "水晶方块",
+                "白色方块",
+                "黑色方块"
+            ],
+            "result": {
+                "itm": "★便当盒★",
+                "itmk": "WC",
+                "itme": 99,
+                "itms": "∞",
+                "itmsk": "ipr"
+            }
+        },
+        {
+            "class": "wf",
+            "stuff": [
+                "空白符卡",
+                "☆博丽护符☆"
+            ],
+            "result": {
+                "itm": "梦符『梦想妙珠』",
+                "itmk": "WF",
+                "itme": 40,
+                "itms": "∞",
+                "itmsk": "r"
+            }
+        },
+        {
+            "class": "wf",
+            "stuff": [
+                "空白符卡",
+                "☆山蘑菇粉☆"
+            ],
+            "result": {
+                "itm": "星符『星尘狂欢』",
+                "itmk": "WF",
+                "itme": 60,
+                "itms": "∞",
+                "itmsk": "u"
+            }
+        },
+        {
+            "class": "wf",
+            "stuff": [
+                "空白符卡",
+                "☆守矢神签☆"
+            ],
+            "result": {
+                "itm": "秘术『一子单传的弹幕』",
+                "itmk": "WF",
+                "itme": 70,
+                "itms": "∞",
+                "itmsk": "d"
+            }
+        },
+        {
+            "class": "wf",
+            "stuff": [
+                "空白符卡",
+                "★时停怀表★"
+            ],
+            "result": {
+                "itm": "时符『Private Square』",
+                "itmk": "WF",
+                "itme": 150,
+                "itms": "∞",
+                "itmsk": "i"
+            }
+        },
+        {
+            "class": "wf",
+            "stuff": [
+                "空白符卡",
+                "★瓶装幽灵★"
+            ],
+            "result": {
+                "itm": "幽鬼剑『妖童饿鬼之断食』",
+                "itmk": "WF",
+                "itme": 150,
+                "itms": "∞",
+                "itmsk": "c"
+            }
+        },
+        {
+            "class": "wf",
+            "stuff": [
+                "空白符卡",
+                "《文文。新闻》"
+            ],
+            "result": {
+                "itm": "风符『风神一扇』",
+                "itmk": "WF",
+                "itme": 200,
+                "itms": "∞",
+                "itmsk": "d"
+            }
+        },
+        {
+            "class": "wf",
+            "stuff": [
+                "空白符卡",
+                "★制御棒★",
+                "向日葵"
+            ],
+            "result": {
+                "itm": "『地狱的人造太阳』",
+                "itmk": "WF",
+                "itme": 522,
+                "itms": "∞",
+                "itmsk": "udr"
+            }
+        },
+        {
+            "class": "wf",
+            "stuff": [
+                "空白符卡",
+                "冰冻青蛙",
+                "バカ⑨制冰块"
+            ],
+            "result": {
+                "itm": "冰符『Icicle Fall』",
+                "itmk": "WF",
+                "itme": 9,
+                "itms": "∞",
+                "itmsk": "ir"
+            }
+        },
+        {
+            "class": "wf",
+            "stuff": [
+                "冰符『Icicle Fall』",
+                "西瓜刀",
+                "冰棍棒"
+            ],
+            "result": {
+                "itm": "曾经的荣光-深蓝",
+                "itmk": "WF",
+                "itme": 99,
+                "itms": "∞",
+                "itmsk": "cri"
+            }
+        },
+        {
+            "class": "wf",
+            "stuff": [
+                "空白符卡",
+                "【触手的萃取液】",
+                "《东方永夜抄》"
+            ],
+            "result": {
+                "itm": "紫奥义『弹幕结界』",
+                "itmk": "WF",
+                "itme": 320,
+                "itms": "∞",
+                "itmsk": "rd"
+            }
+        },
+        {
+            "class": "wf",
+            "stuff": [
+                "时符『Private Square』",
+                "幻之刃",
+                "永恒飞刃",
+                "银色方块"
+            ],
+            "result": {
+                "itm": "『咲夜的世界』",
+                "itmk": "WF",
+                "itme": 350,
+                "itms": "∞",
+                "itmsk": "irc"
+            }
+        },
+        {
+            "class": "wf",
+            "stuff": [
+                "『咲夜的世界』",
+                "鲜红的生血",
+                "灵魂的结晶"
+            ],
+            "result": {
+                "itm": "『收缩的世界』",
+                "itmk": "WF",
+                "itme": 450,
+                "itms": "∞",
+                "itmsk": "irc"
+            }
+        },
+        {
+            "class": "wf",
+            "stuff": [
+                "幽鬼剑『妖童饿鬼之断食』",
+                "☆楼观剑☆",
+                "☆白楼剑☆"
+            ],
+            "result": {
+                "itm": "空观剑『六根清净斩』",
+                "itmk": "WF",
+                "itme": 360,
+                "itms": "∞",
+                "itmsk": "rc"
+            }
+        },
+        {
+            "class": "wf",
+            "stuff": [
+                "蓝色方块",
+                "水",
+                "空白符卡"
+            ],
+            "result": {
+                "itm": "水符「Princess Undine」",
+                "itmk": "WF",
+                "itme": 30,
+                "itms": "∞",
+                "itmsk": "iI"
+            }
+        },
+        {
+            "class": "wf",
+            "stuff": [
+                "红宝石方块",
+                "打火机",
+                "空白符卡"
+            ],
+            "result": {
+                "itm": "火符「Agni Shine」",
+                "itmk": "WF",
+                "itme": 40,
+                "itms": "∞",
+                "itmsk": "uU"
+            }
+        },
+        {
+            "class": "wf",
+            "stuff": [
+                "绿宝石方块",
+                "空白符卡",
+                "树叶"
+            ],
+            "result": {
+                "itm": "木符『Sylphy Horn』",
+                "itmk": "WF",
+                "itme": 50,
+                "itms": "∞",
+                "itmsk": "wWc"
+            }
+        },
+        {
+            "class": "wf",
+            "stuff": [
+                "蓝宝石方块",
+                "天然水",
+                "水符「Princess Undine」"
+            ],
+            "result": {
+                "itm": "水符『Jerry Fish Princess』",
+                "itmk": "WF",
+                "itme": 70,
+                "itms": "∞",
+                "itmsk": "riI"
+            }
+        },
+        {
+            "class": "wf",
+            "stuff": [
+                "土符「Lazy Trilithon」",
+                "水符「Princess Undine」",
+                "空白符卡"
+            ],
+            "result": {
+                "itm": "土＆水符『Noachian Deluge』",
+                "itmk": "WF",
+                "itme": 220,
+                "itms": "50",
+                "itmsk": "ic"
+            }
+        },
+        {
+            "class": "wf",
+            "stuff": [
+                "黄色方块",
+                "岩石",
+                "空白符卡"
+            ],
+            "result": {
+                "itm": "土符「Lazy Trilithon」",
+                "itmk": "WF",
+                "itme": 100,
+                "itms": "∞",
+                "itmsk": "c"
+            }
+        },
+        {
+            "class": "wf",
+            "stuff": [
+                "土符「Lazy Trilithon」",
+                "火符「Agni Shine」",
+                "岩石"
+            ],
+            "result": {
+                "itm": "火＆土符『Lava Cromlech』",
+                "itmk": "WF",
+                "itme": 240,
+                "itms": 180,
+                "itmsk": "d"
+            }
+        },
+        {
+            "class": "wf",
+            "stuff": [
+                "金色方块",
+                "电池",
+                "空白符卡"
+            ],
+            "result": {
+                "itm": "金符「Metal Fatigue」",
+                "itmk": "WF",
+                "itme": 130,
+                "itms": "∞",
+                "itmsk": "eE"
+            }
+        },
+        {
+            "class": "wf",
+            "stuff": [
+                "水符「Princess Undine」",
+                "金符「Metal Fatigue」"
+            ],
+            "result": {
+                "itm": "金＆水符『Mercury Poison』",
+                "itmk": "WF",
+                "itme": 94,
+                "itms": "∞",
+                "itmsk": "paZ"
+            }
+        },
+        {
+            "class": "wf",
+            "stuff": [
+                "鲜红的生血",
+                "长矛",
+                "造雾设备"
+            ],
+            "result": {
+                "itm": "神枪『Spear The Gungnir』 ",
+                "itmk": "WF",
+                "itme": 5500,
+                "itms": "1",
+                "itmsk": "c"
+            }
+        },
+        {
+            "class": "wf",
+            "stuff": [
+                "《东方幻想乡》",
+                "触手的力量",
+                "【触手的萃取液】"
+            ],
+            "result": {
+                "itm": "梦幻『幻月』 ",
+                "itmk": "WF",
+                "itme": 900,
+                "itms": "∞",
+                "itmsk": "rdcm"
+            }
+        },
+        {
+            "class": "wf",
+            "stuff": [
+                "空白符卡",
+                "《魔女的魔导书》"
+            ],
+            "result": {
+                "itm": "《魔导师速成攻略》",
+                "itmk": "VF",
+                "itme": 233,
+                "itms": "1",
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "wf",
+            "stuff": [
+                "向日葵",
+                "☆残页的魔导书☆",
+                "空白符卡"
+            ],
+            "result": {
+                "itm": "日符「Royal Flare」-劣",
+                "itmk": "WF",
+                "itme": 80,
+                "itms": "∞",
+                "itmsk": "dc"
+            }
+        },
+        {
+            "class": "wf",
+            "stuff": [
+                "月光碎片",
+                "☆残页的魔导书☆",
+                "空白符卡"
+            ],
+            "result": {
+                "itm": "月符「Silent Serena」-劣",
+                "itmk": "WF",
+                "itme": 40,
+                "itms": "∞",
+                "itmsk": "rc"
+            }
+        },
+        {
+            "class": "wf",
+            "stuff": [
+                "日符「Royal Flare」-劣",
+                "《魔女的魔导书》"
+            ],
+            "result": {
+                "itm": "日符「Royal Flare」",
+                "itmk": "WF",
+                "itme": 260,
+                "itms": "∞",
+                "itmsk": "udc"
+            }
+        },
+        {
+            "class": "wf",
+            "stuff": [
+                "月符「Silent Serena」-劣",
+                "《魔女的魔导书》"
+            ],
+            "result": {
+                "itm": "月符「Silent Serena」",
+                "itmk": "WF",
+                "itme": 120,
+                "itms": "∞",
+                "itmsk": "irc"
+            }
+        },
+        {
+            "class": "wf",
+            "stuff": [
+                "月符「Silent Serena」-劣",
+                "日符「Royal Flare」-劣"
+            ],
+            "result": {
+                "itm": "日&月符『Royal Diamond Ring』-劣",
+                "itmk": "WF",
+                "itme": 99,
+                "itms": 999,
+                "itmsk": "zzz"
+            }
+        },
+        {
+            "class": "wf",
+            "stuff": [
+                "月符「Silent Serena」",
+                "日符「Royal Flare」"
+            ],
+            "result": {
+                "itm": "日＆月符『Royal Diamond Ring』",
+                "itmk": "WF",
+                "itme": 432,
+                "itms": "∞",
+                "itmsk": "riud"
+            }
+        },
+        {
+            "class": "wf",
+            "stuff": [
+                "金符「Metal Fatigue」",
+                "火符「Agni Shine」",
+                "《魔女的魔导书》"
+            ],
+            "result": {
+                "itm": "火＆金符『St. Elmo Pillar』",
+                "itmk": "WF",
+                "itme": 330,
+                "itms": "∞",
+                "itmsk": "ndfc"
+            }
+        },
+        {
+            "class": "wf",
+            "stuff": [
+                "水符『Jerry Fish Princess』",
+                "月符「Silent Serena」",
+                "消音器",
+                "天然水"
+            ],
+            "result": {
+                "itm": "水＆月符『Silent Deluge』",
+                "itmk": "WF",
+                "itme": 233,
+                "itms": "∞",
+                "itmsk": "kZz"
+            }
+        },
+        {
+            "class": "wf",
+            "stuff": [
+                "火符「Agni Shine」",
+                "水符「Princess Undine」",
+                "木符『Sylphy Horn』",
+                "金符「Metal Fatigue」",
+                "土符「Lazy Trilithon」"
+            ],
+            "result": {
+                "itm": "火水木金土符『贤者之石』",
+                "itmk": "WF",
+                "itme": 5000,
+                "itms": "∞",
+                "itmsk": "uipwe"
+            }
+        },
+        {
+            "class": "wf",
+            "stuff": [
+                "月符「Silent Serena」",
+                "月符「Silent Serena」",
+                "火水木金土符『贤者之石』",
+                "金符「Metal Fatigue」"
+            ],
+            "result": {
+                "itm": "月月火水木金金符『年中无休』（笑）",
+                "itmk": "WF",
+                "itme": 65500,
+                "itms": "∞",
+                "itmsk": "rd"
+            }
+        },
+        {
+            "class": "wf",
+            "stuff": [
+                "日＆月符『Royal Diamond Ring』",
+                "梦幻『幻月』",
+                "神枪『Spear The Gungnir』",
+                "紫奥义『弹幕结界』"
+            ],
+            "result": {
+                "itm": "模式『EX』",
+                "itmk": "WF",
+                "itme": 72000,
+                "itms": "∞",
+                "itmsk": "crdZ"
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "◆愈合数据",
+                "◆焰火"
+            ],
+            "result": {
+                "itm": "◆◆◆愈合数据",
+                "itmk": "🎆H",
+                "itme": 60,
+                "itms": "∞",
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "◆熟练数据",
+                "◆焰火"
+            ],
+            "result": {
+                "itm": "◆◆◆熟练数据",
+                "itmk": "🎆V",
+                "itme": 100,
+                "itms": 1,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "◆生命数据",
+                "◆焰火"
+            ],
+            "result": {
+                "itm": "◆◆◆生命数据",
+                "itmk": "🎆O",
+                "itme": 50,
+                "itms": 1,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "◆意念数据",
+                "◆焰火"
+            ],
+            "result": {
+                "itm": "◆◆◆意念数据",
+                "itmk": "🎆D",
+                "itme": 250,
+                "itms": 1,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "◆焰火",
+                "◆焰火",
+                "◆火之碎片"
+            ],
+            "result": {
+                "itm": "✦烈焰火",
+                "itmk": "A",
+                "itme": 50,
+                "itms": 50,
+                "itmsk": "x"
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "◆◆◆愈合数据",
+                "✦烈焰火"
+            ],
+            "result": {
+                "itm": "✦愈合数据",
+                "itmk": "🎆H",
+                "itme": 120,
+                "itms": "∞",
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "◆◆◆熟练数据",
+                "✦烈焰火"
+            ],
+            "result": {
+                "itm": "✦熟练数据",
+                "itmk": "🎆V",
+                "itme": 75,
+                "itms": 1,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "◆◆◆生命数据",
+                "✦烈焰火"
+            ],
+            "result": {
+                "itm": "✦生命数据",
+                "itmk": "🎆O",
+                "itme": 100,
+                "itms": 1,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "◆◆◆意念数据",
+                "✦烈焰火"
+            ],
+            "result": {
+                "itm": "✦意念数据",
+                "itmk": "🎆D",
+                "itme": 500,
+                "itms": 1,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "◆焰火",
+                "◆焰火",
+                "◆焰火",
+                "◆火之碎片",
+                "◆火之碎片"
+            ],
+            "result": {
+                "itm": "★华焰火★",
+                "itmk": "A",
+                "itme": 200,
+                "itms": 100,
+                "itmsk": "xZ"
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "✦愈合数据",
+                "★华焰火★"
+            ],
+            "result": {
+                "itm": "★愈合数据★",
+                "itmk": "🎆H",
+                "itme": 350,
+                "itms": "∞",
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "✦熟练数据",
+                "★华焰火★"
+            ],
+            "result": {
+                "itm": "★熟练数据★",
+                "itmk": "🎆V",
+                "itme": 400,
+                "itms": 1,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "✦生命数据",
+                "★华焰火★"
+            ],
+            "result": {
+                "itm": "★生命数据★",
+                "itmk": "🎆O",
+                "itme": 250,
+                "itms": 1,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "✦意念数据",
+                "★华焰火★"
+            ],
+            "result": {
+                "itm": "★意念数据★",
+                "itmk": "🎆D",
+                "itme": 1000,
+                "itms": 1,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "★愈合数据★",
+                "☾真焰火☽"
+            ],
+            "result": {
+                "itm": "☾愈合数据☽",
+                "itmk": "🎆H",
+                "itme": 500,
+                "itms": "∞",
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "★熟练数据★",
+                "☾真焰火☽"
+            ],
+            "result": {
+                "itm": "☾熟练数据☽",
+                "itmk": "🎆V",
+                "itme": 1000,
+                "itms": 1,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "★生命数据★",
+                "☾真焰火☽"
+            ],
+            "result": {
+                "itm": "☾生命数据☽",
+                "itmk": "🎆O",
+                "itme": 500,
+                "itms": 1,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "★意念数据★",
+                "☾真焰火☽"
+            ],
+            "result": {
+                "itm": "☾意念数据☽",
+                "itmk": "🎆D",
+                "itme": 2000,
+                "itms": 1,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "◆篝火",
+                "◆篝火",
+                "◆篝火"
+            ],
+            "result": {
+                "itm": "◆◆◆篝火",
+                "itmk": "DB",
+                "itme": 50,
+                "itms": 1,
+                "itmsk": "H"
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "◆埋火",
+                "◆埋火",
+                "◆埋火"
+            ],
+            "result": {
+                "itm": "◆◆◆埋火",
+                "itmk": "DH",
+                "itme": 50,
+                "itms": 1,
+                "itmsk": "A"
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "◆永火",
+                "◆永火",
+                "◆永火"
+            ],
+            "result": {
+                "itm": "◆◆◆永火",
+                "itmk": "DF",
+                "itme": 50,
+                "itms": 1,
+                "itmsk": "M"
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "◆残火",
+                "◆残火",
+                "◆残火"
+            ],
+            "result": {
+                "itm": "◆◆◆残火",
+                "itmk": "DA",
+                "itme": 50,
+                "itms": 1,
+                "itmsk": "a"
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "◆◆◆篝火",
+                "✦烈焰火"
+            ],
+            "result": {
+                "itm": "✦烈篝火",
+                "itmk": "DB",
+                "itme": 50,
+                "itms": 5,
+                "itmsk": "H"
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "◆◆◆埋火",
+                "✦烈焰火"
+            ],
+            "result": {
+                "itm": "✦烈埋火",
+                "itmk": "DH",
+                "itme": 50,
+                "itms": 5,
+                "itmsk": "A"
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "◆◆◆永火",
+                "✦烈焰火"
+            ],
+            "result": {
+                "itm": "✦烈永火",
+                "itmk": "DF",
+                "itme": 50,
+                "itms": 5,
+                "itmsk": "M"
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "◆◆◆残火",
+                "✦烈焰火"
+            ],
+            "result": {
+                "itm": "✦烈残火",
+                "itmk": "DA",
+                "itme": 50,
+                "itms": 5,
+                "itmsk": "a"
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "✦烈篝火",
+                "✦烈篝火",
+                "✦烈篝火"
+            ],
+            "result": {
+                "itm": "✦✦✦烈篝火",
+                "itmk": "DB",
+                "itme": 200,
+                "itms": 50,
+                "itmsk": "H"
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "✦烈埋火",
+                "✦烈埋火",
+                "✦烈埋火"
+            ],
+            "result": {
+                "itm": "✦✦✦烈埋火",
+                "itmk": "DH",
+                "itme": 200,
+                "itms": 50,
+                "itmsk": "A"
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "✦烈永火",
+                "✦烈永火",
+                "✦烈永火"
+            ],
+            "result": {
+                "itm": "✦✦✦烈永火",
+                "itmk": "DF",
+                "itme": 200,
+                "itms": 50,
+                "itmsk": "M"
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "✦烈残火",
+                "✦烈残火",
+                "✦烈残火"
+            ],
+            "result": {
+                "itm": "✦✦✦烈残火",
+                "itmk": "DA",
+                "itme": 200,
+                "itms": 50,
+                "itmsk": "a"
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "✦✦✦烈篝火",
+                "★华焰火★"
+            ],
+            "result": {
+                "itm": "★华篝火★",
+                "itmk": "DB",
+                "itme": 200,
+                "itms": 100,
+                "itmsk": "aZ"
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "✦✦✦烈埋火",
+                "★华焰火★"
+            ],
+            "result": {
+                "itm": "★华埋火★",
+                "itmk": "DH",
+                "itme": 200,
+                "itms": 100,
+                "itmsk": "BZ"
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "✦✦✦烈永火",
+                "★华焰火★"
+            ],
+            "result": {
+                "itm": "★华永火★",
+                "itmk": "DF",
+                "itme": 200,
+                "itms": 100,
+                "itmsk": "MZ"
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "✦✦✦烈残火",
+                "★华焰火★"
+            ],
+            "result": {
+                "itm": "★华残火★",
+                "itmk": "DA",
+                "itme": 200,
+                "itms": 100,
+                "itmsk": "bZ"
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "★华焰火★",
+                "◆火之碎片"
+            ],
+            "result": {
+                "itm": "☾真焰火☽",
+                "itmk": "A",
+                "itme": 500,
+                "itms": 500,
+                "itmsk": "xZ"
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "★华篝火★",
+                "☾真焰火☽"
+            ],
+            "result": {
+                "itm": "☾真篝火☽",
+                "itmk": "DB",
+                "itme": 500,
+                "itms": 500,
+                "itmsk": "aZ"
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "★华埋火★",
+                "☾真焰火☽"
+            ],
+            "result": {
+                "itm": "☾真埋火☽",
+                "itmk": "DH",
+                "itme": 500,
+                "itms": 500,
+                "itmsk": "BZ"
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "★华永火★",
+                "☾真焰火☽"
+            ],
+            "result": {
+                "itm": "☾真永火☽",
+                "itmk": "DF",
+                "itme": 500,
+                "itms": 500,
+                "itmsk": "MZ"
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "★华残火★",
+                "☾真焰火☽"
+            ],
+            "result": {
+                "itm": "☾真残火☽",
+                "itmk": "DA",
+                "itme": 500,
+                "itms": 500,
+                "itmsk": "bZ"
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "☾真焰火☽",
+                "☾真焰火☽"
+            ],
+            "result": {
+                "itm": "☼焰火☼",
+                "itmk": "A",
+                "itme": 3000,
+                "itms": 3000,
+                "itmsk": "xZ"
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "☾真篝火☽",
+                "☼焰火☼"
+            ],
+            "result": {
+                "itm": "☼篝火☼",
+                "itmk": "DB",
+                "itme": 3000,
+                "itms": 3000,
+                "itmsk": "aZ"
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "☾真埋火☽",
+                "☼焰火☼"
+            ],
+            "result": {
+                "itm": "☼埋火☼",
+                "itmk": "DH",
+                "itme": 3000,
+                "itms": 3000,
+                "itmsk": "BZ"
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "☾真永火☽",
+                "☼焰火☼"
+            ],
+            "result": {
+                "itm": "☼永火☼",
+                "itmk": "DF",
+                "itme": 3000,
+                "itms": 3000,
+                "itmsk": "MZ"
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "☾真残火☽",
+                "☼焰火☼"
+            ],
+            "result": {
+                "itm": "☼残火☼",
+                "itmk": "DA",
+                "itme": 3000,
+                "itms": 3000,
+                "itmsk": "bZ"
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "✦钥匙碎片",
+                "✦烈焰火"
+            ],
+            "result": {
+                "itm": "✦种火钥匙",
+                "itmk": "Z",
+                "itme": 1,
+                "itms": 1,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "✦钥匙碎片",
+                "✦烈焰火",
+                "◆焰火"
+            ],
+            "result": {
+                "itm": "电掣召唤仪",
+                "itmk": "Z",
+                "itme": 1,
+                "itms": 1,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "✦种火钥匙",
+                "★华焰火★"
+            ],
+            "result": {
+                "itm": "✦NPC钥匙·一阶段",
+                "itmk": "Z",
+                "itme": 1,
+                "itms": 1,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "fseed",
+            "stuff": [
+                "✦NPC钥匙·一阶段",
+                "☾真焰火☽"
+            ],
+            "result": {
+                "itm": "✦✦NPC钥匙·二阶段",
+                "itmk": "Z",
+                "itme": 1,
+                "itms": 1,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "「被封印的艾克佐迪亚」",
+                "「被封印者的左腕」",
+                "「被封印者的右腕」",
+                "「被封印者的左足」",
+                "「被封印者的右足」"
+            ],
+            "result": {
+                "itm": "「被封印的黑暗大法师」",
+                "itmk": "WC",
+                "itme": 8192,
+                "itms": 1,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "「被封印的黑暗大法师」",
+                "★神卡认证★"
+            ],
+            "result": {
+                "itm": "『黑暗大法师』",
+                "itmk": "WC12",
+                "itme": 8192,
+                "itms": "∞",
+                "itmsk": "Rx"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "「隼骑士」-仮",
+                "☆四星认证☆"
+            ],
+            "result": {
+                "itm": "「隼骑士」",
+                "itmk": "WC03",
+                "itme": 100,
+                "itms": "∞",
+                "itmsk": "rj"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "「V-喷气虎」-仮",
+                "☆四星认证☆"
+            ],
+            "result": {
+                "itm": "「V-喷气虎」",
+                "itmk": "WC04",
+                "itme": 160,
+                "itms": "180",
+                "itmsk": "p"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "「W-弹射飞翼」-仮",
+                "☆四星认证☆"
+            ],
+            "result": {
+                "itm": "「W-弹射飞翼」",
+                "itmk": "WC04",
+                "itme": 130,
+                "itms": "150",
+                "itmsk": "u"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "「X-首领加农」-仮",
+                "☆四星认证☆"
+            ],
+            "result": {
+                "itm": "「X-首领加农」",
+                "itmk": "WC04",
+                "itme": 180,
+                "itms": "150",
+                "itmsk": "i"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "「Y-龙头」-仮",
+                "☆四星认证☆"
+            ],
+            "result": {
+                "itm": "「Y-龙头」",
+                "itmk": "WC04",
+                "itme": 150,
+                "itms": "160",
+                "itmsk": "e"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "「Z-金属履带」-仮",
+                "☆四星认证☆"
+            ],
+            "result": {
+                "itm": "「Z-金属履带」",
+                "itmk": "WC04",
+                "itme": 150,
+                "itms": "130",
+                "itmsk": "w"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "「V-喷气虎」",
+                "「W-弹射飞翼」"
+            ],
+            "result": {
+                "itm": "「VW-强击虎」",
+                "itmk": "WC06",
+                "itme": 200,
+                "itms": "∞",
+                "itmsk": "pu"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "「X-首领加农」",
+                "「Y-龙头」",
+                "「Z-金属履带」"
+            ],
+            "result": {
+                "itm": "「XYZ-神龙炮」",
+                "itmk": "WC08",
+                "itme": 280,
+                "itms": "∞",
+                "itmsk": "iew"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "「VW-强击虎」",
+                "「XYZ-神龙炮」"
+            ],
+            "result": {
+                "itm": "「VWXYZ-神龙强击炮」",
+                "itmk": "WC08",
+                "itme": 320,
+                "itms": "∞",
+                "itmsk": "puiew"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "「V-喷气虎」",
+                "「W-弹射飞翼」",
+                "「X-首领加农」",
+                "「Y-龙头」",
+                "「Z-金属履带」"
+            ],
+            "result": {
+                "itm": "「VWXYZ-神龙强击炮」",
+                "itmk": "WC08",
+                "itme": 450,
+                "itms": "∞",
+                "itmsk": "puiew"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "「绝对防御将军」-仮",
+                "☆六星认证☆"
+            ],
+            "result": {
+                "itm": "「绝对防御将军」",
+                "itmk": "WC06",
+                "itme": 250,
+                "itms": "∞",
+                "itmsk": "A"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "「人造人-念力震慑者」-仮",
+                "☆六星认证☆"
+            ],
+            "result": {
+                "itm": "「人造人-念力震慑者」",
+                "itmk": "WC06",
+                "itme": 240,
+                "itms": "∞",
+                "itmsk": "NM"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "「恶魔召唤」-仮",
+                "☆六星认证☆"
+            ],
+            "result": {
+                "itm": "「恶魔召唤」",
+                "itmk": "WC06",
+                "itme": 250,
+                "itms": "∞",
+                "itmsk": "c"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "「真紅眼黑龍」-仮",
+                "☆八星认证☆"
+            ],
+            "result": {
+                "itm": "「真紅眼黑龍」",
+                "itmk": "WC07",
+                "itme": 240,
+                "itms": "∞",
+                "itmsk": "u"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "「真紅眼黑龍」",
+                "★神卡认证★"
+            ],
+            "result": {
+                "itm": "「真紅眼闇龍」",
+                "itmk": "WC09",
+                "itme": 2400,
+                "itms": "∞",
+                "itmsk": "cruZ"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "「真紅眼黑龍」",
+                "「金属化·魔法反射装甲」"
+            ],
+            "result": {
+                "itm": "「真紅眼黑龍鐵龍」",
+                "itmk": "WC08",
+                "itme": 280,
+                "itms": "∞",
+                "itmsk": "uA"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "「恶魔召唤」",
+                "「真紅眼黑龍」"
+            ],
+            "result": {
+                "itm": "「暗黑魔龙」",
+                "itmk": "WC09",
+                "itme": 320,
+                "itms": "∞",
+                "itmsk": "cru"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "「左轮手枪龙」-仮",
+                "☆八星认证☆"
+            ],
+            "result": {
+                "itm": "「左轮手枪龙」",
+                "itmk": "WC07",
+                "itme": 260,
+                "itms": "∞",
+                "itmsk": "r"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "「破龙剑士」-仮",
+                "☆八星认证☆"
+            ],
+            "result": {
+                "itm": "「破龙剑士」",
+                "itmk": "WC07",
+                "itme": 260,
+                "itms": "∞",
+                "itmsk": "cC"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "「黑魔术师」-仮",
+                "☆八星认证☆"
+            ],
+            "result": {
+                "itm": "「黑魔术师」",
+                "itmk": "WC07",
+                "itme": 250,
+                "itms": "∞",
+                "itmsk": "cC"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "「黑魔术师」",
+                "「破龙剑士」"
+            ],
+            "result": {
+                "itm": "「超魔导剑士-黑暗帕拉丁」",
+                "itmk": "WC08",
+                "itme": 300,
+                "itms": "∞",
+                "itmsk": "crdZ"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "「青眼白龙」-仮",
+                "☆八星认证☆"
+            ],
+            "result": {
+                "itm": "「青眼白龙」",
+                "itmk": "WC08",
+                "itme": 300,
+                "itms": "∞",
+                "itmsk": "d"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "「青眼白龙」",
+                "「青眼白龙」",
+                "【逆转的女神】"
+            ],
+            "result": {
+                "itm": "「青眼究极龙」",
+                "itmk": "WC10",
+                "itme": 450,
+                "itms": "∞",
+                "itmsk": "crud"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "「奥西里斯之天空龙」-仮",
+                "★神卡认证★"
+            ],
+            "result": {
+                "itm": "『奥西里斯之天空龙』",
+                "itmk": "WC10",
+                "itme": 4000,
+                "itms": "∞",
+                "itmsk": "AcreZ"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "「欧贝利斯克之巨神兵」-仮",
+                "★神卡认证★"
+            ],
+            "result": {
+                "itm": "『欧贝利斯克之巨神兵』",
+                "itmk": "WC10",
+                "itme": 4000,
+                "itms": "∞",
+                "itmsk": "AcriZ"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "「太阳神之翼神龙」-仮",
+                "★神卡认证★"
+            ],
+            "result": {
+                "itm": "『太阳神之翼神龙』",
+                "itmk": "WC10",
+                "itme": 4000,
+                "itms": "∞",
+                "itmsk": "AcruZ"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "『奥西里斯之天空龙』",
+                "『欧贝利斯克之巨神兵』",
+                "『太阳神之翼神龙』"
+            ],
+            "result": {
+                "itm": "◎光之创造神◎",
+                "itmk": "WC12",
+                "itme": 65535,
+                "itms": "∞",
+                "itmsk": "AcrdZ"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "「电子龙」-仮",
+                "☆五星认证☆"
+            ],
+            "result": {
+                "itm": "「电子龙」 ★5",
+                "itmk": "WC05",
+                "itme": 200,
+                "itms": "∞",
+                "itmsk": "ej"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "「电子龙」 ★5",
+                "「电子龙」 ★5",
+                "「电子龙」 ★5"
+            ],
+            "result": {
+                "itm": "「电子终结龙」",
+                "itmk": "WC10",
+                "itme": 256,
+                "itms": "∞",
+                "itmsk": "Nnrc"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "「骷髅指挥」-仮",
+                "☆四星认证☆"
+            ],
+            "result": {
+                "itm": "「骷髅指挥」 ★4",
+                "itmk": "WC04",
+                "itme": 100,
+                "itms": "∞",
+                "itmsk": "rj"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "「僵尸之主」-仮",
+                "☆四星认证☆"
+            ],
+            "result": {
+                "itm": "「僵尸之主」 ★4",
+                "itmk": "WC04",
+                "itme": 170,
+                "itms": "90",
+                "itmsk": "pj"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "「死灵之颜」-仮",
+                "☆四星认证☆"
+            ],
+            "result": {
+                "itm": "「死灵之颜」 ★4",
+                "itmk": "WC04",
+                "itme": 170,
+                "itms": "∞",
+                "itmsk": "ej"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "「吸血鬼领主」-仮",
+                "☆五星认证☆"
+            ],
+            "result": {
+                "itm": "「吸血鬼领主」 ★5",
+                "itmk": "WC05",
+                "itme": 200,
+                "itms": "∞",
+                "itmsk": "Aaj"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "水灵使-艾莉娅 ★3",
+                "☆四星认证☆"
+            ],
+            "result": {
+                "itm": "凭依装着-艾莉娅 ★4",
+                "itmk": "WC04",
+                "itme": 160,
+                "itms": "60",
+                "itmsk": "ij"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "火灵使-希塔 ★3",
+                "☆四星认证☆"
+            ],
+            "result": {
+                "itm": "凭依装着-希塔 ★4",
+                "itmk": "WC04",
+                "itme": 160,
+                "itms": "80",
+                "itmsk": "uj"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "风灵使-薇茵 ★3",
+                "☆四星认证☆"
+            ],
+            "result": {
+                "itm": "凭依装着-薇茵 ★4",
+                "itmk": "WC04",
+                "itme": 160,
+                "itms": "80",
+                "itmsk": "cj"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "暗灵使-达克 ★3",
+                "☆四星认证☆"
+            ],
+            "result": {
+                "itm": "凭依装着-达克 ★4",
+                "itmk": "WC04",
+                "itme": 160,
+                "itms": "80",
+                "itmsk": "pj"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "地灵使-奥丝 ★3",
+                "☆四星认证☆"
+            ],
+            "result": {
+                "itm": "凭依装着-奥丝 ★4",
+                "itmk": "WC04",
+                "itme": 160,
+                "itms": "80",
+                "itmsk": "wj"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "光灵使-莱娜 ★3",
+                "☆四星认证☆"
+            ],
+            "result": {
+                "itm": "凭依装着-莱娜 ★4",
+                "itmk": "WC04",
+                "itme": 160,
+                "itms": "80",
+                "itmsk": "ej"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "英豪冠军 草雉剑王",
+                "《寻星流奥义书》"
+            ],
+            "result": {
+                "itm": "英♂豪冠军 断♂肛♂剑♂王",
+                "itmk": "WK",
+                "itme": 444,
+                "itms": "∞",
+                "itmsk": "Znd"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "始祖守护者 提拉斯 ☆5 -仮",
+                "☆五星认证☆"
+            ],
+            "result": {
+                "itm": "始祖守护者 提拉斯 ☆5",
+                "itmk": "WC",
+                "itme": 240,
+                "itms": "∞",
+                "itmsk": "uepwi"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "流星龙 ★10 -仮",
+                "☆十星认证☆"
+            ],
+            "result": {
+                "itm": "流星龙 ★10",
+                "itmk": "WC10",
+                "itme": 700,
+                "itms": "∞",
+                "itmsk": "crj"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "红莲魔龙 ★8 -仮",
+                "☆八星认证☆"
+            ],
+            "result": {
+                "itm": "红莲魔龙 ★8",
+                "itmk": "WC08",
+                "itme": 500,
+                "itms": "25",
+                "itmsk": "cdu"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "红莲魔龙 ★8",
+                "☆爆裂模式☆"
+            ],
+            "result": {
+                "itm": "真红魔龙/爆裂体 ★10",
+                "itmk": "WC10",
+                "itme": 250,
+                "itms": "∞",
+                "itmsk": "cdZ"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "星尘龙 ★8",
+                "☆爆裂模式☆"
+            ],
+            "result": {
+                "itm": "星尘龙/爆裂体 ★10",
+                "itmk": "WC10",
+                "itme": 627,
+                "itms": "∞",
+                "itmsk": "mr"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "正义盟军 光明守望者 ★8 -仮",
+                "☆八星认证☆"
+            ],
+            "result": {
+                "itm": "正义盟军 光明守望者 ★8",
+                "itmk": "WC08",
+                "itme": 260,
+                "itms": "∞",
+                "itmsk": "rZ"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "救世魔龙 -仮",
+                "☆十星认证☆"
+            ],
+            "result": {
+                "itm": "「救世魔龙」 ★10",
+                "itmk": "WC10",
+                "itme": 950,
+                "itms": "∞",
+                "itmsk": "uf"
+            }
+        },
+        {
+            "class": "ocg",
+            "stuff": [
+                "救世星龙 -仮",
+                "☆十星认证☆",
+                "★神卡认证★"
+            ],
+            "result": {
+                "itm": "『流天类星龙』 ★12",
+                "itmk": "WC12",
+                "itme": 4000,
+                "itms": "∞",
+                "itmsk": "mcrwZ"
+            }
+        },
+        {
+            "class": "titles",
+            "stuff": [
+                "键 希望弹模样的杏仁豆腐",
+                "☆爆裂模式☆",
+                "★神卡认证★"
+            ],
+            "result": {
+                "itm": "键 希望弹",
+                "itmk": "WC",
+                "itme": 5000,
+                "itms": 998,
+                "itmsk": "zdfkc"
+            }
+        },
+        {
+            "class": "titles",
+            "stuff": [
+                "键 燃烧弹模样的杏仁豆腐",
+                "☆爆裂模式☆",
+                "★神卡认证★"
+            ],
+            "result": {
+                "itm": "键 燃烧弹",
+                "itmk": "WF",
+                "itme": 4800,
+                "itms": "∞",
+                "itmsk": "Nfzr"
+            }
+        },
+        {
+            "class": "titles",
+            "stuff": [
+                "键 生命弹模样的杏仁豆腐",
+                "☆爆裂模式☆",
+                "★神卡认证★"
+            ],
+            "result": {
+                "itm": "键 生命弹",
+                "itmk": "WG",
+                "itme": 5000,
+                "itms": 998,
+                "itmsk": "zdrfk"
+            }
+        },
+        {
+            "class": "titles",
+            "stuff": [
+                "键 未来弹模样的杏仁豆腐",
+                "☆爆裂模式☆",
+                "★神卡认证★"
+            ],
+            "result": {
+                "itm": "键 未来弹",
+                "itmk": "WP",
+                "itme": 5000,
+                "itms": "∞",
+                "itmsk": "rcdfN"
+            }
+        },
+        {
+            "class": "titles",
+            "stuff": [
+                "键 催泪弹模样的杏仁豆腐",
+                "☆爆裂模式☆",
+                "★神卡认证★"
+            ],
+            "result": {
+                "itm": "键 约定弹",
+                "itmk": "WD",
+                "itme": 5000,
+                "itms": 998,
+                "itmsk": "rkdz"
+            }
+        },
+        {
+            "class": "titles",
+            "stuff": [
+                "键 旅途弹模样的杏仁豆腐",
+                "☆爆裂模式☆",
+                "★神卡认证★"
+            ],
+            "result": {
+                "itm": "键 旅途弹",
+                "itmk": "WK",
+                "itme": 5000,
+                "itms": 998,
+                "itmsk": "zdNkc"
+            }
+        },
+        {
+            "class": "titles",
+            "stuff": [
+                "AZURE RONDO模样的杏仁豆腐",
+                "☆爆裂模式☆",
+                "★神卡认证★"
+            ],
+            "result": {
+                "itm": "『AZURE RONDO · AQUAMARINE』Mk-II",
+                "itmk": "WFK",
+                "itme": 1999,
+                "itms": 9999,
+                "itmsk": "rknv"
+            }
+        },
+        {
+            "class": "titles",
+            "stuff": [
+                "红杀铁剑",
+                "某种电子零件",
+                "造雾设备"
+            ],
+            "result": {
+                "itm": "喷气式红杀铁剑",
+                "itmk": "WGK",
+                "itme": 368,
+                "itms": 102,
+                "itmsk": "jdNu"
+            }
+        },
+        {
+            "class": "hidden",
+            "stuff": [
+                "红宝石方块",
+                "蓝宝石方块",
+                "绿宝石方块",
+                "非法枪械部件"
+            ],
+            "result": {
+                "itm": "『宝石光束炮-试作型』",
+                "itmk": "WG",
+                "itme": 1800,
+                "itms": 144,
+                "itmsk": "ndo"
+            }
+        },
+        {
+            "class": "hidden",
+            "stuff": [
+                "歌词卡片【海洋】",
+                "歌词卡片【大地】",
+                "歌词卡片【星空】"
+            ],
+            "result": {
+                "itm": "破灭之诗",
+                "itmk": "Y",
+                "itme": 1,
+                "itms": 1,
+                "itmsk": "95"
+            }
+        },
+        {
+            "class": "hidden",
+            "stuff": [
+                "矿泉水",
+                "面包",
+                "女生校服"
+            ],
+            "result": {
+                "itm": "Untainted Glory",
+                "itmk": "A",
+                "itme": 1,
+                "itms": 1,
+                "itmsk": "Z"
+            }
+        },
+        {
+            "class": "hidden",
+            "stuff": [
+                "矿泉水",
+                "面包",
+                "男生校服"
+            ],
+            "result": {
+                "itm": "Untainted Glory",
+                "itmk": "A",
+                "itme": 1,
+                "itms": 1,
+                "itmsk": "Z"
+            }
+        },
+        {
+            "class": "hidden",
+            "stuff": [
+                "COCO☆酱",
+                "YES♂SIR",
+                "鼓舞士气的头带"
+            ],
+            "result": {
+                "itm": "FFF团集体出动",
+                "itmk": "WG",
+                "itme": 233,
+                "itms": 998,
+                "itmsk": "BbdcN"
+            }
+        },
+        {
+            "class": "hidden",
+            "stuff": [
+                "武神之魂",
+                "琉璃血"
+            ],
+            "result": {
+                "itm": "『C.H.A.O.S』",
+                "itmk": "Y",
+                "itme": 1,
+                "itms": 1,
+                "itmsk": ""
+            },
+            "karma1": "-500",
+            "karma2": "2000"
+        },
+        {
+            "class": "hidden",
+            "stuff": [
+                "《董子语录》",
+                "琉璃血"
+            ],
+            "result": {
+                "itm": "『C.H.A.O.S』",
+                "itmk": "Y",
+                "itme": 1,
+                "itms": 1,
+                "itmsk": ""
+            },
+            "karma1": "-500",
+            "karma2": "2000"
+        },
+        {
+            "class": "hidden",
+            "stuff": [
+                "圣光啊!你有看到那个敌人吗！",
+                "琉璃血"
+            ],
+            "result": {
+                "itm": "『C.H.A.O.S』",
+                "itmk": "Y",
+                "itme": 1,
+                "itms": 1,
+                "itmsk": ""
+            },
+            "karma1": "-500",
+            "karma2": "2000"
+        },
+        {
+            "class": "hidden",
+            "stuff": [
+                "黑色碎片",
+                "十字发卡"
+            ],
+            "result": {
+                "itm": "黑色发卡",
+                "itmk": "X",
+                "itme": 1,
+                "itms": 1,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "hidden",
+            "stuff": [
+                "『T.E.R.R.A』",
+                "『A.Q.U.A』",
+                "『V.E.N.T.U.S』"
+            ],
+            "result": {
+                "itm": "『G.A.M.E.O.V.E.R』",
+                "itmk": "Y",
+                "itme": 1,
+                "itms": 1,
+                "itmsk": "v"
+            }
+        },
+        {
+            "class": "hidden",
+            "stuff": [
+                "提示纸条K",
+                "提示纸条E"
+            ],
+            "result": {
+                "itm": "提示纸条Y",
+                "itmk": "WC",
+                "itme": 1,
+                "itms": 1,
+                "itmsk": "zd"
+            }
+        },
+        {
+            "class": "hidden",
+            "stuff": [
+                "［ＩＮＮＯＣＥＮＣＥ］",
+                "［ＤＩＬＩＧＥＮＣＥ］",
+                "［ＣＯＮＳＣＩＥＮＣＥ］"
+            ],
+            "result": {
+                "itm": "【E.S.C.A.P.E】",
+                "itmk": "Y",
+                "itme": 1,
+                "itms": 1,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "hidden",
+            "stuff": [
+                "［ΨТОВХ］",
+                "［ЫΑИЙВХΨ］",
+                "［ΩЙΑТΨ］"
+            ],
+            "result": {
+                "itm": "【E.S.C.A.P.E】",
+                "itmk": "Y",
+                "itme": 1,
+                "itms": 1,
+                "itmsk": ""
+            }
+        },
+        {
+            "class": "hidden",
+            "stuff": [
+                "［ｒｍ］",
+                "［－ｒ］",
+                "［－ｆ］"
+            ],
+            "result": {
+                "itm": "【E.S.C.A.P.E】",
+                "itmk": "Y",
+                "itme": 1,
+                "itms": 1,
+                "itmsk": ""
+            }
+        }
+    ]
+}

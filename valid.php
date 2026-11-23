@@ -199,7 +199,7 @@ if($mode == 'enter') {
 	$inf = $teamID = $teamPass = '';
 
 	# 初始化曲集
-	include_once config('audio',$gamecfg);
+	$regular_bgm = engine_config()->getAudioConfig($gamecfg)['regular_bgm'] ?? Array();
 	$clbpara['valid_bgmbook'] = $regular_bgm;
 	$clbpara['bgmbook'] = $clbpara['valid_bgmbook'];
 

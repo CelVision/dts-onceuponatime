@@ -456,4 +456,10 @@ src/
   - 对齐更新 [players.sql](file:///c:/inetpub/wwwroot/gamedata/sql/players.sql)、[reset.sql](file:///c:/inetpub/wwwroot/gamedata/sql/reset.sql)、[shopitem.sql](file:///c:/inetpub/wwwroot/gamedata/sql/shopitem.sql) 与 [all.sql](file:///c:/inetpub/wwwroot/gamedata/sql/all.sql) 至 `InnoDB + utf8mb4` 权威基准；落地 [PlayerRowCodec.php](file:///c:/inetpub/wwwroot/src/Engine/Persistence/PlayerRowCodec.php)、[players_v4.sql](file:///c:/inetpub/wwwroot/gamedata/sql/players_v4.sql)（40 标量列 + 6 JSON 列）与 [migrate_v3_to_v4.sql](file:///c:/inetpub/wwwroot/gamedata/sql/migrate_v3_to_v4.sql)，并在本机 MySQL 5.7.44 临时 v4 表上验证通过。
 - **验证与存档**：新增 [test_engine_stage4_5_normalization.php](file:///c:/inetpub/wwwroot/tests/test_engine_stage4_5_normalization.php) 与 [test_engine_stage4_6_cache_config.php](file:///c:/inetpub/wwwroot/tests/test_engine_stage4_6_cache_config.php)，15 套全量测试与 IIS 全入口冒烟全通（0 BOM，0 语法错误）。
 
+### 2026-11-23 — M4.6-v2 扩展：全 9 域纯规则配置 JSON 化与后台 `jsoncfgmng` 可视化入口
+- **纯规则表扩展迁移（共吸收 27 个旧 PHP 数据文件至 9 张标准 JSON）**：
+  - 将 `mixitem_1.php`、`setitems_1.php`、`audio_1.php`、`gamedata/club21cfg.php`、`elementmix_1.php`、`combatcfg_1.php` 经严格 1:1 类型与键值等价校验转为 `mixitem_1.json`、`setitems_1.json`、`audio_1.json`、`club21_1.json`、`elementmix_1.json`、`combatcfg_1.json`，更新 `ConfigRepository`（及 `engine_config()`）、`common.inc.php`、`botservice.php`、`help.php`/`helpmix.php`、`valid.php`、`resources.func.php`、`revattr.func.php`、`club21.func.php`、`elementmix.calc.php`/`func.php`、`BattleActionRunner`、`help.htm`/`help_intro.htm` 并清理对应 6 个旧 PHP 源文件。
+- **后台可视化管理入口 `jsoncfgmng`**：
+  - 落地 [JsonConfigEditor.php](file:///c:/inetpub/wwwroot/src/Engine/Config/JsonConfigEditor.php)、[jsoncfgmng.php](file:///c:/inetpub/wwwroot/include/admin/jsoncfgmng.php) 与 [admin_jsoncfgmng.htm](file:///c:/inetpub/wwwroot/templates/default/admin_jsoncfgmng.htm)，挂载至 [admin.php](file:///c:/inetpub/wwwroot/admin.php) 与 [admin_menu.htm](file:///c:/inetpub/wwwroot/templates/default/admin_menu.htm)（权限 8）；支持全部 9 个 JSON 域的按需子区展开、50 行分页、类目/等级/关键词筛选（真实下标增量合并，不覆盖未显示项）、`combatcfg` 定长平衡矩阵、`.bak` 自动备份与还原、以及模式 2 未派生前防误改模式 1 保护。
+
 > **下一里程碑**：进入 **阶段五（M5：2D 空间坐标与即时互动图形战场）**。

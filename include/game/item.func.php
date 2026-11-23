@@ -3094,7 +3094,7 @@ function itemuse($itmn,&$data=NULL) {
 		if($club == 20 && strpos($itmk,'Y')===0 && strpos($itm,'提示纸条')!==false)
 		{
 			$log.="<br>就在你读完内容打算把纸条收起来时，你愕然发现纸条背面竟然还有字！<br><br>";
-			include config('elementmix',$gamecfg);
+			extract(engine_config()->getElementMixConfig($gamecfg));
 			$log.= $emix_slip[array_rand($emix_slip)];
 			//除商店纸条外：提供一条元素特征（TODO）、或一条固定配方、或一条随机属性组合
 			$log .= "<br><span class='yellow'>附：见面有缘，再送你一条提示吧：<br>“将带有";

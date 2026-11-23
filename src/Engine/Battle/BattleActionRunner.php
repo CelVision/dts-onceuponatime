@@ -407,7 +407,7 @@ class BattleActionRunner
             'titles',
         );
         foreach ($sections as $sec) {
-            $path = $repo->resolvePath($sec, $gameCfg);
+            $path = $repo->resolveDataFile($sec, $gameCfg);
             if ($path !== '' && file_exists($path)) {
                 $vars = $repo->loadVariables($sec, $gameCfg);
                 foreach ($vars as $k => $v) {

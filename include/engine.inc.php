@@ -108,6 +108,30 @@ function engine_emit(string $type, string $category = 'actor', array $payload = 
 }
 
 /**
+ * Return the singleton ConfigRepository for the current room / $gamecfg.
+ * Safe to invoke before bootRoomFromGlobals() during common.inc.php bootstrap.
+ *
+ * @param int|null $cfg Explicit gamecfg override; null resolves active room/global config
+ */
+function engine_config(?int $cfg = null): \NMForce\PHPDTS\Engine\Config\ConfigRepository
+{
+    static $standaloneRepos = [];
+    if ($cfg === null && isset($GLOBALS['room_ctx']) && $GLOBALS['room_ctx'] instanceof \NMForce\PHPDTS\Engine\State\RoomContext) {
+        return $GLOBALS['room_ctx']->getConfigRepo();
+    }
+    $resolvedCfg = $cfg !== null ? (int)$cfg : (isset($GLOBALS['gamecfg']) ? (int)$GLOBALS['gamecfg'] : 1);
+    if ($resolvedCfg <= 0) {
+        $resolvedCfg = 1;
+    }
+    $rid = isset($GLOBALS['room_resource_id']) ? (int)$GLOBALS['room_resource_id'] : 0;
+    $k = $resolvedCfg . ':' . $rid;
+    if (!isset($standaloneRepos[$k])) {
+        $standaloneRepos[$k] = new \NMForce\PHPDTS\Engine\Config\ConfigRepository($resolvedCfg, $rid);
+    }
+    return $standaloneRepos[$k];
+}
+
+/**
  * Return the structured GameLogger (dual HTML `$GLOBALS['log']` + EventBus channel).
  */
 function engine_log(): \NMForce\PHPDTS\Engine\Event\GameLogger

@@ -64,6 +64,26 @@ class ConfigRepository
         'synitem' => 'special_craft',
         'overlay' => 'special_craft',
         'wepchange' => 'special_craft',
+        'mixitem' => 'mixitem',
+        'setitems' => 'setitems',
+        'audio' => 'audio',
+        'club21cfg' => 'club21',
+        'club21' => 'club21',
+        'elementmix' => 'elementmix',
+        'combatcfg' => 'combatcfg',
+    ];
+
+    /** @var array<int, string> All normalized M4.6 JSON domain identifiers */
+    private const JSON_DOMAINS = [
+        'loot_pools',
+        'shop_catalog',
+        'special_craft',
+        'mixitem',
+        'setitems',
+        'audio',
+        'club21',
+        'elementmix',
+        'combatcfg',
     ];
 
     public function __construct(int $gamecfg = 1, int $roomResourceId = 0, string $gameRoot = '')
@@ -134,7 +154,7 @@ class ConfigRepository
     public function resolveDataFile(string $file, $cfg = null): string
     {
         $domain = self::LEGACY_TO_JSON_DOMAIN[$file] ?? $file;
-        if (in_array($domain, ['loot_pools', 'shop_catalog', 'special_craft'], true)) {
+        if (in_array($domain, self::JSON_DOMAINS, true)) {
             $cfgKey = ($cfg === null || $cfg === '') ? $this->gamecfg : $cfg;
             $jsonTarget = $this->gameRoot . "./gamedata/config/{$domain}_{$cfgKey}.json";
             if (file_exists($jsonTarget)) {
@@ -527,7 +547,160 @@ class ConfigRepository
     }
 
     /**
-     * Load all variables defined by a cache config file in an isolated scope and cache per path.
+     * Load normal item synthesis recipes (`mixitem`) in legacy `$mixinfo` compatible shape.
+     *
+     * @param int|string|null $cfg
+     * @return array<int, array<string, mixed>>
+     */
+    public function getMixRecipes($cfg = null): array
+    {
+        $json = $this->loadJsonDomain('mixitem', $cfg);
+        if (is_array($json) && isset($json['recipes']) && is_array($json['recipes'])) {
+            $out = [];
+            foreach ($json['recipes'] as $entry) {
+                if (!is_array($entry)) {
+                    continue;
+                }
+                $resRaw = isset($entry['result']) && is_array($entry['result']) ? $entry['result'] : [];
+                $tuple = $this->normalizeItemTuple([
+                    $resRaw['itm'] ?? ($resRaw[0] ?? ''),
+                    $resRaw['itmk'] ?? ($resRaw[1] ?? ''),
+                    $resRaw['itme'] ?? ($resRaw[2] ?? 0),
+                    $resRaw['itms'] ?? ($resRaw[3] ?? 0),
+                    $resRaw['itmsk'] ?? ($resRaw[4] ?? ''),
+                ]);
+                $rec = [
+                    'class' => (string)($entry['class'] ?? ''),
+                    'stuff' => isset($entry['stuff']) && is_array($entry['stuff']) ? array_values(array_map('strval', $entry['stuff'])) : [],
+                    'result' => [
+                        $tuple['itm'],
+                        $tuple['itmk'],
+                        $tuple['itme'],
+                        $tuple['itms'],
+                        $tuple['itmsk'],
+                    ],
+                ];
+                if (isset($entry['karma1'])) {
+                    $rec['karma1'] = $entry['karma1'];
+                }
+                if (isset($entry['karma2'])) {
+                    $rec['karma2'] = $entry['karma2'];
+                }
+                $out[] = $rec;
+            }
+            return $out;
+        }
+
+        $vars = $this->loadLegacyPhpVariables('mixitem', $cfg);
+        return isset($vars['mixinfo']) && is_array($vars['mixinfo']) ? $vars['mixinfo'] : [];
+    }
+
+    /**
+     * Load equipment set slot-to-setId mapping (`set_items`).
+     *
+     * @param int|string|null $cfg
+     * @return array<string, array<string, string>>
+     */
+    public function getSetItems($cfg = null): array
+    {
+        $json = $this->loadJsonDomain('setitems', $cfg);
+        if (is_array($json) && isset($json['set_items']) && is_array($json['set_items'])) {
+            return $json['set_items'];
+        }
+        $vars = $this->loadLegacyPhpVariables('setitems', $cfg);
+        return isset($vars['set_items']) && is_array($vars['set_items']) ? $vars['set_items'] : [];
+    }
+
+    /**
+     * Load equipment set metadata (`set_items_info`).
+     *
+     * @param int|string|null $cfg
+     * @return array<string, array{name: string, active: array<int, int>}>
+     */
+    public function getSetItemsInfo($cfg = null): array
+    {
+        $json = $this->loadJsonDomain('setitems', $cfg);
+        if (is_array($json) && isset($json['set_items_info']) && is_array($json['set_items_info'])) {
+            return $json['set_items_info'];
+        }
+        $vars = $this->loadLegacyPhpVariables('setitems', $cfg);
+        return isset($vars['set_items_info']) && is_array($vars['set_items_info']) ? $vars['set_items_info'] : [];
+    }
+
+    /**
+     * Load BGM / playlist settings (`audio`).
+     *
+     * @param int|string|null $cfg
+     * @return array<string, mixed>
+     */
+    public function getAudioConfig($cfg = null): array
+    {
+        $vars = $this->loadJsonDomainStripped('audio', $cfg);
+        return $vars !== null ? $vars : $this->loadLegacyPhpVariables('audio', $cfg);
+    }
+
+    /**
+     * Load Club 21 (Codewalker) extraction rates & fragment lists (`club21`).
+     *
+     * @param int|string|null $cfg
+     * @return array<string, mixed>
+     */
+    public function getClub21Config($cfg = null): array
+    {
+        $json = $this->loadJsonDomain('club21', $cfg);
+        if (is_array($json) && isset($json['itmsk_extract_rate'])) {
+            $rates = isset($json['scalar_rates']) && is_array($json['scalar_rates']) ? $json['scalar_rates'] : [];
+            return [
+                'itmsk_extract_rate' => $json['itmsk_extract_rate'],
+                'itms_extract_rate' => $rates['itms_extract_rate'] ?? 1,
+                'itms_infinite_extract_rate' => $rates['itms_infinite_extract_rate'] ?? 50,
+                'itme_extract_rate' => $rates['itme_extract_rate'] ?? 1,
+                'insert_rate' => $rates['insert_rate'] ?? 50,
+                'merge_rate' => $rates['merge_rate'] ?? 0,
+                'item_name_fragment_list' => $json['item_name_fragment_list'] ?? [],
+                'name_fragment_rate' => $json['name_fragment_rate'] ?? [],
+                'name_fragment_available_num' => $json['name_fragment_available_num'] ?? [],
+            ];
+        }
+        $legacy = $this->gameRoot . './gamedata/club21cfg.php';
+        if (file_exists($legacy)) {
+            $loader = static function (string $__p): array {
+                include $__p;
+                $v = get_defined_vars();
+                unset($v['__p']);
+                return $v;
+            };
+            return $loader($legacy);
+        }
+        return [];
+    }
+
+    /**
+     * Load Element Master rules & affix dictionaries (`elementmix`).
+     *
+     * @param int|string|null $cfg
+     * @return array<string, mixed>
+     */
+    public function getElementMixConfig($cfg = null): array
+    {
+        $vars = $this->loadJsonDomainStripped('elementmix', $cfg);
+        return $vars !== null ? $vars : $this->loadLegacyPhpVariables('elementmix', $cfg);
+    }
+
+    /**
+     * Load combat rates & modifier tables (`combatcfg`).
+     *
+     * @param int|string|null $cfg
+     * @return array<string, mixed>
+     */
+    public function getCombatConfig($cfg = null): array
+    {
+        $vars = $this->loadJsonDomainStripped('combatcfg', $cfg);
+        return $vars !== null ? $vars : $this->loadLegacyPhpVariables('combatcfg', $cfg);
+    }
+
+    /**
+     * Load all variables defined by a cache config file (preferring normalized M4.6 JSON domains).
      *
      * @param string          $file
      * @param int|string|null $cfg
@@ -535,6 +708,36 @@ class ConfigRepository
      * @return array<string, mixed>
      */
     public function loadVariables(string $file, $cfg = null, bool $force = false): array
+    {
+        if ($file === 'combatcfg') {
+            return $this->getCombatConfig($cfg);
+        }
+        if ($file === 'audio') {
+            return $this->getAudioConfig($cfg);
+        }
+        if ($file === 'elementmix') {
+            return $this->getElementMixConfig($cfg);
+        }
+        if ($file === 'club21' || $file === 'club21cfg') {
+            return $this->getClub21Config($cfg);
+        }
+        if ($file === 'setitems') {
+            return [
+                'set_items' => $this->getSetItems($cfg),
+                'set_items_info' => $this->getSetItemsInfo($cfg),
+            ];
+        }
+        if ($file === 'mixitem') {
+            return ['mixinfo' => $this->getMixRecipes($cfg)];
+        }
+        return $this->loadLegacyPhpVariables($file, $cfg, $force);
+    }
+
+    /**
+     * @param int|string|null $cfg
+     * @return array<string, mixed>
+     */
+    private function loadLegacyPhpVariables(string $file, $cfg = null, bool $force = false): array
     {
         $path = $this->resolvePath($file, $cfg, $force);
         if (isset($this->loadedVarsCache[$path])) {
@@ -558,6 +761,20 @@ class ConfigRepository
         } finally {
             unset(self::$activeIncludes[$path]);
         }
+    }
+
+    /**
+     * @param int|string|null $cfg
+     * @return array<string, mixed>|null
+     */
+    private function loadJsonDomainStripped(string $domain, $cfg = null): ?array
+    {
+        $json = $this->loadJsonDomain($domain, $cfg);
+        if (!is_array($json)) {
+            return null;
+        }
+        unset($json['_schema_index']);
+        return $json;
     }
 
     /**

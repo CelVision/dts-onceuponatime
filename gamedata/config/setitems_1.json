@@ -1,0 +1,137 @@
+{
+    "_schema_index": {
+        "version": "M4.6-v2",
+        "description": "Equipment set bonuses & slot mapping (absorbed gamedata/cache/setitems_1.php)",
+        "sections": {
+            "set_items_info": "Map<setId, {name: string, active: [min, max]}>",
+            "set_items": "Map<equipSlot, Map<itemName, setId>>"
+        }
+    },
+    "set_items_info": {
+        "jc": {
+            "name": "有节操！",
+            "active": [
+                1,
+                6
+            ]
+        },
+        "jm": {
+            "name": "是寂寞...",
+            "active": [
+                1,
+                4
+            ]
+        },
+        "xhl": {
+            "name": "业务员",
+            "active": [
+                1,
+                6
+            ]
+        },
+        "fan": {
+            "name": "幻想之遗",
+            "active": [
+                1,
+                5
+            ]
+        },
+        "ete": {
+            "name": "永恒之物",
+            "active": [
+                1,
+                5
+            ]
+        },
+        "fs2": {
+            "name": "种火Ⅰ",
+            "active": [
+                1,
+                4
+            ]
+        },
+        "fs3": {
+            "name": "种火Ⅱ",
+            "active": [
+                1,
+                4
+            ]
+        },
+        "fs4": {
+            "name": "种火Ⅲ",
+            "active": [
+                1,
+                4
+            ]
+        },
+        "fs5": {
+            "name": "种火Ⅳ",
+            "active": [
+                1,
+                4
+            ]
+        }
+    },
+    "set_items": {
+        "wep": {
+            "节操炸弹": "jc",
+            "寂寞": "jm",
+            "幻之刃": "fan",
+            "幻之使魔": "fan",
+            "永恒之桶": "ete",
+            "新华里的投入": "xhl",
+            "新华里的震撼": "xhl",
+            "新华里的乱舞": "xhl",
+            "新华里的手势": "xhl",
+            "新华里的呐喊": "xhl",
+            "新华里的眼神": "xhl"
+        },
+        "arb": {
+            "节操": "jc",
+            "幻之甲": "fan",
+            "永恒之甲": "ete",
+            "新华里的西服": "xhl",
+            "✦✦✦烈篝火": "fs2",
+            "★华篝火★": "fs3",
+            "☾真篝火☽": "fs4",
+            "☼篝火☼": "fs5"
+        },
+        "arh": {
+            "节操": "jc",
+            "寂寞": "jm",
+            "幻之盔": "fan",
+            "永恒之盔": "ete",
+            "新华里的领带": "xhl",
+            "✦✦✦烈埋火": "fs2",
+            "★华埋火★": "fs3",
+            "☾真埋火☽": "fs4",
+            "☼埋火☼": "fs5"
+        },
+        "ara": {
+            "节操": "jc",
+            "寂寞": "jm",
+            "幻之手镯": "fan",
+            "永恒之手镯": "ete",
+            "新华里的手表": "xhl",
+            "✦✦✦烈残火": "fs2",
+            "★华残火★": "fs3",
+            "☾真残火☽": "fs4",
+            "☼残火☼": "fs5"
+        },
+        "arf": {
+            "节操": "jc",
+            "寂寞": "jm",
+            "幻之靴": "fan",
+            "永恒之靴": "ete",
+            "新华里的皮鞋": "xhl",
+            "✦✦✦烈永火": "fs2",
+            "★华永火★": "fs3",
+            "☾真永火☽": "fs4",
+            "☼永火☼": "fs5"
+        },
+        "art": {
+            "节操": "jc",
+            "新华里的增员": "xhl"
+        }
+    }
+}

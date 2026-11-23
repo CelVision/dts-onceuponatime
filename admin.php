@@ -13,6 +13,7 @@ $admin_cmd_list = Array(
 	'gamecfgmng' => 7,
 	'resourcemng' => 8,
 	'npcdictmng' => 8,
+	'jsoncfgmng' => 8,
 	'gmlist' => 9,
 	'urlist' => 6,
 	'banlistmng' => 6,

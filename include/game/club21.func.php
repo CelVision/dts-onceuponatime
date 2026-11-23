@@ -7,7 +7,7 @@
 	//提取代码片段逻辑
 	function item_extract_trait($which, $item_position)
 	{
-		include_once GAME_ROOT.'./gamedata/club21cfg.php';
+		extract(engine_config()->getClub21Config());
 		//去掉string which的最后一位
 		$which = substr($which, 0, -1);
 
@@ -247,7 +247,7 @@
 	//合并代码片段逻辑
 	function item_add_trait($choice1, $choice2)
 	{
-		include_once GAME_ROOT.'./gamedata/club21cfg.php';
+		extract(engine_config()->getClub21Config());
 		//var_dump($choice1, $choice2);
 		global $log, $mode, $club, $sp, $rage, $pdata;
 		if ($club != 21) {
@@ -352,7 +352,7 @@
 	# 生成随机的字段表
 	function generate_name_fragment_list()
 	{	
-		include GAME_ROOT.'./gamedata/club21cfg.php';
+		extract(engine_config()->getClub21Config());
 		global $gamevars;		
 		$gamevars['name_fragment_list'] = array();
 		//对每个等级的字段进行随机抽选
@@ -372,7 +372,7 @@
 	# 获取道具名中的字段
 	function item_extract_namefrag_check($itm)
 	{
-		include GAME_ROOT.'./gamedata/club21cfg.php';
+		extract(engine_config()->getClub21Config());
 		global $gamevars;
 		//如果未生成名称字段表，则生成
 		if(empty($gamevars['name_fragment_list'])) $gamevars['name_fragment_list'] = generate_name_fragment_list($item_name_fragment_list, $name_fragment_available_num);
@@ -403,7 +403,7 @@
 	# 根据道具名中的字段计算强化倍率
 	function item_add_namefrag_check($itm)
 	{
-		include GAME_ROOT.'./gamedata/club21cfg.php';
+		extract(engine_config()->getClub21Config());
 		global $gamevars;
 		//插入时，依次检测每个等级的字段，并根据字段获得强化倍率
 		$namefrag_total_rate = 1;
@@ -433,7 +433,7 @@
 	# 删除道具名中的重复字段
 	function namefrag_unique($itm)
 	{
-		include GAME_ROOT.'./gamedata/club21cfg.php';
+		extract(engine_config()->getClub21Config());
 		global $gamevars;
 		//合并所有等级的字段
 		$merged_fragment_list = array_merge($gamevars['name_fragment_list'][0], $gamevars['name_fragment_list'][1], $gamevars['name_fragment_list'][2], $gamevars['name_fragment_list'][3]);

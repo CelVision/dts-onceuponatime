@@ -1,0 +1,207 @@
+<div class="subtitle">$lang['jsoncfgmng'] <span class="grey" style="font-size:9pt;">$target_short</span></div>
+<div><span class="yellow">$cmd_info</span></div>
+
+<form method="post" name="jsoncfg_target" action="admin.php" style="display:inline;">
+<input type="hidden" name="mode" value="jsoncfgmng">
+<input type="hidden" name="command" value="switch_target">
+<span class="yellow">配置域：</span>
+<select name="domain">
+	<!--{loop $domain_opts $do}-->
+	<option value="{$do['val']}"{$do['sel']}>{$do['label']}</option>
+	<!--{/loop}-->
+</select>
+<span class="yellow" style="margin-left:8px;">模式版本：</span>
+<select name="cfgver">
+	<option value="1"{$cfg1_sel}>模式 1 主配置 (*_1.json)</option>
+	<option value="2"{$cfg2_sel}>模式 2 快速模式覆写 (*_2.json)</option>
+	<!--{if $cfgver == 98}-->
+	<option value="98"{$cfg98_sel}>测试隔离配置 (*_98.json)</option>
+	<!--{/if}-->
+</select>
+<input type="submit" value="切换">
+</form>
+<span class="grey" style="font-size:9pt;margin-left:8px;">$domain_desc</span>
+<br><br>
+
+<form method="post" name="jsoncfgmng" action="admin.php">
+<input type="hidden" name="mode" value="jsoncfgmng">
+<input type="hidden" id="command" name="command" value="view">
+<input type="hidden" name="domain" value="$domain">
+<input type="hidden" name="cfgver" value="$cfgver">
+<input type="hidden" id="subpool" name="subpool" value="$subpool_h">
+<input type="hidden" id="page" name="page" value="$page">
+
+<!--{if !$modeExists}-->
+<div style="margin:6px 0;padding:6px;border:1px solid #cc9933;">
+	<span class="yellow">提示：当前模式下尚未建立独立 {$domain}_{$cfgver}.json（游戏中自动回退 {$domain}_1.json）；目前为只读预览状态，直接保存会被拦截以防误改模式 1。</span>
+	<!--{if $cfgver == 2}-->
+	<input type="submit" value="从模式 1 派生模式 2 独立副本" onclick="if(!confirm('确定复制 _1.json 为 _2.json 作为快速模式独立配置吗？')){return false;}$('command').value='clone_mode2';">
+	<!--{/if}-->
+</div>
+<!--{else}-->
+	<!--{if $has_bak}-->
+	<input type="submit" value="从备份恢复（撤销最近一次保存）" onclick="if(!confirm('确定用保存前的 .bak 备份覆盖当前 JSON 配置文件吗？')){return false;}$('command').value='restore';">
+	<br><br>
+	<!--{/if}-->
+<!--{/if}-->
+
+<!--{if $has_scalars}-->
+<table class="admin" style="width:90%;margin-bottom:10px;">
+	<tr><th colspan="2" class="tdtitle">全局基础参数</th></tr>
+	<!--{loop $scalar_views $sv}-->
+	<tr>
+		<th width="220">{$sv['label']}</th>
+		<td><input type="text" name="scalar_{$sv['key']}" value="{$sv['val']}" size="{$sv['size']}"></td>
+	</tr>
+	<!--{/loop}-->
+	<!--{if $modeExists}-->
+	<tr>
+		<td colspan="2"><input type="submit" value="保存全局参数" onclick="$('command').value='save_scalars';"></td>
+	</tr>
+	<!--{/if}-->
+</table>
+<!--{/if}-->
+
+<!--{if $domain == 'loot_pools'}-->
+<table class="admin" style="width:95%;">
+	<tr><th colspan="4" class="tdtitle">平铺奖池 (flat_pools)</th></tr>
+	<tr><th width="140">池键名</th><th>说明</th><th width="80">条目数</th><th width="90">操作</th></tr>
+	<!--{loop $flat_summary $fp}-->
+	<tr>
+		<td>{$fp['key']}<!--{if $fp['active']}--> <span class="yellow">★</span><!--{/if}--></td>
+		<td>{$fp['label']}</td>
+		<td style="text-align:center;">{$fp['count']}</td>
+		<td style="text-align:center;"><input type="submit" value="{$fp['btnword']}" onclick="$('command').value='{$fp['btncmd']}';"></td>
+	</tr>
+	<!--{/loop}-->
+</table>
+<br>
+<table class="admin" style="width:95%;">
+	<tr><th colspan="4" class="tdtitle">分级奖池 (tiered_pools) —— 点击子梯队直接展开编辑</th></tr>
+	<tr><th width="130">池键名</th><th width="200">说明</th><th width="260">概率档 / 备注</th><th>子梯队 (tiers)</th></tr>
+	<!--{loop $tiered_summary $tp}-->
+	<tr>
+		<td>{$tp['key']}</td>
+		<td>{$tp['label']}</td>
+		<td class="grey" style="font-size:9pt;">{$tp['meta']}</td>
+		<td>
+			<!--{loop $tp['tiers'] $tb}-->
+			<input type="submit" value="{$tb['name']} ({$tb['count']})<!--{if $tb['active']}--> ★<!--{/if}-->" style="margin:2px;" onclick="$('command').value='open_{$tb['sp_key']}';">
+			<!--{/loop}-->
+		</td>
+	</tr>
+	<!--{/loop}-->
+</table>
+<br>
+<!--{elseif $has_sections}-->
+<table class="admin" style="width:90%;">
+	<tr><th colspan="4" class="tdtitle">配置子区列表 —— 选择需要调整的规则表展开编辑</th></tr>
+	<tr><th width="160">区段键名</th><th>说明</th><th width="80">条目数</th><th width="90">操作</th></tr>
+	<!--{loop $section_summary $ss}-->
+	<tr>
+		<td>{$ss['key']}<!--{if $ss['active']}--> <span class="yellow">★</span><!--{/if}--></td>
+		<td>{$ss['label']}</td>
+		<td style="text-align:center;">{$ss['count']}</td>
+		<td style="text-align:center;"><input type="submit" value="{$ss['btnword']}" onclick="$('command').value='{$ss['btncmd']}';"></td>
+	</tr>
+	<!--{/loop}-->
+</table>
+<br>
+<!--{/if}-->
+
+<!--{if $editor_active}-->
+<div style="border:1px solid #666;padding:8px;margin-top:6px;">
+	<div class="subtitle" style="margin-bottom:6px;">正在编辑：<span class="yellow">$editor_title</span>（共 $editor_orig_count 条）</div>
+
+	<!--{if $editor_tiered_meta}-->
+	<table class="admin" style="margin-bottom:8px;">
+		<tr><th width="90">备注 (note)</th><td><input type="text" name="pool_note" value="$editor_tiered_note" size="85"></td></tr>
+		<!--{if $has_editor_rolls}-->
+		<tr>
+			<th>权重档 (rolls)</th>
+			<td>
+				<!--{loop $editor_rolls $re}-->
+				<span style="display:inline-block;margin-right:10px;">
+					<!--{if $re['has_le']}-->
+					[{$re['dice']}] ≤ <input type="text" name="rolls_{$re['idx']}_le" value="{$re['le']}" size="4"> → <span class="yellow">{$re['dest']}</span>
+					<!--{else}-->
+					[{$re['dice']}] 其余 → <span class="yellow">{$re['dest']}</span>
+					<!--{/if}-->
+					<!--{if $re['achvar']}--><span class="grey">({$re['achvar']})</span><!--{/if}-->
+				</span>
+				<!--{/loop}-->
+			</td>
+		</tr>
+		<!--{/if}-->
+	</table>
+	<!--{/if}-->
+
+	<div style="margin:6px 0;">
+		关键词筛选：<input type="text" name="q" value="$q_h" size="22" placeholder="名称 / 类别 / 属性...">
+		<!--{if $has_filter_opts}-->
+		<span style="margin-left:8px;">$filter_label：</span>
+		<select name="filter">
+			<option value="">全部</option>
+			<!--{loop $filter_opts $fo}-->
+			<option value="{$fo['val']}"{$fo['sel']}>{$fo['label']}</option>
+			<!--{/loop}-->
+		</select>
+		<!--{/if}-->
+		<input type="submit" value="筛选" onclick="$('command').value='search';">
+		<!--{if $has_active_filter}-->
+		<input type="submit" value="重置筛选" onclick="document.jsoncfgmng.q.value='';if(document.jsoncfgmng.filter)document.jsoncfgmng.filter.value='';$('command').value='search';">
+		<!--{/if}-->
+		<span class="grey" style="margin-left:8px;font-size:9pt;">仅提交当前页与筛选结果；翻页、筛选或新增行保存均不覆盖未显示条目。</span>
+	</div>
+
+	<table class="admin">
+		{$editor_header_html}
+		<tbody id="json_body" data-cols="{$editor_cols_attr}" data-allowdel="{$editor_allow_add}">
+			{$editor_rows_html}
+		</tbody>
+	</table>
+
+	<input type="hidden" name="row_max_idx" id="row_max_idx" value="$editor_orig_count">
+	<div style="margin-top:8px;">
+		{$editor_pagebtns_html}
+		<!--{if $editor_allow_add}-->
+		<input type="button" value="新增一行" onclick="add_json_row()">
+		<!--{/if}-->
+		<!--{if $modeExists}-->
+		<input type="submit" value="保存修改" onclick="$('command').value='submit';">
+		<!--{/if}-->
+		<!--{if $editor_has_close}-->
+		<input type="submit" value="收起" onclick="$('command').value='close_subpool';">
+		<!--{/if}-->
+	</div>
+</div>
+<!--{/if}-->
+</form>
+
+<script type="text/javascript">
+function add_json_row() {
+	var tb = document.getElementById('json_body');
+	var mx = document.getElementById('row_max_idx');
+	if (!tb || !mx) return;
+	var rawCols = tb.getAttribute('data-cols');
+	if (!rawCols) return;
+	var cols = JSON.parse(rawCols);
+	var seq = parseInt(mx.value, 10);
+	if (isNaN(seq)) seq = 0;
+	var tr = tb.insertRow(-1);
+	var idxTd = tr.insertCell(-1);
+	idxTd.className = 'grey';
+	idxTd.style.textAlign = 'center';
+	idxTd.innerHTML = '+' + seq;
+	for (var i = 0; i < cols.length; i++) {
+		var td = tr.insertCell(-1);
+		td.innerHTML = '<input size="' + cols[i].size + '" type="text" name="row_' + seq + '_' + cols[i].key + '" value="">';
+	}
+	if (tb.getAttribute('data-allowdel') === '1' || tb.getAttribute('data-allowdel') === 'true') {
+		var delTd = tr.insertCell(-1);
+		delTd.style.textAlign = 'center';
+		delTd.innerHTML = '<input type="checkbox" name="rowdel_' + seq + '" value="1">';
+	}
+	mx.value = seq + 1;
+}
+</script>

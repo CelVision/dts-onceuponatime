@@ -531,7 +531,246 @@ check('npcdict恢复:提示成功', strpos($saveinfo, '已从备份恢复') !== 
 check('npcdict恢复:mhp回到7500', $npcdict[1]['红暮-自动托管']['mhp'] === 7500);
 check('npcdict恢复:clubskillpara回到lvl5', $npcdict[1]['红暮-自动托管']['clubskillpara']['c4_stable']['lvl'] === 5);
 
+// ── 11. jsoncfgmng JSON数值配置编辑（使用 _98.json 临时文件）──
+$json98Files = Array(
+	'loot_pools' => GAME_ROOT.'./gamedata/config/loot_pools_98.json',
+	'shop_catalog' => GAME_ROOT.'./gamedata/config/shop_catalog_98.json',
+	'special_craft' => GAME_ROOT.'./gamedata/config/special_craft_98.json',
+);
+copy(GAME_ROOT.'./gamedata/config/loot_pools_1.json', $json98Files['loot_pools']);
+copy(GAME_ROOT.'./gamedata/config/shop_catalog_1.json', $json98Files['shop_catalog']);
+copy(GAME_ROOT.'./gamedata/config/special_craft_1.json', $json98Files['special_craft']);
+
+// 11a. 初始概览与 flat_pools 展开分页（50行上限保护 max_input_vars）
+$_GET = Array();
+$_POST = Array('domain' => 'loot_pools', 'cfgver' => '98');
+$command = 'jsoncfgmng';
+ob_start();
+include GAME_ROOT.'./include/admin/jsoncfgmng.php';
+$out = ob_get_clean();
+check('jsoncfgmng总览含平铺与分级奖池', strpos($out, 'flat:present') !== false && strpos($out, 'tier:random00:itmlow') !== false);
+
+$_POST = Array('domain' => 'loot_pools', 'cfgver' => '98');
+$command = 'open_flat:present';
+ob_start();
+include GAME_ROOT.'./include/admin/jsoncfgmng.php';
+$out = ob_get_clean();
+check('jsoncfgmng展开present分页仅50行', strpos($out, 'name="row_49_itm"') !== false && strpos($out, 'name="row_50_itm"') === false);
+
+// 11b. 关键词筛选 + 部分提交（保留未显示行）+ .bak 生成
+$lpOrig = json_decode(file_get_contents($json98Files['loot_pools']), true);
+$origPresentCnt = count($lpOrig['flat_pools']['present']);
+$_POST = Array(
+	'domain' => 'loot_pools',
+	'cfgver' => '98',
+	'subpool' => 'flat:present',
+	'q' => '脸',
+	'row_max_idx' => (string)($origPresentCnt + 1),
+	'row_0_itm' => gstrfilter('测试改名道具'),
+	'row_0_itmk' => 'WP',
+	'row_0_itme' => '99',
+	'row_0_itms' => '∞',
+	'row_0_itmsk' => 'c',
+	"row_{$origPresentCnt}_itm" => gstrfilter('新增测试赠礼'),
+	"row_{$origPresentCnt}_itmk" => 'HH',
+	"row_{$origPresentCnt}_itme" => '250',
+	"row_{$origPresentCnt}_itms" => '3',
+	"row_{$origPresentCnt}_itmsk" => '',
+);
+$command = 'submit';
+ob_start();
+include GAME_ROOT.'./include/admin/jsoncfgmng.php';
+$out = ob_get_clean();
+$lpSaved = json_decode(file_get_contents($json98Files['loot_pools']), true);
+check('jsoncfgmng筛选保存:总数+1保留未提交行', count($lpSaved['flat_pools']['present']) === $origPresentCnt + 1);
+check('jsoncfgmng筛选保存:row_0修改与无穷耐久保留', $lpSaved['flat_pools']['present'][0]['itm'] === '测试改名道具' && $lpSaved['flat_pools']['present'][0]['itms'] === '∞' && $lpSaved['flat_pools']['present'][0]['itme'] === 99);
+check('jsoncfgmng筛选保存:末尾新增行类型正确', $lpSaved['flat_pools']['present'][$origPresentCnt]['itm'] === '新增测试赠礼' && $lpSaved['flat_pools']['present'][$origPresentCnt]['itme'] === 250);
+check('jsoncfgmng筛选保存:未提交第2条原样保留', $lpSaved['flat_pools']['present'][2] === $lpOrig['flat_pools']['present'][2]);
+check('jsoncfgmng备份文件已生成', file_exists($json98Files['loot_pools'].'.bak'));
+
+// 11c. 备份恢复
+$_POST = Array('domain' => 'loot_pools', 'cfgver' => '98', 'subpool' => 'flat:present');
+$command = 'restore';
+ob_start();
+include GAME_ROOT.'./include/admin/jsoncfgmng.php';
+$out = ob_get_clean();
+$lpRestored = json_decode(file_get_contents($json98Files['loot_pools']), true);
+check('jsoncfgmng恢复备份成功', count($lpRestored['flat_pools']['present']) === $origPresentCnt && $lpRestored['flat_pools']['present'][0]['itm'] === $lpOrig['flat_pools']['present'][0]['itm']);
+
+// 11d. 分级奖池权重阈值 + ConfigRepository 实时生效
+$_POST = Array(
+	'domain' => 'loot_pools',
+	'cfgver' => '98',
+	'subpool' => 'tier:random00:itmhigh',
+	'rolls_0_le' => '566',
+	'row_max_idx' => (string)count($lpOrig['tiered_pools']['random00']['tiers']['itmhigh']),
+	'row_0_itm' => gstrfilter('殴系速成书·改'),
+	'row_0_itmk' => 'VP',
+	'row_0_itme' => '300',
+	'row_0_itms' => '2',
+	'row_0_itmsk' => '',
+);
+$command = 'submit';
+ob_start();
+include GAME_ROOT.'./include/admin/jsoncfgmng.php';
+ob_end_clean();
+$lpTiered = json_decode(file_get_contents($json98Files['loot_pools']), true);
+check('jsoncfgmng分级池:rolls权重更新保持整型', $lpTiered['tiered_pools']['random00']['rolls'][0]['le'] === 566);
+$cfgRepo98 = new \NMForce\PHPDTS\Engine\Config\ConfigRepository(98, 0, GAME_ROOT);
+$tiersLoaded = $cfgRepo98->getTieredLootPool('random00', 98)['tiers'];
+check('jsoncfgmng与ConfigRepository实时读取一致', $tiersLoaded['itmhigh'][0]['itm'] === '殴系速成书·改' && $tiersLoaded['itmhigh'][0]['itme'] === 300);
+
+// 11e. shop_catalog 类目过滤与保存（不误删 kind=0 占位第0行）
+$scOrig = json_decode(file_get_contents($json98Files['shop_catalog']), true);
+$cannedIdx = -1;
+foreach($scOrig['items'] as $si => $srow) {
+	if($srow['itm'] === '圆形罐头') { $cannedIdx = $si; break; }
+}
+$_POST = Array(
+	'domain' => 'shop_catalog',
+	'cfgver' => '98',
+	'subpool' => 'items',
+	'kindfilter' => '1',
+	'row_max_idx' => (string)count($scOrig['items']),
+	"row_{$cannedIdx}_kind" => '1',
+	"row_{$cannedIdx}_num" => '60',
+	"row_{$cannedIdx}_price" => '88',
+	"row_{$cannedIdx}_area" => '1',
+	"row_{$cannedIdx}_itm" => '圆形罐头',
+	"row_{$cannedIdx}_itmk" => 'HS',
+	"row_{$cannedIdx}_itme" => '600',
+	"row_{$cannedIdx}_itms" => '1',
+	"row_{$cannedIdx}_itmsk" => '',
+);
+$command = 'submit';
+ob_start();
+include GAME_ROOT.'./include/admin/jsoncfgmng.php';
+ob_end_clean();
+$scSaved = json_decode(file_get_contents($json98Files['shop_catalog']), true);
+check('jsoncfgmng商店编辑:价格改88且总数与第0条不变', $cannedIdx > 0 && $scSaved['items'][$cannedIdx]['price'] === 88 && count($scSaved['items']) === count($scOrig['items']) && $scSaved['items'][0] === $scOrig['items'][0]);
+
+// 11f. special_craft synitem 嵌套结构与删除行
+$spOrig = json_decode(file_get_contents($json98Files['special_craft']), true);
+$_POST = Array(
+	'domain' => 'special_craft',
+	'cfgver' => '98',
+	'subpool' => 'synitem',
+	'row_max_idx' => (string)count($spOrig['synitem']),
+	'row_0_itm' => '星尘龙 ★8',
+	'row_0_itmk' => 'WC08',
+	'row_0_itme' => '210',
+	'row_0_itms' => '100',
+	'row_0_itmsk' => 'wMc',
+	'row_0_star' => '8',
+	'row_0_req_tuner' => '',
+	'row_0_req_materials' => '测试素材A, 测试素材B',
+	'rowdel_3' => '1',
+);
+$command = 'submit';
+ob_start();
+include GAME_ROOT.'./include/admin/jsoncfgmng.php';
+ob_end_clean();
+$spSaved = json_decode(file_get_contents($json98Files['special_craft']), true);
+check('jsoncfgmng同调配方:嵌套result与素材数组且删除row_3', count($spSaved['synitem']) === count($spOrig['synitem']) - 1 && $spSaved['synitem'][0]['result']['itme'] === 210 && $spSaved['synitem'][0]['req_materials'] === Array('测试素材A', '测试素材B'));
+
+// 11g. 新增6个纯规则域编辑验收（mixitem / setitems / audio / club21 / elementmix / combatcfg）
+$extraDomains = Array(
+	'mixitem' => GAME_ROOT.'./gamedata/config/mixitem_98.json',
+	'setitems' => GAME_ROOT.'./gamedata/config/setitems_98.json',
+	'audio' => GAME_ROOT.'./gamedata/config/audio_98.json',
+	'club21' => GAME_ROOT.'./gamedata/config/club21_98.json',
+	'elementmix' => GAME_ROOT.'./gamedata/config/elementmix_98.json',
+	'combatcfg' => GAME_ROOT.'./gamedata/config/combatcfg_98.json',
+);
+foreach($extraDomains as $dk => $dstPath) {
+	copy(GAME_ROOT."./gamedata/config/{$dk}_1.json", $dstPath);
+	$json98Files[$dk] = $dstPath;
+}
+
+// mixitem: 按类别过滤 + 改效果值
+$mixOrig = json_decode(file_get_contents($extraDomains['mixitem']), true);
+$_POST = Array(
+	'domain' => 'mixitem', 'cfgver' => '98', 'subpool' => 'recipes', 'filter' => 'h',
+	'row_max_idx' => (string)count($mixOrig['recipes']),
+	'row_0_class' => 'h', 'row_0_stuff' => '杂炊,松茸',
+	'row_0_itm' => '松茸御饭', 'row_0_itmk' => 'HS', 'row_0_itme' => '180', 'row_0_itms' => '10', 'row_0_itmsk' => '',
+	'row_0_karma1' => '', 'row_0_karma2' => '',
+);
+$command = 'submit'; ob_start(); include GAME_ROOT.'./include/admin/jsoncfgmng.php'; ob_end_clean();
+$mixSaved = json_decode(file_get_contents($extraDomains['mixitem']), true);
+check('jsoncfgmng mixitem保存: 效果改180且无karma污染', $mixSaved['recipes'][0]['result']['itme'] === 180 && !array_key_exists('karma1', $mixSaved['recipes'][0]) && count($mixSaved['recipes']) === count($mixOrig['recipes']));
+
+// setitems: 套装信息改名
+$setOrig = json_decode(file_get_contents($extraDomains['setitems']), true);
+$_POST = Array(
+	'domain' => 'setitems', 'cfgver' => '98', 'subpool' => 'sets',
+	'row_max_idx' => (string)count($setOrig['set_items_info']),
+	'row_0_id' => 'jc', 'row_0_name' => '超有节操！', 'row_0_active_min' => '1', 'row_0_active_max' => '6',
+);
+$command = 'submit'; ob_start(); include GAME_ROOT.'./include/admin/jsoncfgmng.php'; ob_end_clean();
+$setSaved = json_decode(file_get_contents($extraDomains['setitems']), true);
+check('jsoncfgmng setitems保存: 套装名更新且其他套装保留', $setSaved['set_items_info']['jc']['name'] === '超有节操！' && count($setSaved['set_items_info']) === count($setOrig['set_items_info']));
+
+// audio: 全局标量修改
+$_POST = Array('domain' => 'audio', 'cfgver' => '98', 'scalar_default_volume' => '35', 'scalar_regular_bgm' => 'besynthed');
+$command = 'save_scalars'; ob_start(); include GAME_ROOT.'./include/admin/jsoncfgmng.php'; ob_end_clean();
+$audSaved = json_decode(file_get_contents($extraDomains['audio']), true);
+check('jsoncfgmng audio全局标量: default_volume改35', $audSaved['default_volume'] === 35 && $audSaved['regular_bgm'] === Array('besynthed'));
+
+// club21: tier_rates 浮点倍率修改
+$_POST = Array(
+	'domain' => 'club21', 'cfgver' => '98', 'subpool' => 'tier_rates',
+	'row_max_idx' => '4',
+	'row_0_rate' => '1.25', 'row_0_avail_num' => '48',
+);
+$command = 'submit'; ob_start(); include GAME_ROOT.'./include/admin/jsoncfgmng.php'; ob_end_clean();
+$c21Saved = json_decode(file_get_contents($extraDomains['club21']), true);
+check('jsoncfgmng club21倍率保存: float 1.25 与 avail 48', $c21Saved['name_fragment_rate'][0] == 1.25 && $c21Saved['name_fragment_available_num'][0] === 48);
+
+// elementmix: 浮点数 split_itmk_r 保存
+$emOrig = json_decode(file_get_contents($extraDomains['elementmix']), true);
+$_POST = Array(
+	'domain' => 'elementmix', 'cfgver' => '98', 'subpool' => 'split_itmk_r',
+	'row_max_idx' => (string)count($emOrig['split_itmk_r']),
+	'row_0_key' => 'T', 'row_0_val' => '0.45',
+);
+$command = 'submit'; ob_start(); include GAME_ROOT.'./include/admin/jsoncfgmng.php'; ob_end_clean();
+$emSaved = json_decode(file_get_contents($extraDomains['elementmix']), true);
+check('jsoncfgmng elementmix拆解系数保存: T->0.45', abs($emSaved['split_itmk_r']['T'] - 0.45) < 1e-6);
+
+// combatcfg: 矩阵对齐与稀疏 ex_inf_r 不误污染 + 无改提交 0 变更
+$_POST = Array(
+	'domain' => 'combatcfg', 'cfgver' => '98', 'subpool' => 'ex_rates',
+	'row_max_idx' => '8',
+	'row_3_ex_base_dmg' => '5',
+);
+$command = 'submit'; ob_start(); include GAME_ROOT.'./include/admin/jsoncfgmng.php'; ob_end_clean();
+$cbtSaved = json_decode(file_get_contents($extraDomains['combatcfg']), true);
+check('jsoncfgmng combatcfg矩阵保存: d系base_dmg改5且ex_inf_r未新增d键', $cbtSaved['ex_base_dmg']['d'] === 5 && !array_key_exists('d', $cbtSaved['ex_inf_r']));
+
+// 同值重提应报未检测到修改（验证稀疏键不触发假 diff）
+$_POST = Array('domain' => 'combatcfg', 'cfgver' => '98', 'subpool' => 'ex_rates', 'row_max_idx' => '8', 'row_3_ex_base_dmg' => '5');
+$command = 'submit'; ob_start(); include GAME_ROOT.'./include/admin/jsoncfgmng.php'; $noChgInfo = $cmd_info; ob_end_clean();
+check('jsoncfgmng combatcfg空修改: 不产生假diff', strpos($noChgInfo, '未检测到') !== false);
+
+// 11h. 模式 2 未派生独立副本时阻止保存误改模式 1
+if(!file_exists(GAME_ROOT.'./gamedata/config/loot_pools_2.json')) {
+	$_POST = Array('domain' => 'loot_pools', 'cfgver' => '2', 'subpool' => 'flat:box', 'row_max_idx' => '10', 'row_0_itm' => '误操作');
+	$command = 'submit';
+	ob_start();
+	include GAME_ROOT.'./include/admin/jsoncfgmng.php';
+	$warnInfo = $cmd_info;
+	ob_end_clean();
+	check('jsoncfgmng模式2保护:未派生时阻止保存误改模式1', strpos($warnInfo, '已阻止误改模式 1') !== false);
+}
+
 // ── 清理 ──
+foreach($json98Files as $jf) {
+	if(substr($jf, -8) === '_98.json') {
+		if(file_exists($jf)) unlink($jf);
+		if(file_exists($jf.'.bak')) unlink($jf.'.bak');
+	}
+}
 if(substr($res98, -15) === 'resource_98.php') {
 	unlink($res98);
 	if(file_exists($res98.'.bak')) unlink($res98.'.bak');

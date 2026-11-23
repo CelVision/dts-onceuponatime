@@ -31,8 +31,7 @@ function print_itm_namelist()
 			if(!empty($entry['itm']) && !in_array($entry['itm'],$iarr)) $iarr[] = $entry['itm'];
 		}
 		//获取所有合成列表中的合成结果
-		include_once config('mixitem',$gamecfg);
-		foreach($mixinfo as $lst)
+		foreach($cfgRepo->getMixRecipes($gamecfg) as $lst)
 		{
 			if(!in_array($lst['result'][0],$iarr)) $iarr[] = $lst['result'][0];
 		}	

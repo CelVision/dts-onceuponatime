@@ -448,7 +448,7 @@ function update_db_player_structure($type=0)
 		$dps_need_update = 1;
 	}
 	
-	if($dps_need_update){//如果要更新，直接新建一个表，不需要依赖已有的players表
+	if($dps_need_update && is_object($db) && method_exists($db, 'queries')){//如果要更新，直接新建一个表，不需要依赖已有的players表
 		$sql = file_get_contents($sql_file);
 		$sql = str_replace("\r", "\n", str_replace(' bra_', ' '.$gtablepre.'tmp_', $sql));
 		$db->queries($sql);
@@ -479,7 +479,7 @@ function update_db_player_structure($type=0)
 			include $dps_file;
 		}
 		
-	}else{//若不需要更新，则直接读文件就好
+	}elseif(file_exists($dps_file)){//若不需要更新或仅使用轻量模拟DB，则直接读缓存文件
 		include $dps_file ;
 	}
 	return $type ? $db_player_structure_types : $db_player_structure;

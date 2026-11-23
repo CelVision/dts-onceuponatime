@@ -211,7 +211,7 @@ check(
 // ── 3. M2.2 LegacyHtmlAdapter 组装兼容与 v2 协议信封 ──
 // Ensure game configs & language files used by profile/command templates are loaded cleanly
 require_once GAME_ROOT . './gamedata/cache/gamecfg_1.php';
-require_once GAME_ROOT . './gamedata/cache/combatcfg_1.php';
+extract(engine_config(1)->getCombatConfig(1));
 require_once GAME_ROOT . './gamedata/cache/tooltip_1.php';
 require_once GAME_ROOT . './gamedata/cache/titles_1.php';
 require_once GAME_ROOT . './include/game/titles.func.php';
