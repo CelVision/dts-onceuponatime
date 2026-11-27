@@ -1,0 +1,38 @@
+{
+    "_schema_index": {
+        "domain": "maps_split",
+        "version": "M4.7",
+        "types": {
+            "mid": "int (0..34 standard/special maps, 99 global random drop/NPC pool)",
+            "branches": "Map<branchId:int, {plsinfo?:string, xyinfo?:string, areainfo?:string, bg?:string, events?:string[], isindoor?:string, flags?:string[], tag?:string, item:array[], npc:array}>"
+        }
+    },
+    "mid": 34,
+    "branches": [
+        {
+            "plsinfo": "英灵殿",
+            "xyinfo": "J-10",
+            "areainfo": "总而言之这里就是英灵殿了。<BR>",
+            "bg": "34",
+            "events": [
+                "valhalla_gate"
+            ],
+            "isindoor": "0",
+            "item": [],
+            "npc": {
+                "20": 10,
+                "21": 5,
+                "22": 2,
+                "24": 3,
+                "26": 1
+            },
+            "flags": [
+                "deepzone",
+                "norandom_drop",
+                "norandom_npc",
+                "noesc_tp",
+                "lockbranch"
+            ]
+        }
+    ]
+}

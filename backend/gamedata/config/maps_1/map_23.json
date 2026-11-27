@@ -1,0 +1,148 @@
+{
+    "_schema_index": {
+        "domain": "maps_split",
+        "version": "M4.7",
+        "types": {
+            "mid": "int (0..34 standard/special maps, 99 global random drop/NPC pool)",
+            "branches": "Map<branchId:int, {plsinfo?:string, xyinfo?:string, areainfo?:string, bg?:string, events?:string[], isindoor?:string, flags?:string[], tag?:string, item:array[], npc:array}>"
+        }
+    },
+    "mid": 23,
+    "branches": [
+        {
+            "plsinfo": "幻想世界",
+            "xyinfo": "A-8",
+            "areainfo": "被白雪笼罩，一片荒芜的空间……<BR>时空错乱了吗？为什么我会在这里？",
+            "bg": "23",
+            "events": [],
+            "isindoor": "1",
+            "item": [
+                [
+                    "0",
+                    "1",
+                    "幻之盔",
+                    "DH",
+                    "70",
+                    "40",
+                    ""
+                ],
+                [
+                    "0",
+                    "1",
+                    "幻之甲",
+                    "DB",
+                    "70",
+                    "40",
+                    "q"
+                ],
+                [
+                    "0",
+                    "1",
+                    "幻之手镯",
+                    "DA",
+                    "70",
+                    "40",
+                    ""
+                ],
+                [
+                    "0",
+                    "1",
+                    "幻之靴",
+                    "DF",
+                    "70",
+                    "40",
+                    ""
+                ],
+                [
+                    "0",
+                    "1",
+                    "幻之刃",
+                    "WK",
+                    "80",
+                    "40",
+                    ""
+                ],
+                [
+                    "0",
+                    "3",
+                    "幻之使魔",
+                    "X",
+                    "70",
+                    "1",
+                    ""
+                ],
+                [
+                    "1",
+                    "1",
+                    "幻之盔",
+                    "DH",
+                    "80",
+                    "40",
+                    ""
+                ],
+                [
+                    "1",
+                    "1",
+                    "幻之甲",
+                    "DB",
+                    "80",
+                    "40",
+                    ""
+                ],
+                [
+                    "1",
+                    "1",
+                    "幻之手镯",
+                    "DA",
+                    "80",
+                    "40",
+                    ""
+                ],
+                [
+                    "1",
+                    "1",
+                    "幻之靴",
+                    "DF",
+                    "80",
+                    "40",
+                    ""
+                ],
+                [
+                    "1",
+                    "1",
+                    "幻之刃",
+                    "WK",
+                    "80",
+                    "40",
+                    ""
+                ],
+                [
+                    "1",
+                    "1",
+                    "幻之使魔",
+                    "WD",
+                    "80",
+                    "40",
+                    "d"
+                ]
+            ],
+            "npc": [
+                92
+            ],
+            "tag": "seed"
+        },
+        {
+            "plsinfo": "",
+            "xyinfo": "",
+            "areainfo": "",
+            "bg": "23",
+            "events": [],
+            "isindoor": "",
+            "item": [],
+            "npc": [
+                92
+            ],
+            "tag": "seed"
+        }
+    ]
+}

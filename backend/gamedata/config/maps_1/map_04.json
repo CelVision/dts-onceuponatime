@@ -1,0 +1,153 @@
+{
+    "_schema_index": {
+        "domain": "maps_split",
+        "version": "M4.7",
+        "types": {
+            "mid": "int (0..34 standard/special maps, 99 global random drop/NPC pool)",
+            "branches": "Map<branchId:int, {plsinfo?:string, xyinfo?:string, areainfo?:string, bg?:string, events?:string[], isindoor?:string, flags?:string[], tag?:string, item:array[], npc:array}>"
+        }
+    },
+    "mid": 4,
+    "branches": [
+        {
+            "plsinfo": "索拉利斯",
+            "xyinfo": "F-10",
+            "areainfo": "柔软的大地不断变化，在人眼前生长成巨大而诡异的形状，然后在海水的冲刷下四散崩溃。<br>这究竟是什么地方？<br>",
+            "bg": "4",
+            "events": [],
+            "isindoor": "1",
+            "item": [
+                [
+                    "0",
+                    "5",
+                    "手榴弹",
+                    "WC",
+                    "40",
+                    "5",
+                    "d"
+                ],
+                [
+                    "0",
+                    "2",
+                    "【宇航服】",
+                    "DB",
+                    "80",
+                    "30",
+                    "a"
+                ],
+                [
+                    "1",
+                    "2",
+                    "【宇航服】",
+                    "DB",
+                    "160",
+                    "30",
+                    "a"
+                ],
+                [
+                    "0",
+                    "10",
+                    "索拉利斯之雨",
+                    "HB",
+                    "15",
+                    "15",
+                    ""
+                ],
+                [
+                    "99",
+                    "4",
+                    "索拉利斯之雨",
+                    "PB",
+                    "15",
+                    "15",
+                    ""
+                ],
+                [
+                    "0",
+                    "5",
+                    "辐射IED",
+                    "WD",
+                    "120",
+                    "5",
+                    "ed"
+                ],
+                [
+                    "1",
+                    "5",
+                    "辐射IED",
+                    "WD",
+                    "120",
+                    "5",
+                    "ed"
+                ],
+                [
+                    "0",
+                    "1",
+                    "天气控制器",
+                    "EW",
+                    "1",
+                    "1",
+                    "99"
+                ],
+                [
+                    "0",
+                    "5",
+                    "生命探测器",
+                    "ER",
+                    "1",
+                    "1",
+                    ""
+                ],
+                [
+                    "2",
+                    "5",
+                    "生命探测器",
+                    "ER",
+                    "1",
+                    "1",
+                    ""
+                ],
+                [
+                    "0",
+                    "4",
+                    "钢琴线",
+                    "TN",
+                    "140",
+                    "1",
+                    ""
+                ],
+                [
+                    "0",
+                    "4",
+                    "钢琴线",
+                    "TO",
+                    "140",
+                    "1",
+                    ""
+                ],
+                [
+                    "0",
+                    "5",
+                    "枪械电池",
+                    "GBe",
+                    "1",
+                    "20",
+                    ""
+                ]
+            ],
+            "npc": [],
+            "tag": "growth"
+        },
+        {
+            "plsinfo": "",
+            "xyinfo": "",
+            "areainfo": "",
+            "bg": "4",
+            "events": [],
+            "isindoor": "",
+            "item": [],
+            "npc": [],
+            "tag": "growth"
+        }
+    ]
+}

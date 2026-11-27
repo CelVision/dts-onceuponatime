@@ -1,0 +1,150 @@
+{
+    "_schema_index": {
+        "domain": "spawn_rules",
+        "version": "M4.7",
+        "description": "World NPC spawning rules (init/add/sub_pls) and map pool selection rules (game_maps_mode) decoupled from compiled gameresource cache.",
+        "types": {
+            "game_maps_mode": "null (full 35-map normal mode) OR {entry: int, pick: Map<tag:string, count:int>, exclude: int[]}",
+            "npc_spawn_config.init": "Map<typeId:int, {num: int, pls: int|int[]|null, exclude?: string[]}>",
+            "npc_spawn_config.add": "Map<typeId:int, {num: int, pls: int|int[]|string|null}> (pls supports \"name:<mapName>\" target lookup)",
+            "npc_sub_pls": "Map<typeId:int, Map<npcName:string, int[]>> (per-NPC fixed map candidate overrides)"
+        }
+    },
+    "game_maps_mode": {
+        "entry": 0,
+        "pick": {
+            "growth": 3,
+            "equip": 3,
+            "seed": 2,
+            "shop": 1
+        },
+        "exclude": [
+            34
+        ]
+    },
+    "npc_spawn_config": {
+        "init": {
+            "14": {
+                "num": 0,
+                "pls": 99
+            },
+            "15": {
+                "num": 0,
+                "pls": 99
+            },
+            "19": {
+                "num": 0,
+                "pls": 0
+            },
+            "90": {
+                "num": 280,
+                "pls": 99
+            },
+            "91": {
+                "num": 1,
+                "pls": 99
+            },
+            "92": {
+                "num": 100,
+                "pls": null,
+                "exclude": [
+                    "✦真实的火种"
+                ]
+            }
+        },
+        "add": {
+            "1": {
+                "num": 1,
+                "pls": 0
+            },
+            "2": {
+                "num": 16,
+                "pls": 99
+            },
+            "4": {
+                "num": 1,
+                "pls": "name:雏菊之丘"
+            },
+            "5": {
+                "num": 2,
+                "pls": 99
+            },
+            "6": {
+                "num": 1,
+                "pls": 99
+            },
+            "7": {
+                "num": 3,
+                "pls": 99
+            },
+            "9": {
+                "num": 1,
+                "pls": 0
+            },
+            "11": {
+                "num": 6,
+                "pls": 99
+            },
+            "12": {
+                "num": 1,
+                "pls": 99
+            },
+            "13": {
+                "num": 3,
+                "pls": 99
+            },
+            "15": {
+                "num": 1,
+                "pls": 99
+            },
+            "19": {
+                "num": 1,
+                "pls": 0
+            },
+            "25": {
+                "num": 0,
+                "pls": 99
+            },
+            "89": {
+                "num": 1,
+                "pls": 99
+            },
+            "90": {
+                "num": 1,
+                "pls": 99
+            },
+            "99": {
+                "num": 1,
+                "pls": 99
+            },
+            "92": {
+                "num": 100,
+                "pls": 99
+            }
+        }
+    },
+    "npc_sub_pls": {
+        "92": {
+            "✦覆唱的篝火": [
+                2,
+                15
+            ],
+            "✦爱恋的埋火": [
+                3,
+                22
+            ],
+            "✦怜悯的永火": [
+                18,
+                23
+            ],
+            "✦执念的残火": [
+                20,
+                24
+            ],
+            "✦希望的焰火": [
+                12,
+                29
+            ]
+        }
+    }
+}

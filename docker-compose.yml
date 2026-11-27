@@ -3,20 +3,32 @@ version: "3"
 services:
   dts:
     build: ./
+    restart: unless-stopped
     volumes:
       - dts:/mnt/dts
       - nginx_conf:/nginx/conf.d
+  ws:
+    build: ./
+    restart: unless-stopped
+    command: php /mnt/dts/backend/bin/ws_server.php --host=0.0.0.0 --port=2346
+    depends_on:
+      - db
+    volumes:
+      - dts:/mnt/dts
   web:
     image: nginx:1.19.2
+    restart: unless-stopped
     ports:
       - "8080:80"
     depends_on:
       - dts
+      - ws
     volumes:
       - dts:/mnt/dts
       - nginx_conf:/etc/nginx/conf.d
   db:
     image: mariadb:10
+    restart: unless-stopped
     ports:
       - "3306:3306"
     environment:

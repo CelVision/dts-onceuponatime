@@ -1,0 +1,81 @@
+{
+    "_schema_index": {
+        "domain": "maps_split",
+        "version": "M4.7",
+        "types": {
+            "mid": "int (0..34 standard/special maps, 99 global random drop/NPC pool)",
+            "branches": "Map<branchId:int, {plsinfo?:string, xyinfo?:string, areainfo?:string, bg?:string, events?:string[], isindoor?:string, flags?:string[], tag?:string, item:array[], npc:array}>"
+        }
+    },
+    "mid": 27,
+    "branches": [
+        {
+            "plsinfo": "花菱商厦",
+            "xyinfo": "F-8",
+            "areainfo": "荒废的都市里，顶层有着天象馆的废弃商场。<BR>虽然大部分区域都停电了，<span class=\\\"yellow\\\">角落里的自动售货机似乎还能运行。</span><br>",
+            "bg": "27",
+            "events": [],
+            "isindoor": "0",
+            "item": [
+                [
+                    "99",
+                    "5",
+                    "垃圾花束",
+                    "WC",
+                    "40",
+                    "1",
+                    ""
+                ],
+                [
+                    "0",
+                    "5",
+                    "电池",
+                    "BE",
+                    "1",
+                    "1",
+                    ""
+                ],
+                [
+                    "0",
+                    "8",
+                    "打火机",
+                    "Y",
+                    "1",
+                    "1",
+                    ""
+                ],
+                [
+                    "0",
+                    "8",
+                    "地雷",
+                    "TN",
+                    "300",
+                    "1",
+                    ""
+                ],
+                [
+                    "0",
+                    "2",
+                    "地雷",
+                    "TO",
+                    "300",
+                    "1",
+                    ""
+                ]
+            ],
+            "npc": [],
+            "tag": "shop"
+        },
+        {
+            "plsinfo": "",
+            "xyinfo": "",
+            "areainfo": "",
+            "bg": "27",
+            "events": [],
+            "isindoor": "",
+            "item": [],
+            "npc": [],
+            "tag": "shop"
+        }
+    ]
+}

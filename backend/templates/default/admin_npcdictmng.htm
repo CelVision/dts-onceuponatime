@@ -1,0 +1,74 @@
+<div class="subtitle">$lang['npcdictmng'] <span class="grey" style="font-size:9pt;">$dict_short</span></div>
+<div><span class="yellow">$cmd_info</span></div>
+<div style="margin:4px 0 6px 0;">
+	<form method="get" style="display:inline;">
+		<input type="hidden" name="mode" value="npcdictmng">
+		<span class="yellow">编辑模式：</span>
+		<select name="cfgver">
+			<option value="1"{$cfg1_sel}>模式 1 主辞典 (npc_dict_1.json)</option>
+			<option value="2"{$cfg2_sel}>模式 2 独立覆写 (npc_dict_2.json)</option>
+			<!--{if $cfgver == 98}-->
+			<option value="98"{$cfg98_sel}>测试隔离辞典 (npc_dict_98.json)</option>
+			<!--{/if}-->
+		</select>
+		<input type="submit" value="切换">
+	</form>
+	<span class="grey" style="margin-left:10px;">如需调整 <code>npc_evolve</code> 进化关系映射，请前往：<a href="admin.php?mode=jsoncfgmng&domain=npc_dict&subpool=evolve&cfgver=$cfgver" style="color:#8cf;">[JSON配置 → npc_dict]</a></span>
+</div>
+<form method="post" name="npcdictmng">
+<input type="hidden" name="mode" value="npcdictmng">
+<input type="hidden" name="cfgver" value="$cfgver">
+<input type="hidden" id="command" name="command" value="list">
+<!--{if !$modeExists}-->
+<div style="margin:6px 0;padding:6px;border:1px solid #cc9933;">
+	<span class="yellow">提示：当前模式下尚未建立独立 npc_dict_{$cfgver}.json（游戏中自动回退 npc_dict_1.json）；目前为只读预览状态，直接保存会被拦截以防误改模式 1。</span>
+	<!--{if $cfgver == 2}-->
+	<input type="submit" value="从模式 1 派生模式 2 独立副本" onclick="if(!confirm('确定复制 npc_dict_1.json 为 npc_dict_2.json 吗？')){return false;}$('command').value='clone_mode2';">
+	<!--{/if}-->
+</div>
+<!--{else}-->
+	<!--{if $has_bak}-->
+	<input type="submit" value="从备份恢复（撤销最近一次保存）" onclick="if(!confirm('确定用保存前的备份覆盖当前配置文件吗？')){return false;}$('command').value='restore'">
+	<!--{/if}-->
+<!--{/if}-->
+<table class="admin">
+	<tr>
+		<th width="40">编号</th>
+		<th>名字</th>
+		<th width="50">来源</th>
+		<th width="40">等级</th>
+		<th width="70">生命</th>
+		<th width="60">攻/防</th>
+		<th>武器</th>
+		<th width="100">操作</th>
+	</tr>
+	<!--{loop $npcdisplay $n $r}-->
+	<tr>
+		<td>{$r['type']}</td>
+		<td>{$r['name']}</td>
+		<td>{$r['source']}</td>
+		<td>{$r['lvl']}</td>
+		<td>{$r['mhp']}</td>
+		<td>{$r['ad']}</td>
+		<td>{$r['wep']}</td>
+		<td>
+			<input type="hidden" name="rtype_{$n}" value="{$r['type']}">
+			<input type="hidden" name="rname_{$n}" value="{$r['name_h']}">
+			<input type="submit" value="{$r['btnword']}" onclick="$('command').value='{$r['btncmd']}'">
+		</td>
+	</tr>
+	<!--{if $r['expanded']}-->
+	<tr>
+		<td colspan="8" style="padding:8px;">
+			<input type="hidden" name="typeId" value="{$r['type']}">
+			<input type="hidden" name="npcname" value="{$r['name_h']}">
+			<table class="admin">{$r['edittable']}</table>
+			<!--{if $modeExists}-->
+			<input type="submit" value="保存修改" onclick="$('command').value='submit'">
+			<!--{/if}-->
+		</td>
+	</tr>
+	<!--{/if}-->
+	<!--{/loop}-->
+</table>
+</form>

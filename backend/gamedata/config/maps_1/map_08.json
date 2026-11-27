@@ -1,0 +1,153 @@
+{
+    "_schema_index": {
+        "domain": "maps_split",
+        "version": "M4.7",
+        "types": {
+            "mid": "int (0..34 standard/special maps, 99 global random drop/NPC pool)",
+            "branches": "Map<branchId:int, {plsinfo?:string, xyinfo?:string, areainfo?:string, bg?:string, events?:string[], isindoor?:string, flags?:string[], tag?:string, item:array[], npc:array}>"
+        }
+    },
+    "mid": 8,
+    "branches": [
+        {
+            "plsinfo": "白穗神社",
+            "xyinfo": "E-10",
+            "areainfo": "神社空无一人。<br>但是，在这里仰望天空的话，总觉得会被某种忧伤的思绪所感染。<br>",
+            "bg": "8",
+            "events": [],
+            "isindoor": "0",
+            "item": [
+                [
+                    "99",
+                    "10",
+                    "空白符卡",
+                    "X",
+                    "1",
+                    "1",
+                    ""
+                ],
+                [
+                    "0",
+                    "10",
+                    "御神签",
+                    "Y",
+                    "1",
+                    "1",
+                    ""
+                ],
+                [
+                    "99",
+                    "2",
+                    "御神签",
+                    "Y",
+                    "1",
+                    "1",
+                    ""
+                ],
+                [
+                    "0",
+                    "5",
+                    "落魂符",
+                    "WF",
+                    "20",
+                    "30",
+                    "d"
+                ],
+                [
+                    "2",
+                    "5",
+                    "落魂符",
+                    "WF",
+                    "20",
+                    "30",
+                    "d"
+                ],
+                [
+                    "0",
+                    "3",
+                    "面具",
+                    "DH",
+                    "4",
+                    "5",
+                    ""
+                ],
+                [
+                    "0",
+                    "5",
+                    "巫女服",
+                    "DB",
+                    "10",
+                    "15",
+                    ""
+                ],
+                [
+                    "0",
+                    "10",
+                    "白色的羽毛",
+                    "WK",
+                    "20",
+                    "200",
+                    "i"
+                ],
+                [
+                    "1",
+                    "8",
+                    "闪耀的羽毛",
+                    "WK",
+                    "40",
+                    "400",
+                    "i"
+                ],
+                [
+                    "2",
+                    "5",
+                    "彩虹光芒的羽毛",
+                    "WK",
+                    "75",
+                    "750",
+                    "i"
+                ],
+                [
+                    "3",
+                    "3",
+                    "翼人的羽毛",
+                    "WK",
+                    "125",
+                    "1250",
+                    "i"
+                ],
+                [
+                    "0",
+                    "3",
+                    "地雷",
+                    "TN",
+                    "300",
+                    "1",
+                    ""
+                ],
+                [
+                    "0",
+                    "3",
+                    "地雷",
+                    "TO",
+                    "300",
+                    "1",
+                    ""
+                ]
+            ],
+            "npc": [],
+            "tag": "growth"
+        },
+        {
+            "plsinfo": "",
+            "xyinfo": "",
+            "areainfo": "",
+            "bg": "8",
+            "events": [],
+            "isindoor": "",
+            "item": [],
+            "npc": [],
+            "tag": "growth"
+        }
+    ]
+}

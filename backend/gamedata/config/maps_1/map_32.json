@@ -1,0 +1,114 @@
+{
+    "_schema_index": {
+        "domain": "maps_split",
+        "version": "M4.7",
+        "types": {
+            "mid": "int (0..34 standard/special maps, 99 global random drop/NPC pool)",
+            "branches": "Map<branchId:int, {plsinfo?:string, xyinfo?:string, areainfo?:string, bg?:string, events?:string[], isindoor?:string, flags?:string[], tag?:string, item:array[], npc:array}>"
+        }
+    },
+    "mid": 32,
+    "branches": [
+        {
+            "plsinfo": "SCP研究设施",
+            "xyinfo": "J-2",
+            "areainfo": "最近突然在地平线远端出现的第二座大型建筑，<BR>感觉有种不祥的气息……<br>",
+            "bg": "32",
+            "events": [],
+            "isindoor": "0",
+            "item": [
+                [
+                    "0",
+                    "1",
+                    "浮☆云",
+                    "fy",
+                    "1",
+                    "1",
+                    ""
+                ],
+                [
+                    "0",
+                    "20",
+                    "SCP-294的饮料",
+                    "PB",
+                    "500",
+                    "10",
+                    ""
+                ],
+                [
+                    "0",
+                    "20",
+                    "SCP-294的饮料",
+                    "HB",
+                    "500",
+                    "10",
+                    ""
+                ],
+                [
+                    "0",
+                    "5",
+                    "SCP-294的饮料",
+                    "MS",
+                    "30",
+                    "4",
+                    ""
+                ],
+                [
+                    "0",
+                    "5",
+                    "SCP-006",
+                    "VV",
+                    "60",
+                    "1",
+                    ""
+                ],
+                [
+                    "0",
+                    "5",
+                    "SCP-294",
+                    "PB",
+                    "70",
+                    "∞",
+                    "Z"
+                ],
+                [
+                    "0",
+                    "5",
+                    "SCP-500",
+                    "ME",
+                    "20",
+                    "6",
+                    ""
+                ]
+            ],
+            "npc": {
+                "88": 4
+            },
+            "flags": [
+                "deepzone"
+            ],
+            "tag": "growth"
+        },
+        {
+            "plsinfo": "Level 0",
+            "xyinfo": "",
+            "areainfo": "",
+            "bg": "32",
+            "events": [],
+            "isindoor": "",
+            "item": [
+                [
+                    "0",
+                    "20",
+                    "杏仁水",
+                    "HS",
+                    "100",
+                    "1",
+                    ""
+                ]
+            ],
+            "npc": [],
+            "tag": "growth"
+        }
+    ]
+}

@@ -1,0 +1,12 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'yiisoft/aliases' => [
+        'aliases' => [
+            '@public' => '@root/public',
+            '@assets' => '@public/assets',
+        ],
+    ],
+];

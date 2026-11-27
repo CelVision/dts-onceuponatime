@@ -1,17 +1,41 @@
-name: 🚀 Deploy Website via FTP
+name: 🚀 Build & Deploy Website via FTP
 
 on:
   push:
     branches:
-      - main # Triggers upload whenever you push to main
+      - main # Triggers build & upload whenever you push to main
 
 jobs:
   web-deploy:
-    name: Sync Files
+    name: Build SPA/PHP & Sync Files
     runs-on: ubuntu-latest
     steps:
-      - name: 🚚 Get latest code 1
+      - name: 🚚 Checkout repository
         uses: actions/checkout@v4
+
+      - name: 🐘 Setup PHP 8.1
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          extensions: mysqli, pdo_mysql, sockets
+          tools: composer:v2
+
+      - name: 📦 Install backend Composer dependencies
+        working-directory: backend
+        run: composer install --no-dev --no-scripts --optimize-autoloader --ignore-platform-req=ext-pdo_mysql
+
+      - name: 🟢 Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: 🎨 Build Vue 3 SPA static bundle into backend/public/app
+        working-directory: frontend
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+          npm run build
 
       - name: 📂 Sync files to FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
@@ -19,7 +43,7 @@ jobs:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
-          server-dir: ./ # Adjust path to your server's root web folder
+          server-dir: ./ # Point remote site document root to backend/public/ when supported
           protocol: ftp # Change to ftps if host requires SSL/TLS
           exclude: |
             **/.git*
@@ -27,12 +51,26 @@ jobs:
             **/node_modules/**
             **/.vscode/**
             **/.github/**
+            contracts/**
+            frontend/**
             tests/**
+            backend/tests/**
             docs/**
             scratch/**
             bin/**
+            backend/bin/**
             AGENTS.md
+            README.md
+            LICENSE
+            Dockerfile
+            docker-compose.yml
+            nginx/**
             debug.txt
             web.config
+            backend/public/web.config
+            backend/runtime/logs/**
+            backend/gamedata/ws_gateway.heartbeat.json
+            backend/gamedata/ws_push_queue.jsonl
+            runtime/logs/**
             gamedata/ws_gateway.heartbeat.json
             gamedata/ws_push_queue.jsonl

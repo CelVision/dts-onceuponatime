@@ -1,0 +1,16 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Block raw replay .txt logs under public/records/
+    RewriteRule ^records/.*\.txt$ - [F,L]
+
+    # SPA History fallback under /app/ during Phase 3 coexistence
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^app(/.*)?$ app/index.html [L]
+
+    # Route /api/v2/*, /health, and non-physical paths through unified Front Controller
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.php [QSA,L]
+</IfModule>

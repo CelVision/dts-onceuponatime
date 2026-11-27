@@ -1,0 +1,63 @@
+{
+    "_schema_index": {
+        "domain": "maps_split",
+        "version": "M4.7",
+        "types": {
+            "mid": "int (0..34 standard/special maps, 99 global random drop/NPC pool)",
+            "branches": "Map<branchId:int, {plsinfo?:string, xyinfo?:string, areainfo?:string, bg?:string, events?:string[], isindoor?:string, flags?:string[], tag?:string, item:array[], npc:array}>"
+        }
+    },
+    "mid": 31,
+    "branches": [
+        {
+            "plsinfo": "和田町研究所",
+            "xyinfo": "J-1",
+            "areainfo": "最近突然在地平线远端出现的大型建筑，<BR>你注意到建筑的后院时空裂缝之外貌似还有一个小镇……<br>",
+            "bg": "31",
+            "events": [],
+            "isindoor": "1",
+            "item": [
+                [
+                    "0",
+                    "7",
+                    "普通的太鼓棍棒",
+                    "WP",
+                    "60",
+                    "35",
+                    ""
+                ],
+                [
+                    "1",
+                    "7",
+                    "玄人的太鼓棍棒",
+                    "WP",
+                    "140",
+                    "70",
+                    "N"
+                ],
+                [
+                    "2",
+                    "2",
+                    "达人的太鼓棍棒",
+                    "WP",
+                    "765",
+                    "765",
+                    "N"
+                ]
+            ],
+            "npc": [],
+            "tag": "growth"
+        },
+        {
+            "plsinfo": "",
+            "xyinfo": "",
+            "areainfo": "",
+            "bg": "31",
+            "events": [],
+            "isindoor": "",
+            "item": [],
+            "npc": [],
+            "tag": "growth"
+        }
+    ]
+}

@@ -20,6 +20,8 @@ $RECYCLE.BIN/
 # DTS System Files
 config.inc.php
 install.lock
+backend/config.inc.php
+backend/install.lock
 
 # DTS Config Files
 gamedata/adminlog.php
@@ -35,6 +37,19 @@ gamedata/clearlog.php
 gamedata/cache/queue_vnmixitem_1.php
 gamedata/cache/vnmixitem_1.php
 bot/bot_enable.bat
+backend/gamedata/adminlog.php
+backend/gamedata/adminmsg.htm
+backend/gamedata/systemmsg.htm
+backend/gamedata/combatinfo.php
+backend/gamedata/newsinfo.php
+backend/gamedata/gameinfo.php
+backend/gamedata/system.php
+backend/gamedata/banlist.list
+backend/gamedata/banlist.php
+backend/gamedata/clearlog.php
+backend/gamedata/cache/queue_vnmixitem_1.php
+backend/gamedata/cache/vnmixitem_1.php
+backend/bot/bot_enable.bat
 
 # DTS Cache & Runtime Files
 gamedata/bak/
@@ -46,6 +61,19 @@ gamedata/cache/gameresource_room_*.php
 templates/default/lastgb.htm
 templates/default/lastnews.htm
 bot/lock/
+backend/gamedata/bak/
+backend/gamedata/templates/
+backend/gamedata/process*.lock
+backend/gamedata/dberror.log
+backend/gamedata/cache/*.bak
+backend/gamedata/cache/gameresource_room_*.php
+backend/templates/default/lastgb.htm
+backend/templates/default/lastnews.htm
+backend/bot/lock/
+backend/runtime/logs/
+backend/vendor/
+backend/.env
+backend/public/records/
 
 # PSD & Spreadsheet Material
 *.psd
@@ -104,3 +132,11 @@ scratch/
 debug.txt
 gamedata/ws_gateway.heartbeat.json
 gamedata/ws_push_queue.jsonl
+backend/gamedata/ws_gateway.heartbeat.json
+backend/gamedata/ws_push_queue.jsonl
+
+# Frontend dependencies & compiled SPA output (built via Vite / CI / Docker)
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+backend/public/app/

@@ -1,0 +1,139 @@
+{
+    "_schema_index": {
+        "domain": "maps_split",
+        "version": "M4.7",
+        "types": {
+            "mid": "int (0..34 standard/special maps, 99 global random drop/NPC pool)",
+            "branches": "Map<branchId:int, {plsinfo?:string, xyinfo?:string, areainfo?:string, bg?:string, events?:string[], isindoor?:string, flags?:string[], tag?:string, item:array[], npc:array}>"
+        }
+    },
+    "mid": 20,
+    "branches": [
+        {
+            "plsinfo": "春之镇",
+            "xyinfo": "I-7",
+            "areainfo": "尽管处于春季，也无法掩饰衰败的萧条小镇。<br>逗留在这里总使人感到命运无情……<br>",
+            "bg": "20",
+            "events": [],
+            "isindoor": "1",
+            "item": [
+                [
+                    "0",
+                    "2",
+                    "水果刀",
+                    "Z",
+                    "1",
+                    "1",
+                    ""
+                ],
+                [
+                    "0",
+                    "3",
+                    "棒球",
+                    "WC",
+                    "12",
+                    "15",
+                    ""
+                ],
+                [
+                    "0",
+                    "5",
+                    "团子玩偶",
+                    "X",
+                    "1",
+                    "1",
+                    ""
+                ],
+                [
+                    "99",
+                    "10",
+                    "团子",
+                    "WC",
+                    "1",
+                    "25",
+                    ""
+                ],
+                [
+                    "0",
+                    "2",
+                    "仙贝面包",
+                    "HS",
+                    "90",
+                    "2",
+                    ""
+                ],
+                [
+                    "0",
+                    "4",
+                    "仙贝面包",
+                    "PS",
+                    "90",
+                    "2",
+                    ""
+                ],
+                [
+                    "0",
+                    "2",
+                    "彩虹光芒的面包",
+                    "HH",
+                    "250",
+                    "2",
+                    ""
+                ],
+                [
+                    "0",
+                    "4",
+                    "彩虹光芒的面包",
+                    "PH2",
+                    "250",
+                    "2",
+                    ""
+                ],
+                [
+                    "0",
+                    "2",
+                    "海星面包",
+                    "HB",
+                    "135",
+                    "2",
+                    ""
+                ],
+                [
+                    "0",
+                    "4",
+                    "海星面包",
+                    "PB",
+                    "135",
+                    "2",
+                    ""
+                ],
+                [
+                    "0",
+                    "10",
+                    "喷雾器罐",
+                    "Y",
+                    "1",
+                    "1",
+                    ""
+                ]
+            ],
+            "npc": [
+                92
+            ],
+            "tag": "seed"
+        },
+        {
+            "plsinfo": "",
+            "xyinfo": "",
+            "areainfo": "",
+            "bg": "20",
+            "events": [],
+            "isindoor": "",
+            "item": [],
+            "npc": [
+                92
+            ],
+            "tag": "seed"
+        }
+    ]
+}

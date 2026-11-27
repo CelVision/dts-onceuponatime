@@ -1,0 +1,148 @@
+{
+    "_schema_index": {
+        "domain": "maps_split",
+        "version": "M4.7",
+        "types": {
+            "mid": "int (0..34 standard/special maps, 99 global random drop/NPC pool)",
+            "branches": "Map<branchId:int, {plsinfo?:string, xyinfo?:string, areainfo?:string, bg?:string, events?:string[], isindoor?:string, flags?:string[], tag?:string, item:array[], npc:array}>"
+        }
+    },
+    "mid": 24,
+    "branches": [
+        {
+            "plsinfo": "永恒的世界",
+            "xyinfo": "C-9",
+            "areainfo": "诡异的地方……脚下已经看不见什么地面了……<BR>这个地方究竟是什么？<br>",
+            "bg": "24",
+            "events": [],
+            "isindoor": "1",
+            "item": [
+                [
+                    "0",
+                    "3",
+                    "永恒之盔",
+                    "DH",
+                    "70",
+                    "20",
+                    ""
+                ],
+                [
+                    "0",
+                    "3",
+                    "永恒之甲",
+                    "DB",
+                    "70",
+                    "20",
+                    ""
+                ],
+                [
+                    "0",
+                    "3",
+                    "永恒之手镯",
+                    "DA",
+                    "70",
+                    "20",
+                    ""
+                ],
+                [
+                    "0",
+                    "3",
+                    "永恒之靴",
+                    "DF",
+                    "70",
+                    "20",
+                    ""
+                ],
+                [
+                    "0",
+                    "3",
+                    "永恒飞刃",
+                    "WC",
+                    "70",
+                    "200",
+                    "r"
+                ],
+                [
+                    "0",
+                    "3",
+                    "永恒之桶",
+                    "X",
+                    "110",
+                    "1",
+                    ""
+                ],
+                [
+                    "1",
+                    "0",
+                    "永恒之盔",
+                    "DH",
+                    "80",
+                    "30",
+                    ""
+                ],
+                [
+                    "1",
+                    "0",
+                    "永恒之甲",
+                    "DB",
+                    "80",
+                    "30",
+                    "q"
+                ],
+                [
+                    "1",
+                    "0",
+                    "永恒之手镯",
+                    "DA",
+                    "80",
+                    "30",
+                    ""
+                ],
+                [
+                    "1",
+                    "0",
+                    "永恒之靴",
+                    "DF",
+                    "80",
+                    "30",
+                    ""
+                ],
+                [
+                    "1",
+                    "0",
+                    "永恒飞刃",
+                    "WC",
+                    "90",
+                    "200",
+                    "r"
+                ],
+                [
+                    "1",
+                    "0",
+                    "永恒之桶",
+                    "WD",
+                    "80",
+                    "70",
+                    "d"
+                ]
+            ],
+            "npc": [
+                92
+            ],
+            "tag": "seed"
+        },
+        {
+            "plsinfo": "",
+            "xyinfo": "",
+            "areainfo": "",
+            "bg": "24",
+            "events": [],
+            "isindoor": "",
+            "item": [],
+            "npc": [
+                92
+            ],
+            "tag": "seed"
+        }
+    ]
+}

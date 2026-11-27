@@ -336,7 +336,48 @@ src/
    - **`GameVarsBag`（3 大生命周期）**：`seed()`（开局只读配方池）、`worldFlags()`（局内 Boss 与特殊天气状态）、`runtime()`（API/Bot 运行状态）。
    - **`StatusSlotRegistry`（5 活跃具名映射）**：`clbstatusa -> elementBagLost`、`nikstatusa -> diceFateMode`、`nikstatuse -> diceBonusState`、`statusa -> combatExtraStatusA`、`flare -> achievementFlareFlag`（其余 22 个零引用字母列冻结待 `M4.5.5` 移除）。
 
-### 4.6 阶段五预留：即时互动图形战场（路线二空间层）
+### 4.6 阶段 4.7 专项设计：世界辞典解耦与掉落/NPC 存取性能调优
+
+> **设计动机**：在 `M4.5`（模型与 `players` 规范化）及 `M4.6`（纯规则表 JSON 化）落地后，对开局链路与存储层的全量量化审计表明：当前仅靠“单局分房小表 + Stage 4 内存驻留”掩盖了索引缺失、冗余全表扫描、410 次单行插入、掉落物理行 5.7× 膨胀及静态地图文本每请求重复编解码等结构性低效。本阶段专攻 **“数据库/内存热路径止损 + 世界辞典合理拆解”**，兼顾零风险渐进上线与高性价比性能收益。
+
+#### 4.6.1 现状量化审计基线
+1. **两大遗留核心辞典现状（尚未纳入 `M4.6` JSON 体系）**：
+   - **[npcdict_1.php](file:///c:/inetpub/wwwroot/gamedata/cache/npcdict_1.php)**（`240,955` bytes）：含 **25** 个 `typeId`、**126** 个已展平模板（`source`：`sub` 63 / `asub` 55 / `esub` 8，单模板含 109 字段、序列化约 `2,368` bytes）及 `$npc_evolve` 进化映射 **8** 条。常规探索不加载，由 [get_npcdict()](file:///c:/inetpub/wwwroot/include/game/npcdict.func.php#L69-L80) 以函数 `static` 缓存按需加载。
+   - **[gameresource_1.php](file:///c:/inetpub/wwwroot/gamedata/cache/gameresource_1.php)**（`281,159` bytes，PHP 内存增量 `~806 KB`）与 **[gameresource_2.php](file:///c:/inetpub/wwwroot/gamedata/cache/gameresource_2.php)**（`282,455` bytes）：含 36 个顶级地图键（`0..34` + `99` 随机池）、共 **68** 个分支、**1,201** 条掉落配方；并在文末混放全局刷怪规则 `$npc_spawn_config`（`init` 6 类 / `add` 17 类）、`$npc_sub_pls` 与抽图配方 `$game_maps_mode`。此外 Stage 4 Worker 每次房间切换时会把整份 `gameresource` 纳入预加载段。
+2. **开局 `rs_game()` 初始化瓶颈**：
+   - **`mode & 8`（`spawn_npc_all()`）410 次单行往返**：合并地图分支计划（`get_map_npc_plan()` 26 名）与全局 `init` 池（384 名，含 `type=90` 280 名、`type=92` 100 名）后，全量 0 分支共生成 **410** 条 NPC；循环中逐条调用 `array_insert`，造成 410 次独立 INSERT 往返。
+   - **`mode & 16`（及后续 `add_once_area()` `rs_game(16+32)`）掉落物理行膨胀**：`for ($j = $inum; ...)` 将同名同属性物品物理展开为多行（全量 0 分支 `area=0/99` 一次性插入 `mapitem` 约 **5,211** 行、`maptrap` 约 **154** 行；跨阶段共 `6,346` 实体实际上仅对应 **`1,109`** 个 `(pls, 属性)` 唯一组合，物理行数膨胀约 **5.7 倍**）。
+3. **热路径数据库与内存存储低效点**：
+   - **`pls` 索引缺失**：[reset.sql](file:///c:/inetpub/wwwroot/gamedata/sql/reset.sql) / [all.sql](file:///c:/inetpub/wwwroot/gamedata/sql/all.sql) 的 `mapitem`、`maptrap`（及 v3 [players.sql](file:///c:/inetpub/wwwroot/gamedata/sql/players.sql)）均只有主键而无 `pls` 索引。`gen_item_queue()`（`SELECT iid FROM mapitem WHERE pls=?`）、`search`/`search_queue` 陷阱判定（`SELECT * FROM maptrap WHERE pls=? ORDER BY itmk DESC`）与遇敌判定在直连 MySQL 时全部退化为全表扫描 + `filesort`。
+   - **Stage 4 内存查询线性扫描**：[InMemoryDbDriver](file:///c:/inetpub/wwwroot/src/Engine/Battle/InMemoryDbDriver.php#L641-L647) 查询 `WHERE pls = X` 时依赖 `RoomInstance::getAllMapItems()` / `getAllPlayers()` 遍历全房 5,000+ 对象，缺少按 `pls` 分桶。
+   - **遇敌二次回查与尸体滞留**：[discover()](file:///c:/inetpub/wwwroot/include/game/search.func.php#L605-L626) 与 [discover_queue()](file:///c:/inetpub/wwwroot/include/game/search_queue.func.php#L281-L300) 先 `SELECT * FROM players WHERE pls=? AND pid!=?` 拉取全部生死角色整行，抽中 `$eid` 后立即再调用一次 `fetch_playerdata_by_pid($eid)` 重复查询整行；且 NPC/玩家死后留表使 `WHERE pls=?` 越扫越重。
+   - **静态文案高频序列化开销**：`acbra3_game.mapinfo` 存储整份 `$mapinfo` JSON（分支 0 全量 **6,767** bytes），其中只读 HTML 文案 `areainfo` 占 **5,142 bytes（76%）**，每次 HTTP 请求 `load_gameinfo()` / `save_gameinfo()` 都伴随无谓的传输与编解码。
+   - **字符列类型冗余**：`mapitem` / `maptrap` 采用固定宽度 `char(30/40/10)`（`utf8mb4` 下空属性 `itmsk char(40)` 仍占固定字节填充），且 `gen_item_queue()` 将百余个未去重 `iid` 写入每位玩家 `clbpara['itmq']`（~1.1 KB/人），放大移动/探索的 `clbpara` 脏写体积。
+
+#### 4.6.2 渐进优化四步法（M4.7.1 ~ M4.7.4）
+- **M4.7.1：索引补全、批量刷怪与二次回查消除（零结构风险、立即可用）**
+  1. **补齐核心索引并收敛变长列**：在 [reset.sql](file:///c:/inetpub/wwwroot/gamedata/sql/reset.sql)、[all.sql](file:///c:/inetpub/wwwroot/gamedata/sql/all.sql)、[mapitem.sql](file:///c:/inetpub/wwwroot/gamedata/sql/mapitem.sql) 与 [maptrap.sql](file:///c:/inetpub/wwwroot/gamedata/sql/maptrap.sql) 中为 `mapitem` 添加 `INDEX IDX_PLS_IID (pls, iid)`（使 `gen_item_queue()` 命中覆盖索引免回表），为 `maptrap` 添加 `INDEX IDX_PLS_ITMK (pls, itmk)`（消除全表扫描与 `filesort`），并将两表 `itm/itmk/itms/itmsk` 改为 `varchar`；同时确保 v3 [players.sql](file:///c:/inetpub/wwwroot/gamedata/sql/players.sql) 同步补齐 `INDEX PLS_HP (pls, hp)`（与 `players_v4.sql` 对齐）。
+  2. **消灭遇敌二次查库**：改造 [search.func.php](file:///c:/inetpub/wwwroot/include/game/search.func.php) 与 [search_queue.func.php](file:///c:/inetpub/wwwroot/include/game/search_queue.func.php) 的遇敌初筛 SQL，首查仅拉取 `pid, type, hp, horizon`（及尸体初筛或轻列），仅对随机命中的唯一 `$eid` 调用一次 `fetch_playerdata_by_pid($eid)`。
+  3. **开局 `spawn_npc_all()` 改批量插入**：重构 [npcdict.func.php](file:///c:/inetpub/wwwroot/include/game/npcdict.func.php) 中的 `spawn_npc_all()`，按每批 50–100 条拼接多行 `INSERT`（并确保 `InMemoryDbDriver` 批插入或直通 `RoomInstance::upsertPlayer()`），将 410 次往返压缩至 ~5 次。
+
+- **M4.7.2：Stage 4 内存二级桶索引与 `game.mapinfo` 瘦身**
+  1. **`RoomInstance` 按 `pls` 分桶索引**：在 [RoomInstance.php](file:///c:/inetpub/wwwroot/src/Engine/Battle/RoomInstance.php) 维护 `$mapItemsByPls`、`$mapTrapsByPls`、`$playersByPls` 二级索引（在 `hydrate` / `insert` / `update` / `delete` 时同步维护），并让 [InMemoryDbDriver::execSelect()](file:///c:/inetpub/wwwroot/src/Engine/Battle/InMemoryDbDriver.php#L543) 对简单 `pls = N` 查询直走分桶 $O(1)$ 定位，单图探索过滤耗时降低 ~30 倍。
+  2. **剥离 `acbra3_game.mapinfo` 中的静态 `areainfo`**：在 [system.func.php](file:///c:/inetpub/wwwroot/include/system.func.php) 与 [RoomContext.php](file:///c:/inetpub/wwwroot/src/Engine/State/RoomContext.php) 中使 `game.mapinfo` 仅持久化轻量的动态选图/分支结果（如 `$mapid` 与自定义覆盖），静态 `areainfo`、`xyinfo`、`bg` 运行时按 `(pls, branchId)` 从 `ConfigRepository` 内存缓存水合读取（保持兼容老局完整 `mapinfo` 字段读入），削减 75%+ `game` 表 JSON 编解码体积。
+  3. **无效尸体快速跳过标记（可选）**：配合已舔空判定引入轻量状态位或配合 `players_v4` 的 `(pls, hp)` 索引快速绕过无价值尸体。
+
+- **M4.7.3：世界辞典解耦 JSON 化（保留 `resourcemng` / 房间隔离与编辑友好性）**
+  > 原则：不为“一刀切转 JSON”而制造数百 KB 的单文件巨型 JSON；按访问频次与人类可编辑性拆分边界。
+  1. **`npcdict` 全面 JSON 化**：将 `npcdict_1.php`（126 模板 + `$npc_evolve`）转为 `gamedata/config/npc_dict_1.json`（附 `_schema_index` 并接入 `ConfigRepository` 进程缓存，由 [npcdict.func.php](file:///c:/inetpub/wwwroot/include/game/npcdict.func.php) 统一读取，后台同步接入 `npcdictmng` / `jsoncfgmng`）。
+  2. **`gameresource` 规则与地图本体分离**：
+     - 将文末轻量刷怪与抽图规则（`$npc_spawn_config`、`$npc_sub_pls`、`$game_maps_mode`）独立迁移至 `gamedata/config/spawn_rules_1.json`（按需衍生 `_2.json`），可直接挂载 `jsoncfgmng` 可视化编辑；
+     - 地图本体 `$maps`（含 68 分支 HTML 文案与 1,201 条配方）**按“分图源数据 JSON（如 `gamedata/config/maps/map_{id}.json` 或 `resourcemng` 维护）→ 房间编译缓存/私有副本 `gameresource_room_{id}`”** 演进，保证单图 Diff 清晰、HTML 可编辑性与房主房间自定义副本零回归。
+
+- **M4.7.4：地上掉落堆叠聚合（阶段五前高收益可选评估项）**
+  - 为 `mapitem` 评估引入 `qty SMALLINT UNSIGNED NOT NULL DEFAULT 1` 将同类同属性系统掉落聚合存储（`5,211` 行 → `~1,109` 行），但**前置准入门槛**是 `gen_item_queue()` / 探索抽取必须同步改为按 `qty` 展开队列权重或按 `qty` 加权抽样，并新增统计分布测试证明不改变现有“高数量基础消耗品更高摸出率”的玩法数学期望后才允许合入。
+
+---
+
+### 4.7 阶段五预留：即时互动图形战场（路线二空间层）
 - **状态空间扩展点**（在 `ActorState` 与地面物品数据结构中预留 `spatial` 槽位）：
   - `pls`（所在区域大地图 ID）保持与经典模式一致，用于跨区传送、禁区判定与配置复用。
   - 区域内部增加连续空间属性：`x: float`, `y: float`, `vx: float`, `vy: float`, `facing: float`, `radius: float`。
@@ -382,6 +423,12 @@ src/
 - [x] **M4.6.2**：将 `item.func.php`、`club37.func.php`、`valid.php`、`system.func.php`、`itemmain.func.php`、`special.func.php`、`itemplace.func.php`、`resources.func.php`、`devtools/printitm.func.php` 及 `help*.php` 切换至统一读取器，彻底修复 Stage 4 常驻进程 `include_once` 二次开箱变量丢失 Bug。
 - [x] **M4.6.3**：在 `gamedata/config/` 生成 3 张含 `_schema_index` 注释的聚合 JSON 总表（`loot_pools_1.json`、`shop_catalog_1.json`、`special_craft_1.json`）及索引手册 `README_SCHEMA.md`；先采用**方案 B**将 21 个旧文件改造为带数据类型注释的薄兼容转发桩，并在 `localhost` 完成 `tests/test_engine_stage4_6_cache_config.php` 与全链路实机验证。
 - [x] **M4.6.4**：在 `localhost` 全量验证无误并确认无任何隐式依赖后，切换为**方案 A**正式删除 `gamedata/cache/` 下 21 个过渡碎片桩文件，使 `gamedata/config/*.json` 成为唯一权威游戏数值源。
+
+### 阶段 4.7：世界辞典解耦与掉落/NPC 存取性能调优（M4.7）
+- [x] **M4.7.1**：为 `mapitem`（`IDX_PLS_IID (pls, iid)`）、`maptrap`（`IDX_PLS_ITMK (pls, itmk)`）及 v3 `players`（`PLS_HP (pls, hp)`）补全热点索引并收敛 `mapitem`/`maptrap` 为 `varchar`；消除 `discover()` / `discover_queue()` 遇敌二次全行回查；将 `spawn_npc_all()` 410 次单行插入改为批量多行插入。
+- [x] **M4.7.2**：在 `RoomInstance` / `InMemoryDbDriver` 落地按 `pls` 分桶的内存二级索引；将只读静态 `areainfo`/`xyinfo`/`bg` 剥离出 `acbra3_game.mapinfo` 持久化体积（按 `(pls, branchId)` 动态水合），并可选引入无效尸体跳过标记。
+- [x] **M4.7.3**：将 `npcdict` 转为 `gamedata/config/npc_dict_{cfg}.json`（接入 `ConfigRepository` 与后台编辑）；将 `gameresource` 文末规则（`$npc_spawn_config`、`$npc_sub_pls`、`$game_maps_mode`）独立抽离为规则 JSON，地图 `$maps` 本体采用分图 JSON/编辑源码 + 编译/房间副本隔离策略。
+- [ ] **M4.7.4**（可选）：在完成概率分布等价性严格测试前提下，评估 `mapitem` 堆叠 `qty` 与 `gen_item_queue()` 加权展开方案。
 
 ### 阶段五：即时互动图形战场（M5）
 - [ ] **M5.1**：`ActorState` 与局部地图扩展 2D 空间坐标与碰撞规则。
@@ -462,4 +509,19 @@ src/
 - **后台可视化管理入口 `jsoncfgmng`**：
   - 落地 [JsonConfigEditor.php](file:///c:/inetpub/wwwroot/src/Engine/Config/JsonConfigEditor.php)、[jsoncfgmng.php](file:///c:/inetpub/wwwroot/include/admin/jsoncfgmng.php) 与 [admin_jsoncfgmng.htm](file:///c:/inetpub/wwwroot/templates/default/admin_jsoncfgmng.htm)，挂载至 [admin.php](file:///c:/inetpub/wwwroot/admin.php) 与 [admin_menu.htm](file:///c:/inetpub/wwwroot/templates/default/admin_menu.htm)（权限 8）；支持全部 9 个 JSON 域的按需子区展开、50 行分页、类目/等级/关键词筛选（真实下标增量合并，不覆盖未显示项）、`combatcfg` 定长平衡矩阵、`.bak` 自动备份与还原、以及模式 2 未派生前防误改模式 1 保护。
 
-> **下一里程碑**：进入 **阶段五（M5：2D 空间坐标与即时互动图形战场）**。
+### 2026-11-23 — 阶段 4.7 完成（M4.7.1–M4.7.3：存取性能调优、世界辞典 JSON 化与管理界面双向同步）
+- **M4.7.1（SQL 索引补全、遇敌单查与批量刷怪）**：
+  - 对齐更新 [reset.sql](file:///c:/inetpub/wwwroot/gamedata/sql/reset.sql)、[all.sql](file:///c:/inetpub/wwwroot/gamedata/sql/all.sql)、[mapitem.sql](file:///c:/inetpub/wwwroot/gamedata/sql/mapitem.sql)、[maptrap.sql](file:///c:/inetpub/wwwroot/gamedata/sql/maptrap.sql) 与 [players.sql](file:///c:/inetpub/wwwroot/gamedata/sql/players.sql)：为 `mapitem` 补建 `IDX_PLS_IID (pls, iid)`、为 `maptrap` 补建 `IDX_PLS_ITMK (pls, itmk)` 并收敛两表短文本为 `varchar`，同时为 v3 `players` 补齐 `PLS_HP (pls, hp)` 索引。
+  - 优化 [search.func.php](file:///c:/inetpub/wwwroot/include/game/search.func.php) `discover()` 与 [search_queue.func.php](file:///c:/inetpub/wwwroot/include/game/search_queue.func.php) `discover_queue()`：初筛仅拉取 `pid, hp, type, horizon` 轻列并在内存跳过视界不匹配或已无效死亡候选，仅对随机命中的单个目标执行一次 `fetch_playerdata_by_pid($eid)`。
+  - 改造 [npcdict.func.php](file:///c:/inetpub/wwwroot/include/game/npcdict.func.php) `spawn_npc_all()`：按每 50 名 NPC 批次构造多行 `INSERT`（兼容 v3 161 列与 v4 46 列），将 410 次开局单行往返压缩至 `<= 10` 次。
+- **M4.7.2（内存 `pls` 二级分桶与 `game.mapinfo` 瘦身）**：
+  - 在 [RoomInstance.php](file:///c:/inetpub/wwwroot/src/Engine/Battle/RoomInstance.php) 维护 `$playersByPls`、`$mapItemsByPls`、`$mapTrapsByPls` 二级桶索引，并在 [InMemoryDbDriver.php](file:///c:/inetpub/wwwroot/src/Engine/Battle/InMemoryDbDriver.php) 实现主键（`pid`/`iid`/`tid`）与 `pls`/`pls IN (...)` 约束的索引直取路由（覆盖 `SELECT`/`UPDATE`/`DELETE`）。
+  - 在 [system.func.php](file:///c:/inetpub/wwwroot/include/system.func.php)（`rs_game_build_mapinfo()` 记录 `branch`）与 [RoomContext.php](file:///c:/inetpub/wwwroot/src/Engine/State/RoomContext.php)（`dehydrateMapInfoForDb()` / `hydrateMapInfoStaticFields()`）实现 `acbra3_game.mapinfo` 只读文案（`areainfo`/`xyinfo`/`bg`）脱水存储与轻量 `map_meta` 动态水合（单局持久化 JSON 体积缩减 >65%），房间私有副本保持兼容直存。
+- **M4.7.3（世界辞典 JSON 化与管理后台全量双向同步）**：
+  - 落地 [npc_dict_1.json](file:///c:/inetpub/wwwroot/gamedata/config/npc_dict_1.json)（126 模板 + 8 进化对，清理旧 `npcdict_1.php`）、[spawn_rules_1.json](file:///c:/inetpub/wwwroot/gamedata/config/spawn_rules_1.json) / [spawn_rules_2.json](file:///c:/inetpub/wwwroot/gamedata/config/spawn_rules_2.json)、分图源 [maps_1/](file:///c:/inetpub/wwwroot/gamedata/config/maps_1)（36 张地图独立 JSON + `_index.json`）及轻量元数据 [map_meta_1.json](file:///c:/inetpub/wwwroot/gamedata/config/map_meta_1.json)，并在 [ConfigRepository.php](file:///c:/inetpub/wwwroot/src/Engine/Config/ConfigRepository.php) 新增 `getNpcDict` / `getSpawnRules` / `getAllMaps` / `getMapMeta`；迁出 [npcdict.func.php](file:///c:/inetpub/wwwroot/include/game/npcdict.func.php)、[help.php](file:///c:/inetpub/wwwroot/help.php)、[helpnpc.php](file:///c:/inetpub/wwwroot/helpnpc.php) 与 [maphelp.php](file:///c:/inetpub/wwwroot/maphelp.php) 的旧 PHP 辞典硬包含。
+  - **同步更新全部后台配置编辑器**：升级 [npcdictmng.php](file:///c:/inetpub/wwwroot/include/admin/npcdictmng.php) / [admin_npcdictmng.htm](file:///c:/inetpub/wwwroot/templates/default/admin_npcdictmng.htm) 直接编辑 `npc_dict_{cfg}.json`（含模式 2 安全派生保护）；修复 [cfgfile.func.php](file:///c:/inetpub/wwwroot/include/admin/cfgfile.func.php) `regenerate_gameresource_file()` 过去保存会丢失 `$game_maps_mode` 与快速模式头部标记的问题，并在 [resourcemng.php](file:///c:/inetpub/wwwroot/include/admin/resourcemng.php) 保存/打标/恢复主模式时双向同步分图 JSON 与 `map_meta`；扩展 [JsonConfigEditor.php](file:///c:/inetpub/wwwroot/src/Engine/Config/JsonConfigEditor.php) 与 [jsoncfgmng.php](file:///c:/inetpub/wwwroot/include/admin/jsoncfgmng.php) 支持第 10、11 域 `spawn_rules`（自动重编译 `gameresource_{cfg}.php`）与 `npc_dict`（补齐 `npc_evolve` 与基础模板总览编辑）。
+- **验证与存档**：新增 [test_engine_stage4_7_perf.php](file:///c:/inetpub/wwwroot/tests/test_engine_stage4_7_perf.php) 并扩展 [test_admin_cfgmng.php](file:///c:/inetpub/wwwroot/tests/test_admin_cfgmng.php)，全量 16 套测试与实库 MySQL 5.7 DDL 索引验收通过。
+
+> **下一里程碑**：进入 **阶段五（M5：2D 空间坐标与即时互动图形战场）**（`M4.7.4` 地上掉落堆叠为可选性能预留）。
+>
+> **前后端解耦与 Monorepo 演进子计划**：关于 `.htm` 模板退役、根目录 37 个入口收敛、`backend/` 与 `frontend/` 同仓分包执行顺序，以及 Yii3 骨架适配度对比，详见 [monorepo_decoupling_plan.md](file:///c:/inetpub/wwwroot/docs/monorepo_decoupling_plan.md)。
